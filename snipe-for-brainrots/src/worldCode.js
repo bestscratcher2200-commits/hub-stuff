@@ -84,6 +84,9 @@ onPlayerKilledMob = (pid, mobId, damageDealt, withItem) => {
  * backpack. AltAction repeats every ~50-150ms while held, so debounce. */
 onPlayerAltAction = (pid, _x, _y, _z, _block, targetEId) => {
   try {
+    // SFA training tap: AltAction while standing in your dummy circle
+    // doubles auto-fire rate for 1.5s (2.5s cooldown, inside tapTrain).
+    if (SFB.tapTrain && SFB.tapTrain(pid)) return;
     if (!targetEId) return;
     const last = SFB._pickUpAt.get(pid) || -9999;
     if (SFB.tickCount - last < 10) return;
@@ -138,15 +141,10 @@ onPlayerChat = (pid, message) => {
     else if (cmd === "chest") SFB.claimFreeChest(pid);
     else if (cmd === "egg") SFB.buyScaledEgg(pid);
     else if (cmd === "code") {
-      const st = SFB.loadState(pid);
-      if (arg.toUpperCase() === SFB.cfg.codeRangeBoost.code) {
-        st.rangeBoostUntil = SFB.now() + SFB.cfg.codeRangeBoost.seconds * 1000;
-        SFB.saveState(pid);
-        SFB.send(pid, "Code accepted: 2x Training Range for 5 minutes!", "#4ADE80");
-        SFB.sound(pid, "exp_levelup", 1);
-      } else {
-        SFB.send(pid, "Invalid code.", "#F87171");
-      }
+      SFB.redeemCode(pid, arg);
+    } else if (cmd === "tap") {
+      // SFA training tap boost (2x fire rate 1.5s, 2.5s cooldown).
+      if (SFB.tapTrain(pid)) SFB.send(pid, "Tap boost! (2x fire rate)", "#4ADE80");
     } else if (cmd === "animtest" && SFB.cfg.debugCommands) {
       // Probe a built-in/pack animation clip on your dummy (or a beast):
       // !animtest head_wave — unknown clips silently play nothing.
@@ -186,7 +184,10 @@ onPlayerChat = (pid, message) => {
           SFB.send(pid, "Usage: !cap <amount|50K|2.5M|max> — caps your Range for near-zone farming.", "#F87171");
           return false;
         }
-        st.rangeCap = v;
+        if (SFB.cfg.rangeHardCap && v >= SFB.cfg.rangeHardCap) {
+          st.rangeCap = SFB.cfg.rangeHardCap;
+          SFB.send(pid, "MAX RANGE (13.3T).", "#4ADE80");
+        } else st.rangeCap = v;
         SFB.send(pid, "Range capped at " + SFB.fmt(v) + " (!cap max to clear). Effective: " + SFB.fmt(SFB.effectiveRange(st)) + ".", "#4ADE80");
       }
       SFB.saveState(pid);
@@ -240,7 +241,7 @@ tick = () => {
     SFB.sampleBeasts();
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).
-    if (SFB.tickCount % SFB.cfg.autoTrainIntervalTicks === 0) {
+    if (SFB.tickCount % 5 === 0) { // step every 5 ticks; cadence gate inside (tap = 5, base = 10)
       for (const pid of ids) SFB.autoTrainStep(pid);
     }
     if (SFB.tickCount % 20 === 0) {

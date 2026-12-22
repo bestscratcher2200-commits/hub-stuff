@@ -61,6 +61,25 @@ SFB.trainDummy = function (pid, slot, opts) {
 };
 
 /* AFK training: stand on the dummy circle and auto-fire every 0.5s (SFA). */
+/* SFA tap boost: tapping (AltAction) inside the training circle doubles
+ * the auto-fire speed for 1.5s, 2.5s cooldown. Base cadence is one shot
+ * every 0.5s (10 ticks) — the AFK station timer, separate from lane shots. */
+SFB._lastTrainTick = new Map();
+SFB._tapUntil = new Map();
+SFB._tapCooldownUntil = new Map();
+SFB.tapTrain = function (pid) {
+  const slot = SFB.penByPlayer.get(pid);
+  if (slot === undefined || slot < 0) return false;
+  const now = SFB.tickCount;
+  if ((SFB._tapCooldownUntil.get(pid) || 0) > now) return false;
+  const pos = SFB.safe("getPosition", () => api.getPosition(pid), null);
+  if (!pos) return false;
+  if (SFB.dist(pos, SFB.cfg.pens[slot].dummy) > SFB.cfg.autoTrainRadius) return false;
+  SFB._tapUntil.set(pid, now + 30);
+  SFB._tapCooldownUntil.set(pid, now + 50);
+  SFB.sound(pid, "pickUp", 1.4);
+  return true;
+};
 SFB.autoTrainStep = function (pid) {
   const slot = SFB.penByPlayer.get(pid);
   if (slot === undefined || slot < 0) return;
@@ -68,8 +87,8 @@ SFB.autoTrainStep = function (pid) {
   const pos = SFB.safe("getPosition", () => api.getPosition(pid), null);
   if (!pos) return;
   if (SFB.dist(pos, pen.dummy) <= SFB.cfg.autoTrainRadius) {
-    SFB.trainDummy(pid, slot, { auto: true });
-    // SFA lock-on: your avatar turns to face the dummy while training.
+    // SFA lock-on: your avatar turns to face the dummy while in the circle
+    // (continuous — independent of the shot cadence below).
     const dx = pen.dummy[0] - pos[0], dz = pen.dummy[2] - pos[2];
     const len = Math.hypot(dx, dz);
     if (len > 0.05) {
@@ -77,13 +96,19 @@ SFB.autoTrainStep = function (pid) {
         if (SFB.hasApi("setCameraDirection")) api.setCameraDirection(pid, [dx / len, 0, dz / len]);
       });
     }
+    const now = SFB.tickCount;
+    const tapped = (SFB._tapUntil.get(pid) || 0) > now;
+    const interval = tapped ? 5 : (SFB.cfg.autoTrainIntervalTicks || 10);
+    if (now - (SFB._lastTrainTick.get(pid) ?? -999) < interval) return;
+    SFB._lastTrainTick.set(pid, now);
+    SFB.trainDummy(pid, slot, { auto: true });
   }
 };
 
 SFB.doCapture = function (pid, beast) {
   const st = SFB.loadState(pid);
   const gun = SFB.gunById(st.gunId);
-  const dice = SFB.rngCore.diceRoll(gun);
+  const dice = SFB.rngCore.diceRoll(gun, null, st.extraDice);
   const luck = dice.product; // gun Luck (still drives Mystery conversion)
   let luckyNote = "";
   let useLucky = false;
@@ -102,7 +127,8 @@ SFB.doCapture = function (pid, beast) {
   if (mystery && species.kind !== "mystery") {
     const fS = SFB.rngCore.sizeLuckFactor(luck);
     const fM = SFB.rngCore.mutationLuckFactor(luck);
-    const p = 1 - (1 - Math.min(1, fS / mystery.odds)) * (1 - Math.min(1, fM / mystery.odds));
+    const mOdds = mystery.odds / (st.mysteryBoost ? 5 : 1); // SFA Mystery x5 pass
+    const p = 1 - (1 - Math.min(1, fS / mOdds)) * (1 - Math.min(1, fM / mOdds));
     if (SFB.rng() < p) { species = mystery; isMystery = true; }
   }
 
@@ -157,8 +183,9 @@ SFB.doCapture = function (pid, beast) {
   const bigMoment = divineTier || size.id === "TITANIC" || mutation.id === "FROST";
   // SFA catch card for notable catches (mutations, big sizes, shiny rarities).
   if (mutation.id !== "NONE" || size.mult >= 5 || divineTier) {
-    const card = ((mutation.id !== "NONE" ? mutation.label + " " : "") +
+    let card = ((mutation.id !== "NONE" ? mutation.label + " " : "") +
       (size.id !== "NORMAL" ? size.label + " " : "") + species.name).toUpperCase();
+  card += "\n\u{1F3B2} " + dice.rolls.join(" \u00d7 ") + " \u2192 Luck \u00d7" + SFB.fmt(dice.product);
     SFB.showCatchCard(pid, card, mutation.tint || SFB.rarityColor(species.rarity));
   }
   // --- catch celebration FX ---

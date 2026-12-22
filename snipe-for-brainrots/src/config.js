@@ -83,6 +83,7 @@ SFB.cfg = {
     { id: "RUBY", label: "Ruby", mult: 5, baseOdds: 30, tint: "#FF4D6D" },
     { id: "RAINBOW", label: "Rainbow", mult: 10, baseOdds: 40, tint: "#7DF9FF" },
     { id: "FROST", label: "Frost", mult: 15, baseOdds: Infinity, tint: "#BFEFFF" },
+    { id: "PEPPERMINT", label: "Peppermint", mult: 15, baseOdds: Infinity, tint: "#FF8FAB" },
   ],
 };
 
@@ -126,6 +127,7 @@ SFB.cfg.zones = [
   ["kingdom", "Kingdom", 75000000000, 1200000000000, "Royal Trail", "range", 16, "#FFD34D"],
   ["myth", "Myth", 300000000000, 8000000000000, "Legend Trail", "cash", 18, "#C09BF1"],
   ["alien", "Alien Planet", 2000000000000, 51000000000000, "Plasma Trail", "range", 18, "#9B5DE5"],
+  ["subzero", "Subzero", 5000000000000, 330000000000000, "Glacier Trail", "cash", 20, "#7DF9FF"],
 ].map(function (r, i) {
   return {
     id: r[0], name: r[1], gate: r[2], stageCash: r[3],
@@ -136,10 +138,9 @@ SFB.cfg.zones = [
 // Slot base-income multipliers within a zone (SFA): slots 1..8.
 SFB.cfg.slotMults = [1, 1.5, 2.5, 4, 6, 10, 15, 25];
 
-// Training dummies (SFA has 32 tiers, Wood $1 -> Void $400Qi MAX):
+// Training dummies (SFA 34 tiers, Wood $1/+1 -> Aurora King $5Sx/+250M;
 // [id, name, cost $, Range/shot, shop icon]. Documented anchors (cost from
-// plot signs, gain from on-screen hits): Wood $1/+1, Straw $1.5K, Stone
-// $5K/+2, Cactus $15K/+10, Knight $60K/+15, Pirate $250K/+25, Gold $1M/+50,
+// prices+gains exact per index.wiki range guide, in-game 2026-12-22):
 // Candy $4M/+100, Ice $15M/+150, Coral $60M/+250, Electric $250M, Pumpkin
 // $15B, Fire $60B/+10K, Samurai $250B, Robot $1T, Dragon $200T, Galaxy
 // $200Qa (~+2.5M base inferred from +5M boosted hits), Eclipse $25Qi, Void
@@ -148,8 +149,8 @@ SFB.cfg.slotMults = [1, 1.5, 2.5, 4, 6, 10, 15, 25];
 // JS-rendered on guide sites and not statically published.
 SFB.cfg.dummies = [
   ["wood", "Wood Dummy", 1, 1, "Stick"],
-  ["straw", "Straw Dummy", 1500, 2, "Gold Coin"], // (i) gain
-  ["stone", "Stone Dummy", 5000, 2, "Stone Pickaxe"],
+  ["straw", "Straw Dummy", 1500, 2, "Gold Coin"],
+  ["stone", "Stone Dummy", 5000, 5, "Stone Pickaxe"],
   ["cactus", "Cactus Dummy", 15000, 10, "Iron Bar"],
   ["knight", "Knight Dummy", 60000, 15, "Iron Crossbow"],
   ["pirate", "Pirate Dummy", 250000, 25, "Diamond Sword"],
@@ -157,28 +158,30 @@ SFB.cfg.dummies = [
   ["candy", "Candy Dummy", 4000000, 100, "Diamond"],
   ["ice", "Ice Dummy", 15000000, 150, "Astral Crossbow"],
   ["coral", "Coral Dummy", 60000000, 250, "M1911"],
-  ["electric", "Electric Dummy", 250000000, 500, "MP40"], // (i) gain
-  ["volt", "Volt Dummy", 1000000000, 1100, "M16"], // (i) name/cost/gain
-  ["obsidian", "Obsidian Dummy", 3800000000, 2300, "AK-47"], // (i) cost/gain
-  ["pumpkin", "Pumpkin Dummy", 15000000000, 4800, "Gold Crossbow"], // (i) gain
-  ["fire", "Fire Dummy", 60000000000, 10000, "Diamond Crossbow"],
-  ["samurai", "Samurai Dummy", 250000000000, 16000, "Diamond Sword"], // (i) gain
-  ["robot", "Robot Dummy", 1000000000000, 25000, "Iron Bar"], // (i) gain
-  ["crystal", "Crystal Dummy", 4000000000000, 40000, "Diamond"], // (i) cost/gain
-  ["nebula", "Nebula Dummy", 16000000000000, 63000, "Astral Crossbow"], // (i)
-  ["pulsar", "Pulsar Dummy", 63000000000000, 100000, "M16"], // (i)
-  ["dragon", "Dragon Dummy", 200000000000000, 158000, "MP40"], // (i) gain
-  ["meteor", "Meteor Dummy", 844000000000000, 251000, "AK-47"], // (i)
-  ["zenith", "Zenith Dummy", 3560000000000000, 398000, "Gold Bar"], // (i)
-  ["aurora", "Aurora Dummy", 15000000000000000, 631000, "Diamond"], // (i) gain
-  ["comet", "Comet Dummy", 50000000000000000, 1000000, "Gold Crossbow"], // (i) gain
-  ["quasar", "Quasar Dummy", 100000000000000000, 1580000, "Diamond Crossbow"], // (i)
-  ["galaxy", "Galaxy Dummy", 200000000000000000, 2500000, "Astral Crossbow"], // (i) gain
-  ["stellar", "Stellar Dummy", 669000000000000000, 5680000, "Diamond Sword"], // (i)
-  ["supernova", "Supernova Dummy", 2230000000000000000, 12900000, "M1911"], // (i) cost/gain
-  ["hypernova", "Hypernova Dummy", 7460000000000000000, 29300000, "MP40"], // (i)
-  ["eclipse", "Eclipse Dummy", 25000000000000000000, 66500000, "Diamond"], // (i) gain
-  ["void", "Void Dummy", 400000000000000000000, 150000000, "Astral Crossbow"], // (i) gain; $400Qi = 4e20
+  ["electric", "Electric Dummy", 250000000, 500, "MP40"],
+  ["tiki", "Tiki Dummy", 1000000000, 1000, "M16"],
+  ["obsidian", "Obsidian Dummy", 4000000000, 1500, "AK-47"],
+  ["pumpkin", "Pumpkin Dummy", 15000000000, 2500, "Gold Crossbow"],
+  ["fire", "Fire Dummy", 60000000000, 5000, "Diamond Crossbow"],
+  ["samurai", "Samurai Dummy", 250000000000, 10000, "Diamond Sword"],
+  ["robot", "Robot Dummy", 1000000000000, 15000, "Iron Bar"],
+  ["crystal", "Crystal Dummy", 3000000000000, 25000, "Diamond"],
+  ["toxic", "Toxic Dummy", 10000000000000, 50000, "Astral Crossbow"],
+  ["space", "Space Dummy", 50000000000000, 100000, "M16"],
+  ["dragon", "Dragon Dummy", 200000000000000, 150000, "MP40"],
+  ["diamond", "Diamond Dummy", 1000000000000000, 250000, "AK-47"],
+  ["storm", "Storm Dummy", 4000000000000000, 500000, "Gold Bar"],
+  ["sun", "Sun Dummy", 15000000000000000, 1000000, "Diamond"],
+  ["moon", "Moon Dummy", 50000000000000000, 1500000, "Gold Crossbow"],
+  ["galaxy", "Galaxy Dummy", 200000000000000000, 2500000, "Diamond Crossbow"],
+  ["blackhole", "Black Hole Dummy", 750000000000000000, 5000000, "Astral Crossbow"],
+  ["rainbow", "Rainbow Dummy", 2500000000000000000, 10000000, "Diamond Sword"],
+  ["angel", "Angel Dummy", 7500000000000000000, 15000000, "M1911"],
+  ["eclipse", "Eclipse Dummy", 25000000000000000000, 25000000, "MP40"],
+  ["supernova", "Supernova Dummy", 100000000000000000000, 50000000, "Diamond"],
+  ["void", "Void Dummy", 400000000000000000000, 100000000, "Astral Crossbow"],
+  ["goblinking", "Goblin King Dummy", 1500000000000000000000, 150000000, "Stick"],
+  ["auroraking", "Aurora King Dummy", 5000000000000000000000, 250000000, "Gold Coin"],
 ].map(function (r) {
   return { id: r[0], name: r[1], cost: r[2], gain: r[3], image: r[4] };
 });
@@ -212,8 +215,7 @@ SFB.cfg.dummyTints = [
   "#8B5A2B", "#C9A227", "#9AA0A6", "#3E9B4F", "#B8BCC2", "#7A4A21", "#FFD34D", "#FF8FB2",
   "#BFEFFF", "#FF7F50", "#FFE14D", "#7DF9FF", "#3A3F4A", "#FF7A29", "#FF4D2E", "#E8E8F0",
   "#9BE7C4", "#BFEFFF", "#8ECAE6", "#37E0C8", "#FF5D8F", "#FFB35C", "#C09BF1", "#6EE7B7",
-  "#9B5DE5", "#FF6AD5", "#4CC9F0", "#4361EE", "#F72585", "#FF0A54", "#7209B7", "#3A0CA3",
-];
+  "#9B5DE5", "#FF6AD5", "#4CC9F0", "#4361EE", "#F72585", "#FF0A54", "#7209B7", "#3A0CA3", "#86C06C", "#4ADE80"];
 
 // Guns (SFA 21): dice letters n=Normal(1-6) g=Golden(2-6) r=Rainbow(3-6).
 // Bloxd item names verified in ITEM_NAMES (code-api audit); display name is
@@ -241,7 +243,17 @@ SFB.cfg.guns = [
   { id: "celestial", name: "Celestial Eclipse", rarity: "Mythic", cost: 20000000000000000000, dice: ["g", "g", "g", "g", "r", "r", "r", "r"], item: "Astral Crossbow", ammoItem: "Arrow", ammoCount: 999 },
   { id: "abductor", name: "Abductor", rarity: "Cosmic", cost: 300000000000000000000, dice: ["g", "g", "g", "r", "r", "r", "r", "r"], item: "AK-47", ammoItem: "Ammo", ammoCount: 300 },
 ];
-SFB.cfg.codeRangeBoost = { code: "R4NG3", seconds: 300 }; // SFA code: 2x Training 5 min
+// SFA codes (index.wiki/codes, verified in-game 2026-12-22): current pair
+// grants 2x boosts for 5 min. Expired codes are refused with an "expired"
+// reply, matching SFA. R4NG3 is expired as of Dec 2026 (kept in the list).
+SFB.cfg.codes = {
+  GUNDRIP: { type: "money", seconds: 300, label: "2x Money" },
+  KING: { type: "range", seconds: 300, label: "2x Training" },
+};
+SFB.cfg.expiredCodes = ["R4NG3", "WINTERISCOMING", "GOBLINS12", "NEWZONE", "LUCKYY111", "LUCKYY123", "BOTH123", "RAINBOWEGG123", "RAINBOW22", "100KCCU"];
+SFB.cfg.codeRangeBoost = { code: "KING", seconds: 300 }; // legacy alias
+SFB.cfg.rangeHardCap = 13300000000000; // SFA: Range caps at 13.3T
+SFB.cfg.mysteryPassCost = 2500000000; // SFA x5 Mystery pass (399 Robux; coins adaptation)
 
 // ---------- small helpers (safe wrappers around optional api surface) ----------
 SFB.now = function () {
@@ -368,7 +380,7 @@ SFB.rarityColor = function (rarity) {
     Common: "#CBD5E1", Uncommon: "#4ADE80", Rare: "#38BDF8", Epic: "#C084FC",
     Legendary: "#FACC15", Mythic: "#F87171", Secret: "#F9A8D4", Ancient: "#2DD4BF",
     Divine: "#7DF9FF", Ethereal: "#A78BFA", Cosmic: "#F472B6", Eternal: "#FFFFFF",
-    Mystery: "#FFE066", Scaled: "#94A3B8",
+    Mystery: "#FFE066", Scaled: "#94A3B8", Ascended: "#FF8C42", Infinite: "#E0E0FF",
   };
   return map[rarity] || "#FFFFFF";
 };

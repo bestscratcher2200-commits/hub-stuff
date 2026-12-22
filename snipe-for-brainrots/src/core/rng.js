@@ -18,8 +18,17 @@ SFB.rngCore.rollDie = function (type, rng) {
   const min = SFB.rngCore.dieMin(type);
   return min + Math.floor(rng() * (7 - min));
 };
-SFB.rngCore.diceRoll = function (gun, rng) {
-  const rolls = (gun.dice || ["n"]).map((t) => SFB.rngCore.rollDie(t, rng));
+SFB.rngCore.diceRoll = function (gun, rng, extras) {
+  let dice = (gun.dice || ["n"]).slice();
+  // Shop dice (SFA store sells Void/Glitch dice; coins adaptation here):
+  // extra dice join the roll, total capped at 8 (wiki dice cap).
+  if (extras) {
+    const add = [];
+    for (let i = 0; i < (extras.v || 0); i++) add.push("v");
+    for (let i = 0; i < (extras.x || 0); i++) add.push("x");
+    dice = dice.concat(add).slice(0, 8);
+  }
+  const rolls = dice.map((t) => SFB.rngCore.rollDie(t, rng));
   let product = 1;
   for (const r of rolls) product *= r;
   return { rolls, product: Math.max(1, product), luck: Math.max(1, product) };
@@ -105,8 +114,9 @@ SFB.rngCore.instanceIncome = function (inst) {
   if (!sp || sp.kind === "scaled") return 0;
   const size = SFB.rngCore.sizeById(inst.sizeId);
   const mut = SFB.rngCore.mutationById(inst.mutationId);
-  const mutBonus = mut.id === "NONE" ? 0 : mut.mult;
-  return Math.round(sp.baseIncome * (size.mult + mutBonus));
+  // SFA income is MULTIPLICATIVE (wiki worked examples: Bull $25 base,
+  // Silver -> $38, Gold -> $75, Huge -> $125): round(base x size x mutation).
+  return Math.round(sp.baseIncome * size.mult * mut.mult);
 };
 
 /* Lucky Snipe fixed tables (SFA): guaranteed >=Gold mutation and >=Huge

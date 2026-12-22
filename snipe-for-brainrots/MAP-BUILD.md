@@ -23,7 +23,7 @@ Edit cube tool, then paste `world-code.js` into World Code and test.
 - x from −34 to 268, z from −70 to 70, y 79–80: your ground theme per zone (below).
 - Bedrock layer at y = 60 (safety net).
 
-## 2. Zone bands (18 zones, 14 blocks wide from x=6)
+## 2. Zone bands (19 zones, 14 blocks wide from x=6; Subzero x=258–272)
 Range gates are literal SFA numbers checked in code — the bands only decide
 where beasts physically stand. Put a sign at each band start with the gate.
 

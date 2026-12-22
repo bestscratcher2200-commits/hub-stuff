@@ -81,7 +81,7 @@ SFB.spawnBeast = function (zoneId, opts) {
     playSoundOnSpawn: false,
     physicsOpts: { width: 1, height: 1, collidesEntities: false },
   };
-  const variation = SFB.variationFor(zone.id, species.mob);
+  const variation = species.variation || SFB.variationFor(zone.id, species.mob);
   if (variation) spawnOpts.variation = variation;
   const mobId = SFB.safe("spawnBeast", () => api.attemptSpawnMob(species.mob, start[0], start[1], start[2], spawnOpts), null);
   if (mobId === null || mobId === undefined) return null;
@@ -94,7 +94,8 @@ SFB.spawnBeast = function (zoneId, opts) {
   SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.odds) + "]", SFB.rarityColor(species.rarity),
     "$" + SFB.fmt$(species.baseIncome) + "/s");
   SFB.fx(start, "mobSpawnOrb");
-  SFB.tintEntity(mobId, zone.tint);
+  SFB.tintEntity(mobId, species.tint || zone.tint);
+  if ((species.scale || 1) !== 1) SFB.scaleEntity(mobId, species.scale);
   SFB.safe("beastWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
   return beast;
 };
@@ -243,16 +244,16 @@ SFB.refreshPenClones = function (pid, force) {
       playSoundOnSpawn: false,
       physicsOpts: { width: 1, height: 1, collidesEntities: false },
     };
-    const variation = sp.zone ? SFB.variationFor(sp.zone, sp.mob) : null;
+    const variation = sp.variation || (sp.zone ? SFB.variationFor(sp.zone, sp.mob) : null);
     if (variation) spawnOpts.variation = variation;
     const mobId = SFB.safe("spawnClone", () => api.attemptSpawnMob(sp.mob, at[0], at[1], at[2], spawnOpts), null);
     if (mobId === null || mobId === undefined) continue;
     mine.set(inst.uid, mobId);
     SFB.cloneOwner.set(mobId, pid);
     const size = SFB.rngCore.sizeById(inst.sizeId);
-    SFB.scaleEntity(mobId, size.scale);
+    SFB.scaleEntity(mobId, size.scale * (sp.scale || 1));
     const mut = SFB.rngCore.mutationById(inst.mutationId);
-    SFB.tintEntity(mobId, mut.tint || (sp.zone ? SFB.zoneById(sp.zone).tint : null));
+    SFB.tintEntity(mobId, mut.tint || sp.tint || (sp.zone ? SFB.zoneById(sp.zone).tint : null));
     const label = (mut.id !== "NONE" ? mut.label + " " : "") + sp.name;
     SFB.setBeastNameTag(mobId, label, mut.tint || SFB.rarityColor(sp.rarity),
       "$" + SFB.fmt$(SFB.instanceIncomeDynamic(inst, bestAll)) + "/s");
@@ -890,6 +891,15 @@ SFB._buildFeatures = function () {
         spikes(xc - 1, zb + (zb < 0 ? 4 : -4), 5, ["Glass"]);
         spikes(xs, zs, 6, ["Darkstone"]);
         col(xs, zs, Y + 7, Y + 7, ["Crystal Block", "Glass"]);
+        break;
+      }
+      case "subzero": { // aurora spires + frost hydra spikes
+        col(xc, zb, Y + 1, Y + 11, ["Ice Bricks"]);
+        col(xc, zb, Y + 12, Y + 12, ["Glass"]);
+        spikes(xc - 3, zb + (zb < 0 ? 3 : -3), 8, ["Ice"]);
+        spikes(xc + 3, zb + (zb < 0 ? -3 : 3), 7, ["Ice Bricks"]);
+        col(xc + 1, zb + (zb < 0 ? 5 : -5), Y + 1, Y + 5, ["Crystal Block", "Glass"]);
+        spikes(xs, zs, 6, ["Ice"]);
         break;
       }
     }

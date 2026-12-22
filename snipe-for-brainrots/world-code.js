@@ -86,6 +86,7 @@ SFB.cfg = {
     { id: "RUBY", label: "Ruby", mult: 5, baseOdds: 30, tint: "#FF4D6D" },
     { id: "RAINBOW", label: "Rainbow", mult: 10, baseOdds: 40, tint: "#7DF9FF" },
     { id: "FROST", label: "Frost", mult: 15, baseOdds: Infinity, tint: "#BFEFFF" },
+    { id: "PEPPERMINT", label: "Peppermint", mult: 15, baseOdds: Infinity, tint: "#FF8FAB" },
   ],
 };
 
@@ -129,6 +130,7 @@ SFB.cfg.zones = [
   ["kingdom", "Kingdom", 75000000000, 1200000000000, "Royal Trail", "range", 16, "#FFD34D"],
   ["myth", "Myth", 300000000000, 8000000000000, "Legend Trail", "cash", 18, "#C09BF1"],
   ["alien", "Alien Planet", 2000000000000, 51000000000000, "Plasma Trail", "range", 18, "#9B5DE5"],
+  ["subzero", "Subzero", 5000000000000, 330000000000000, "Glacier Trail", "cash", 20, "#7DF9FF"],
 ].map(function (r, i) {
   return {
     id: r[0], name: r[1], gate: r[2], stageCash: r[3],
@@ -139,10 +141,9 @@ SFB.cfg.zones = [
 // Slot base-income multipliers within a zone (SFA): slots 1..8.
 SFB.cfg.slotMults = [1, 1.5, 2.5, 4, 6, 10, 15, 25];
 
-// Training dummies (SFA has 32 tiers, Wood $1 -> Void $400Qi MAX):
+// Training dummies (SFA 34 tiers, Wood $1/+1 -> Aurora King $5Sx/+250M;
 // [id, name, cost $, Range/shot, shop icon]. Documented anchors (cost from
-// plot signs, gain from on-screen hits): Wood $1/+1, Straw $1.5K, Stone
-// $5K/+2, Cactus $15K/+10, Knight $60K/+15, Pirate $250K/+25, Gold $1M/+50,
+// prices+gains exact per index.wiki range guide, in-game 2026-12-22):
 // Candy $4M/+100, Ice $15M/+150, Coral $60M/+250, Electric $250M, Pumpkin
 // $15B, Fire $60B/+10K, Samurai $250B, Robot $1T, Dragon $200T, Galaxy
 // $200Qa (~+2.5M base inferred from +5M boosted hits), Eclipse $25Qi, Void
@@ -151,8 +152,8 @@ SFB.cfg.slotMults = [1, 1.5, 2.5, 4, 6, 10, 15, 25];
 // JS-rendered on guide sites and not statically published.
 SFB.cfg.dummies = [
   ["wood", "Wood Dummy", 1, 1, "Stick"],
-  ["straw", "Straw Dummy", 1500, 2, "Gold Coin"], // (i) gain
-  ["stone", "Stone Dummy", 5000, 2, "Stone Pickaxe"],
+  ["straw", "Straw Dummy", 1500, 2, "Gold Coin"],
+  ["stone", "Stone Dummy", 5000, 5, "Stone Pickaxe"],
   ["cactus", "Cactus Dummy", 15000, 10, "Iron Bar"],
   ["knight", "Knight Dummy", 60000, 15, "Iron Crossbow"],
   ["pirate", "Pirate Dummy", 250000, 25, "Diamond Sword"],
@@ -160,28 +161,30 @@ SFB.cfg.dummies = [
   ["candy", "Candy Dummy", 4000000, 100, "Diamond"],
   ["ice", "Ice Dummy", 15000000, 150, "Astral Crossbow"],
   ["coral", "Coral Dummy", 60000000, 250, "M1911"],
-  ["electric", "Electric Dummy", 250000000, 500, "MP40"], // (i) gain
-  ["volt", "Volt Dummy", 1000000000, 1100, "M16"], // (i) name/cost/gain
-  ["obsidian", "Obsidian Dummy", 3800000000, 2300, "AK-47"], // (i) cost/gain
-  ["pumpkin", "Pumpkin Dummy", 15000000000, 4800, "Gold Crossbow"], // (i) gain
-  ["fire", "Fire Dummy", 60000000000, 10000, "Diamond Crossbow"],
-  ["samurai", "Samurai Dummy", 250000000000, 16000, "Diamond Sword"], // (i) gain
-  ["robot", "Robot Dummy", 1000000000000, 25000, "Iron Bar"], // (i) gain
-  ["crystal", "Crystal Dummy", 4000000000000, 40000, "Diamond"], // (i) cost/gain
-  ["nebula", "Nebula Dummy", 16000000000000, 63000, "Astral Crossbow"], // (i)
-  ["pulsar", "Pulsar Dummy", 63000000000000, 100000, "M16"], // (i)
-  ["dragon", "Dragon Dummy", 200000000000000, 158000, "MP40"], // (i) gain
-  ["meteor", "Meteor Dummy", 844000000000000, 251000, "AK-47"], // (i)
-  ["zenith", "Zenith Dummy", 3560000000000000, 398000, "Gold Bar"], // (i)
-  ["aurora", "Aurora Dummy", 15000000000000000, 631000, "Diamond"], // (i) gain
-  ["comet", "Comet Dummy", 50000000000000000, 1000000, "Gold Crossbow"], // (i) gain
-  ["quasar", "Quasar Dummy", 100000000000000000, 1580000, "Diamond Crossbow"], // (i)
-  ["galaxy", "Galaxy Dummy", 200000000000000000, 2500000, "Astral Crossbow"], // (i) gain
-  ["stellar", "Stellar Dummy", 669000000000000000, 5680000, "Diamond Sword"], // (i)
-  ["supernova", "Supernova Dummy", 2230000000000000000, 12900000, "M1911"], // (i) cost/gain
-  ["hypernova", "Hypernova Dummy", 7460000000000000000, 29300000, "MP40"], // (i)
-  ["eclipse", "Eclipse Dummy", 25000000000000000000, 66500000, "Diamond"], // (i) gain
-  ["void", "Void Dummy", 400000000000000000000, 150000000, "Astral Crossbow"], // (i) gain; $400Qi = 4e20
+  ["electric", "Electric Dummy", 250000000, 500, "MP40"],
+  ["tiki", "Tiki Dummy", 1000000000, 1000, "M16"],
+  ["obsidian", "Obsidian Dummy", 4000000000, 1500, "AK-47"],
+  ["pumpkin", "Pumpkin Dummy", 15000000000, 2500, "Gold Crossbow"],
+  ["fire", "Fire Dummy", 60000000000, 5000, "Diamond Crossbow"],
+  ["samurai", "Samurai Dummy", 250000000000, 10000, "Diamond Sword"],
+  ["robot", "Robot Dummy", 1000000000000, 15000, "Iron Bar"],
+  ["crystal", "Crystal Dummy", 3000000000000, 25000, "Diamond"],
+  ["toxic", "Toxic Dummy", 10000000000000, 50000, "Astral Crossbow"],
+  ["space", "Space Dummy", 50000000000000, 100000, "M16"],
+  ["dragon", "Dragon Dummy", 200000000000000, 150000, "MP40"],
+  ["diamond", "Diamond Dummy", 1000000000000000, 250000, "AK-47"],
+  ["storm", "Storm Dummy", 4000000000000000, 500000, "Gold Bar"],
+  ["sun", "Sun Dummy", 15000000000000000, 1000000, "Diamond"],
+  ["moon", "Moon Dummy", 50000000000000000, 1500000, "Gold Crossbow"],
+  ["galaxy", "Galaxy Dummy", 200000000000000000, 2500000, "Diamond Crossbow"],
+  ["blackhole", "Black Hole Dummy", 750000000000000000, 5000000, "Astral Crossbow"],
+  ["rainbow", "Rainbow Dummy", 2500000000000000000, 10000000, "Diamond Sword"],
+  ["angel", "Angel Dummy", 7500000000000000000, 15000000, "M1911"],
+  ["eclipse", "Eclipse Dummy", 25000000000000000000, 25000000, "MP40"],
+  ["supernova", "Supernova Dummy", 100000000000000000000, 50000000, "Diamond"],
+  ["void", "Void Dummy", 400000000000000000000, 100000000, "Astral Crossbow"],
+  ["goblinking", "Goblin King Dummy", 1500000000000000000000, 150000000, "Stick"],
+  ["auroraking", "Aurora King Dummy", 5000000000000000000000, 250000000, "Gold Coin"],
 ].map(function (r) {
   return { id: r[0], name: r[1], cost: r[2], gain: r[3], image: r[4] };
 });
@@ -215,8 +218,7 @@ SFB.cfg.dummyTints = [
   "#8B5A2B", "#C9A227", "#9AA0A6", "#3E9B4F", "#B8BCC2", "#7A4A21", "#FFD34D", "#FF8FB2",
   "#BFEFFF", "#FF7F50", "#FFE14D", "#7DF9FF", "#3A3F4A", "#FF7A29", "#FF4D2E", "#E8E8F0",
   "#9BE7C4", "#BFEFFF", "#8ECAE6", "#37E0C8", "#FF5D8F", "#FFB35C", "#C09BF1", "#6EE7B7",
-  "#9B5DE5", "#FF6AD5", "#4CC9F0", "#4361EE", "#F72585", "#FF0A54", "#7209B7", "#3A0CA3",
-];
+  "#9B5DE5", "#FF6AD5", "#4CC9F0", "#4361EE", "#F72585", "#FF0A54", "#7209B7", "#3A0CA3", "#86C06C", "#4ADE80"];
 
 // Guns (SFA 21): dice letters n=Normal(1-6) g=Golden(2-6) r=Rainbow(3-6).
 // Bloxd item names verified in ITEM_NAMES (code-api audit); display name is
@@ -244,7 +246,17 @@ SFB.cfg.guns = [
   { id: "celestial", name: "Celestial Eclipse", rarity: "Mythic", cost: 20000000000000000000, dice: ["g", "g", "g", "g", "r", "r", "r", "r"], item: "Astral Crossbow", ammoItem: "Arrow", ammoCount: 999 },
   { id: "abductor", name: "Abductor", rarity: "Cosmic", cost: 300000000000000000000, dice: ["g", "g", "g", "r", "r", "r", "r", "r"], item: "AK-47", ammoItem: "Ammo", ammoCount: 300 },
 ];
-SFB.cfg.codeRangeBoost = { code: "R4NG3", seconds: 300 }; // SFA code: 2x Training 5 min
+// SFA codes (index.wiki/codes, verified in-game 2026-12-22): current pair
+// grants 2x boosts for 5 min. Expired codes are refused with an "expired"
+// reply, matching SFA. R4NG3 is expired as of Dec 2026 (kept in the list).
+SFB.cfg.codes = {
+  GUNDRIP: { type: "money", seconds: 300, label: "2x Money" },
+  KING: { type: "range", seconds: 300, label: "2x Training" },
+};
+SFB.cfg.expiredCodes = ["R4NG3", "WINTERISCOMING", "GOBLINS12", "NEWZONE", "LUCKYY111", "LUCKYY123", "BOTH123", "RAINBOWEGG123", "RAINBOW22", "100KCCU"];
+SFB.cfg.codeRangeBoost = { code: "KING", seconds: 300 }; // legacy alias
+SFB.cfg.rangeHardCap = 13300000000000; // SFA: Range caps at 13.3T
+SFB.cfg.mysteryPassCost = 2500000000; // SFA x5 Mystery pass (399 Robux; coins adaptation)
 
 // ---------- small helpers (safe wrappers around optional api surface) ----------
 SFB.now = function () {
@@ -371,73 +383,98 @@ SFB.rarityColor = function (rarity) {
     Common: "#CBD5E1", Uncommon: "#4ADE80", Rare: "#38BDF8", Epic: "#C084FC",
     Legendary: "#FACC15", Mythic: "#F87171", Secret: "#F9A8D4", Ancient: "#2DD4BF",
     Divine: "#7DF9FF", Ethereal: "#A78BFA", Cosmic: "#F472B6", Eternal: "#FFFFFF",
-    Mystery: "#FFE066", Scaled: "#94A3B8",
+    Mystery: "#FFE066", Scaled: "#94A3B8", Ascended: "#FF8C42", Infinite: "#E0E0FF",
   };
   return map[rarity] || "#FFFFFF";
 };
 
 
 // ===== src/data/brainrots.js =====
-/* Brainrot roster — 144 zone species (8 x 18 zones) + 18 Mystery + 6 Scaled,
- * ALL original brainrot creations for this game (no canonical animals,
- * names or artwork). Structure mirrors Snipe For Animals: per-zone stage
- * cash x slot multipliers [1,1.5,2.5,4,6,10,15,25], per-slot catch odds
- * ("1 in X" scan thresholds; Farm ladder guide-exact, Alien ladder
- * guide-reported, mid zones log-interpolated), 12-tier rarity ladders per
- * zone slot. Mob types verified against MOB_SETTINGS (Bloxdy/code-api). */
+/* Real SFA roster (see SFB_ROSTER note below). */
+/* Brainrot roster — REAL Snipe For Animals animals (index.wiki in-game data,
+ * verified 2026-12-22): 144 zone species (8 x 18 zones, index order) + 12
+ * Subzero + 19 Mystery + 6 Scaled. Rows: [id, name, mob, variation, tint,
+ * scale]. Mob types/variations are Bloxd-verified (MOB_SETTINGS variations
+ * list) — closest silhouette per animal; tint is the overlay colour, scale
+ * the lifeform scale multiplier. Incomes derive from the zone stage cash
+ * (slot-1 base, planner-exact) x slot multipliers [1,1.5,2.5,4,6,10,15,25];
+ * Mystery = 5x slot-8 (wiki-confirmed per zone). */
 const SFB_ROSTER = {
-  farm: [["pollo_razzo", "Pollo Razzo", "Slime"], ["coniglio_nube", "Coniglio Nube", "Wolf"], ["porco_pallone", "Porco Pallone", "Zombie"], ["pecora_piuma", "Pecora Piuma", "Sheep"], ["cavallo_calzino", "Cavallo Calzino", "Horse"], ["mucca_moka", "Mucca Moka", "Cow"], ["spaventapasseri", "Spaventapasseri", "Skeleton"], ["toro_tuono", "Toro Tuono", "Cave Golem"]],
-  forest: [["fungo_uomo", "Fungo Uomo", "Slime"], ["volpe_violino", "Volpe Violino", "Wolf"], ["gufo_giardino", "Gufo Giardino", "Lil Knight"], ["cervo_cervello", "Cervo Cervello", "Deer"], ["cinghiale_ciambella", "Cinghiale Ciambella", "Zombie"], ["orso_pancake", "Orso Pancake", "Bear"], ["alce_astronave", "Alce Astronave", "Stag"], ["re_cervino", "Re Cervino", "Gold Watermelon Stag"]],
-  savanna: [["suricato_dj", "Suricato DJ", "Wolf"], ["zebra_zeppola", "Zebra Zeppola", "Horse"], ["iena_yoyo", "Iena Yoyo", "Wolf"], ["rinoceronte_roller", "Rinoceronte Roller", "Cave Golem"], ["ippopotamo_hiphop", "Ippopotamo Hip-Hop", "Zombie"], ["giraffa_golfista", "Giraffa Golfista", "Stag"], ["leone_limo", "Leone Limousine", "Wildcat"], ["elefante_stereo", "Elefante Stereo", "Cave Golem"]],
-  jungle: [["scimmia_sax", "Scimmia Sax", "Gorilla"], ["bradipo_ballerino", "Bradipo Ballerino", "Slime"], ["tapiro_tromba", "Tapiro Tromba", "Stalker"], ["tiki_tamburino", "Tiki Tamburino", "Tiki Terror"], ["giaguaro_giocatore", "Giaguaro Giocatore", "Wildcat"], ["gorilla_golosone", "Gorilla Golosone", "Gorilla"], ["pavone_popstar", "Pavone Popstar", "Lil Knight"], ["serpente_piumato", "Serpente Piumato", "Stalker"]],
-  desert: [["cammello_cannone", "Cammello Cannone", "Camel"], ["scorpione_sax", "Scorpione Saxofono", "Scorpion"], ["serpente_spaghetti", "Serpente Spaghetti", "Stalker"], ["fennec_fotografo", "Fennec Fotografo", "Desert Fennec"], ["avvoltoio_vip", "Avvoltoio VIP", "Skeleton"], ["geco_granata", "Geco Granata", "Slime"], ["tartaruga_tank", "Tartaruga Tank", "Cave Golem"], ["cobra_calzino", "Cobra Calzino", "Scorpion"]],
-  snow: [["pinguino_chef", "Pinguino Chef", "Lil Knight"], ["orso_cannella", "Orso Cannella", "Bear"], ["foca_fisarmonica", "Foca Fisarmonica", "Slime"], ["mammut_moto", "Mammut Moto", "Frost Golem"], ["gufo_ghiacciolo", "Gufo Ghiacciolo", "Frost Wraith"], ["renna_razzo", "Renna Razzo", "Wolf"], ["yeti_yogurt", "Yeti Yogurt", "Bear"], ["balena_balaclava", "Balena Balaclava", "Zombie"]],
-  swamp: [["rana_chitarra", "Rana Chitarra", "Slime"], ["troll_tromba", "Troll Tromba", "Cave Golem"], ["anaconda_animata", "Anaconda Animata", "Stalker"], ["coccodrillo_cantante", "Coccodrillo Cantante", "Zombie"], ["dottor_peste", "Dottor Peste", "Draugr Knight"], ["strega_scopa", "Strega Scopa", "Crone"], ["mostro_paludoso", "Mostro Paludoso", "Draugr Reaver"], ["centopiedi_coccio", "Centopiedi Coccio", "Scorpion"]],
-  ocean: [["delfino_dondolo", "Delfino Dondolo", "Wolf"], ["orca_orchestra", "Orca Orchestra", "Wildcat"], ["balena_balcone", "Balena Balcone", "Zombie"], ["corallo_cantante", "Corallo Cantante", "Slime"], ["medusa_melodica", "Medusa Melodica", "Stalker"], ["stella_sirena", "Stella Sirena", "Lil Knight"], ["pirata_fantasma", "Pirata Fantasma", "Draugr Zombie"], ["serpente_mondo", "Serpente Mondo", "Draugr Warper"]],
-  deepsea: [["pesce_palla", "Pesce Pallone", "Slime"], ["pesce_lanterna", "Pesce Lanterna", "Stalker"], ["squalo_sciarpa", "Squalo Sciarpa", "Wolf"], ["narvalo_neon", "Narvalo Neon", "Stag"], ["re_pesce", "Re Pesce", "Lil Knight"], ["pescatore_vuoto", "Pescatore del Vuoto", "Frost Wraith"], ["kraken_kite", "Kraken Kite", "Cave Golem"], ["leviatano_lumi", "Leviatano Lumi", "Draugr Reaver"]],
-  dino: [["raptor_rapido", "Raptor Rapido", "Wolf"], ["triceratopo_tamburo", "Triceratopo Tamburo", "Cave Golem"], ["stegosauro_stereo", "Stegosauro Stereo", "Stalker"], ["fortezza_stegosauro", "Fortezza Stegosauro", "Cave Golem"], ["capo_ossa", "Capo delle Ossa", "Skeleton"], ["pterodattilo_palloncino", "Pterodattilo Palloncino", "Lil Knight"], ["tirannosauro_trombetta", "Tirannosauro Trombetta", "Draugr Reaver"], ["brachiosauro_balcone", "Brachiosauro Balcone", "Frost Golem"]],
-  circus: [["scatola_jolly", "Scatola Jolly", "Slime"], ["foca_festa", "Foca Festa", "Wolf"], ["canguro_pugile", "Canguro Pugile", "Zombie"], ["scimmia_giullare", "Scimmia Giullare", "Gorilla"], ["gorilla_forzuto", "Gorilla Forzuto", "Gorilla"], ["leone_clown", "Leone Clown", "Wildcat"], ["maestro_burattini", "Maestro Burattini", "Tiki Terror"], ["idra_palloncino", "Idra Palloncino", "Stalker"]],
-  spooky: [["cavallo_scheletro", "Cavallo Scheletro", "Skeleton"], ["lupo_mannarino", "Lupo Mannarino", "Wolf"], ["re_scheletro", "Re Scheletro", "Draugr Knight"], ["cavaliere_senza_testa", "Cavaliere Senza Testa", "Lil Knight"], ["ragno_regina", "Ragno Regina", "Scorpion"], ["drago_ossa", "Drago Ossa Rotte", "Draugr Reaver"], ["vampiro_violino", "Vampiro Violino", "Stalker"], ["incubo_insonne", "Incubo Insonne", "Frost Wraith"]],
-  volcano: [["bue_bollente", "Bue Bollente", "Cave Golem"], ["tartaruga_tostata", "Tartaruga Tostata", "Magma Golem"], ["titano_tonto", "Titano Tonto", "Vulcanite"], ["demone_damasco", "Demone Damasco", "Stalker"], ["minotauro_magma", "Minotauro Magma", "Lord Vulcan"], ["cane_cannone", "Cane Cannone", "Wolf"], ["drago_maccherone", "Drago Maccherone", "Draugr Reaver"], ["re_demoniaco", "Re Demoniaco", "Furnace Knight"]],
-  sakura: [["pecora_petalo", "Pecora Petalo", "Sheep"], ["tigre_carta", "Tigre di Carta", "Wildcat"], ["samurai_salame", "Samurai Salame", "Lil Knight"], ["gatto_fortunato", "Gatto Fortunato", "Wildcat"], ["drago_tesoriero", "Drago Tesoriero", "Draugr Warper"], ["cervo_kirin", "Cervo Kirin", "Deer"], ["volpe_kitsune", "Volpe Kitsune", "Wolf"], ["drago_nuvola", "Drago Nuvola", "Spirit Golem"]],
-  robotcity: [["talpa_trapano", "Talpa Trapano", "Cave Golem"], ["mucca_ufo", "Mucca UFO", "Cow"], ["mantide_motosega", "Mantide Motosega", "Stalker"], ["rinoceronte_razzo", "Rinoceronte Razzo", "Iron Guardian"], ["gorilla_meccanico", "Gorilla Meccanico", "Gorilla"], ["tirannosauro_transistor", "Tirannosauro Transistor", "Gold Guardian"], ["gufo_orologio", "Gufo Orologio", "Lil Knight"], ["squalo_laser", "Squalo Laser", "Diamond Guardian"]],
-  kingdom: [["cinghiale_reale", "Cinghiale Reale", "Zombie"], ["fenrir_fante", "Fenrir Fante", "Wolf"], ["unicorno_uovo", "Unicorno Uovo", "Deer"], ["viverna_violino", "Viverna Violino", "Stalker"], ["drago_damaschino", "Drago Damaschino", "Spirit Golem"], ["pollo_imperatore", "Pollo Imperatore", "Slime"], ["cavaliere_drago", "Cavaliere Drago", "Furnace Knight"], ["drago_ombra", "Drago Ombra", "Draugr Reaver"]],
-  myth: [["centauro_centimetro", "Centauro Centimetro", "Stag"], ["grifone_giramondo", "Grifone Giramondo", "Wildcat"], ["minotauro_minestrone", "Minotauro Minestrone", "Cave Golem"], ["cerbero_ceramica", "Cerbero Ceramica", "Wolf"], ["idra_idratante", "Idra Idratante", "Stalker"], ["pegaso_postino", "Pegaso Postino", "Horse"], ["tricefalo_tosato", "Tricefalo Tosato", "Draugr Knight"], ["drago_tuono", "Drago Tuono", "Spirit Golem"]],
-  alien: [["bestia_fluttuante", "Bestia Fluttuante", "Slime"], ["cane_antennato", "Cane Antennato", "Wolf"], ["raptor_martello", "Raptor Martello", "Stalker"], ["simia_stellare", "Simia Stellare", "Gorilla"], ["pastinaca_plasma", "Pastinaca Plasma", "Wildcat"], ["rex_acido", "Rex Acido", "Draugr Reaver"], ["drago_plasma", "Drago Plasma", "Spirit Golem"], ["alce_antenna", "Alce Antenna", "Gold Watermelon Stag"]],
+  farm: [["chick","Chick","Slime",null,"#FFD34D",0.5],["bunny","Bunny","Pig",null,"#F5F5F5",0.55],["pig","Pig","Pig",null,"#F2A7BB",1],["sheep","Sheep","Sheep",null,null,1],["horse","Horse","Horse",null,null,1],["cow","Cow","Cow",null,null,1],["scarecrow","Scarecrow","Skeleton",null,"#D9A441",1],["bull","Bull","Cow",null,"#8B5A2B",1.15]],
+  forest: [["mushroom_man","Mushroom Man","Slime",null,"#E74C3C",0.9],["fox","Fox","Wolf","brown","#E67E22",0.8],["owl","Owl","Crone",null,"#8D6E63",0.9],["deer","Deer","Deer",null,null,1],["boar","Boar","Pig",null,"#6E4B3A",1.1],["bear","Bear","Bear",null,null,1.1],["moose","Moose","Stag",null,"#7A5C3D",1.15],["forest_stag","Forest Stag","Gold Watermelon Stag",null,null,1.2]],
+  savanna: [["meerkat","Meerkat","Wolf",null,"#C9A86A",0.5],["zebra","Zebra","Horse",null,"#E8E8E8",1],["hyena","Hyena","Wolf","grey","#9B8B7A",0.9],["rhino","Rhino","Cave Golem",null,"#8E8E93",1.2],["rhino_guard","Rhino Guard","Iron Guardian",null,null,1.1],["giraffe","Giraffe","Stag",null,"#E9C46A",1.25],["lion","Lion","Wildcat","tabby","#E0A458",1.1],["elephant","Elephant","Cave Golem",null,"#9AA5B1",1.35]],
+  jungle: [["monkey","Monkey","Gorilla",null,"#8D6E63",0.8],["sloth","Sloth","Slime",null,"#7A9B5A",0.9],["tapir","Tapir","Pig",null,"#5D4A42",1.05],["tiki_man","Tiki Man","Tiki Terror",null,null,1.1],["jaguar","Jaguar","Wildcat","leopard","#D9A441",1.05],["gorilla","Gorilla","Gorilla",null,"#4A4A4A",1.15],["peacock_emperor","Peacock Emperor","Lil Knight",null,"#4FA8D8",1.1],["feathered_serpent","Feathered Serpent","Stalker",null,"#2ECC71",1.1]],
+  desert: [["fennec","Fennec","Desert Fennec",null,null,0.7],["vulture","Vulture","Stalker",null,"#3B3327",1],["mummy","Mummy","Mummy",null,null,1.05],["cobra","Cobra","Stalker",null,"#C9A227",0.9],["mummy_croc","Mummy Croc","Zombie",null,"#7A9B5A",1.15],["sandworm","Sandworm","Cave Golem",null,"#D9B380",1.3],["scorpion_king","Scorpion King","Scorpion",null,"#E0A458",1.25],["anubis","Anubis","Draugr Knight",null,"#2B2B2B",1.15]],
+  snow: [["walrus","Walrus","Bear",null,"#C9B8A3",0.9],["snowman","Snowman","Frost Golem",null,"#FFFFFF",1],["polar_bear","Polar Bear","Bear",null,"#F2F2F2",1.15],["mammoth","Mammoth","Frost Golem",null,"#B8A99A",1.3],["sabertooth","Sabertooth","Wolf","white","#E8E8E8",1.05],["wendigo","Wendigo","Frost Wraith",null,null,1.15],["glacier_bear","Glacier Bear","Bear",null,"#BFEFFF",1.25],["yeti","Yeti","Frost Golem",null,"#E8F4FF",1.35]],
+  swamp: [["troll","Troll","Cave Golem",null,"#6B8E5A",1.15],["anaconda","Anaconda","Stalker",null,"#3E7C4F",1.1],["crocodile","Crocodile","Zombie",null,"#5A6E46",1.2],["plague_doctor","Plague Doctor","Crone",null,"#2B2B2B",1.05],["witch","Witch","Draugr Knight",null,"#6C3483",1.05],["swamp_thing","Swamp Thing","Draugr Reaver",null,"#4A6741",1.2],["basilisk","Basilisk","Stalker",null,"#27AE60",1.1],["bone_centipede","Bone Centipede","Scorpion",null,"#E8E0C8",1.2]],
+  ocean: [["dolphin","Dolphin","Wolf",null,"#7FB3D5",0.9],["orca","Orca","Wildcat","black","#2C3E50",1.15],["whale","Whale","Cave Golem",null,"#5D8AA8",1.5],["coral_whale","Coral Whale","Cave Golem",null,"#F1948A",1.45],["sea_serpent","Sea Serpent","Stalker",null,"#2E86AB",1.2],["star_jelly","Star Jelly","Slime",null,"#F5B7D4",1.1],["ghost_pirate","Ghost Pirate","Draugr Zombie",null,"#BFEFFF",1.05],["world_serpent","World Serpent","Draugr Warper",null,"#1F618D",1.3]],
+  deepsea: [["pufferfish","Pufferfish","Slime",null,"#F9E79F",0.8],["anglerfish","Anglerfish","Stalker",null,"#2C3E50",1.05],["shark","Shark","Wolf","grey","#85929E",1.2],["narwhal","Narwhal","Stag",null,"#AED6F1",1.1],["sea_king","Sea King","Draugr Knight",null,"#2E6B8A",1.2],["void_angler","Void Angler","Frost Wraith",null,"#5D3A8E",1.15],["kraken","Kraken","Cave Golem",null,"#8E44AD",1.4],["leviathan","Leviathan","Draugr Reaver",null,"#1A5276",1.45]],
+  dino: [["raptor","Raptor","Wolf",null,"#A0402A",0.9],["triceratops","Triceratops","Cave Golem",null,"#935116",1.35],["stegosaurus","Stegosaurus","Cave Golem",null,"#7D6608",1.3],["stego_fortress","Stego Fortress","Iron Guardian",null,"#616A6B",1.2],["bone_chief","Bone Chief","Skeleton",null,"#EDEDED",1.15],["pterodactyl","Pterodactyl","Stalker",null,"#A569BD",1.05],["t_rex","T-Rex","Draugr Reaver",null,"#7B241C",1.45],["brachiosaurus","Brachiosaurus","Frost Golem",null,"#935116",1.6]],
+  circus: [["jack_in_the_box","Jack-in-the-Box","Slime",null,"#F39C12",0.9],["circus_seal","Circus Seal","Wildcat",null,"#EAECEE",0.95],["boxer_kangaroo","Boxer Kangaroo","Zombie",null,"#D5A679",1.05],["jester_monkey","Jester Monkey","Gorilla",null,"#8E44AD",1.05],["strongman_gorilla","Strongman Gorilla","Gorilla",null,"#2E4053",1.3],["clown_lion","Clown Lion","Wildcat","tabby","#E74C3C",1.15],["puppet_master","Puppet Master","Tiki Terror",null,"#7D3C98",1.15],["balloon_hydra","Balloon Hydra","Stalker",null,"#F1948A",1.25]],
+  spooky: [["skeleton_horse","Skeleton Horse","Horse",null,"#E8E8E8",1.1],["werewolf","Werewolf","Wolf","grey","#2C3E50",1.15],["skeleton_king","Skeleton King","Draugr Knight",null,"#EDEDED",1.25],["headless_horseman","Headless Horseman","Horse",null,"#1A1A1A",1.2],["spider_queen","Spider Queen","Scorpion",null,"#6C3483",1.35],["bone_dragon","Bone Dragon","Draugr Reaver",null,"#E8E8E8",1.4],["vampire","Vampire","Stalker",null,"#7B241C",1.1],["nightmare","Nightmare","Horse",null,"#1A1A2E",1.25]],
+  volcano: [["lava_bull","Lava Bull","Cow",null,"#E67E22",1.15],["volcano_turtle","Volcano Turtle","Magma Golem",null,null,1.1],["lava_titan","Lava Titan","Vulcanite",null,null,1.4],["fire_demon","Fire Demon","Lord Vulcan",null,null,1.2],["demon_bull","Demon Bull","Cow",null,"#922B21",1.2],["hellhound","Hellhound","Wolf",null,"#E74C3C",1.15],["magma_dragon","Magma Dragon","Draugr Reaver",null,"#D35400",1.45],["demon_king","Demon King","Furnace Knight",null,null,1.3]],
+  sakura: [["mountain_ram","Mountain Ram","Sheep",null,"#BDC3C7",1.1],["paper_tiger","Paper Tiger","Wildcat",null,"#FDFEFE",1.05],["samurai","Samurai","Lil Knight",null,"#C0392B",1.1],["lucky_cat","Lucky Cat","Wildcat",null,"#F9E79F",0.7],["hoard_dragon","Hoard Dragon","Draugr Warper",null,"#B7950B",1.3],["kirin","Kirin","Deer",null,"#F9E79F",1.15],["kitsune","Kitsune","Wolf",null,"#F39C12",1.05],["cloud_dragon","Cloud Dragon","Spirit Golem",null,"#FFFFFF",1.4]],
+  robotcity: [["drill_mole","Drill Mole","Cave Golem","iron","#616A6B",1.05],["ufo_cow","UFO Cow","Cow","cream","#AEB6BF",1.05],["saw_mantis","Saw Mantis","Stalker",null,"#7FB3D5",1.1],["rocket_rhino","Rocket Rhino","Iron Guardian",null,"#808B96",1.25],["mecha_gorilla","Mecha Gorilla","Gorilla",null,"#616A6B",1.25],["mecha_rex","Mecha Rex","Draugr Reaver",null,"#808B96",1.45],["clockwork_owl","Clockwork Owl","Lil Knight",null,"#B7950B",1.05],["laser_shark","Laser Shark","Wolf",null,"#E74C3C",1.2]],
+  kingdom: [["war_boar","War Boar","Pig",null,"#4D5656",1.2],["fenrir","Fenrir","Wolf",null,"#5D6D7E",1.5],["unicorn","Unicorn","Deer",null,"#FFFFFF",1.15],["wyvern","Wyvern","Stalker",null,"#7D6608",1.2],["dragon","Dragon","Draugr Reaver",null,"#B03A2E",1.45],["chick_emperor","Chick Emperor","Slime",null,"#F1C40F",1.1],["dragon_knight","Dragon Knight","Furnace Knight",null,"#2E4053",1.25],["shadow_dragon","Shadow Dragon","Draugr Reaver",null,"#1B1B2F",1.5]],
+  myth: [["centaur","Centaur","Horse",null,"#935116",1.25],["griffin","Griffin","Wildcat",null,"#D5D8DC",1.25],["minotaur","Minotaur","Cow",null,"#4D2C0A",1.3],["cerberus","Cerberus","Wolf",null,"#1A1A1A",1.35],["hydra","Hydra","Stalker",null,"#1E8449",1.35],["pegasus","Pegasus","Horse",null,"#FFFFFF",1.2],["three_headed_dragon","Three-Headed Dragon","Draugr Reaver",null,"#922B21",1.5],["thunder_dragon","Thunder Dragon","Spirit Golem",null,"#F4D03F",1.5]],
+  alien: [["float_beast","Float Beast","Slime",null,"#A569BD",1.1],["alien_hound","Alien Hound","Wolf","spectral","#8E44AD",1.15],["hammer_raptor","Hammer Raptor","Stalker",null,"#616A6B",1.2],["six_arm_ape","Six-Arm Ape","Gorilla",null,"#512E5F",1.3],["nebula_ray","Nebula Ray","Slime",null,"#7D3C98",1.3],["acid_rex","Acid Rex","Draugr Reaver",null,"#229954",1.45],["plasma_dragon","Plasma Dragon","Draugr Reaver",null,"#884EA0",1.5],["antenna_elk","Antenna Elk","Gold Watermelon Stag",null,"#A569BD",1.35]],
 };
 
 // Mystery animals: [zone, id, name, mob, odds] — odds guide-exact; base
 // income = 5x the zone's slot-8 base. Completing all 18: Mystic Trail +20%.
-SFB_MYSTERY = [
-  ["farm", "mucca_morta", "Mucca Morta", "Zombie", 50],
-  ["forest", "gufo_mago", "Gufo Mago", "Lil Knight", 60],
-  ["savanna", "struzzo_cavaliere", "Struzzo Cavaliere", "Horse", 65],
-  ["jungle", "flytrap_famelica", "Flytrap Famelica", "Slime", 75],
-  ["desert", "genio_gelato", "Genio Gelato", "Stalker", 90],
-  ["snow", "vichingo_nordico", "Vichingo Nordico", "Draugr Reaver", 100],
-  ["swamp", "ranocchio_reale", "Ranocchio Reale", "Slime", 120],
-  ["ocean", "sirena_sottaceto", "Sirena Sottaceto", "Lil Knight", 140],
-  ["deepsea", "calamaro_sub", "Calamaro in Muta", "Stalker", 160],
-  ["dino", "rex_fossile", "Rex Fossile Fresco", "Skeleton", 185],
-  ["circus", "elefante_confetto", "Elefante Confetto", "Cave Golem", 215],
-  ["spooky", "tristo_mietitore", "Tristo Mietitore", "Draugr Reaver", 250],
-  ["volcano", "fenice_frittata", "Fenice Frittata", "Stalker", 285],
-  ["sakura", "oni_omino", "Oni Omino", "Tiki Terror", 330],
-  ["robotcity", "drago_ologramma", "Drago Ologramma", "Spirit Golem", 380],
-  ["kingdom", "gargoyle_gargano", "Gargoyle Gargano", "Cave Golem", 440],
-  ["myth", "angelo_alato", "Angelo Alato", "Lil Knight", 500],
-  ["alien", "drago_cometa", "Drago Cometa", "Spirit Golem", 560],
+// Mystery animals: [zone, id, name, mob, variation, tint, scale, odds,
+// incomeOverride?] — names/odds/incomes wiki-exact (5x slot-8, Subzero x2).
+const SFB_MYSTERY = [
+  ["farm","zombie_cow","Zombie Cow","Zombie",null,"#5A6E46",1.1,33],
+  ["forest","wizard_owl","Wizard Owl","Crone",null,"#6C3483",1.05,40],
+  ["savanna","ostrich","Ostrich","Stag",null,"#E8E8E8",1.1,43],
+  ["jungle","flytrap","Flytrap","Slime",null,"#E74C3C",1.0,50],
+  ["desert","genie","Genie","Spirit Golem",null,"#4FA8D8",1.15,60],
+  ["snow","viking","Viking","Draugr Knight",null,"#7FB3D5",1.15,67],
+  ["swamp","frog_prince","Frog Prince","Slime",null,"#58D68D",0.9,80],
+  ["ocean","mermaid","Mermaid","Draugr Zombie",null,"#F1948A",1.05,93],
+  ["deepsea","diver_squid","Diver Squid","Stalker",null,"#F39C12",1.1,107],
+  ["dino","fossil_rex","Fossil Rex","Draugr Reaver",null,"#EAEDED",1.5,123],
+  ["circus","cannon_elephant","Cannon Elephant","Cave Golem",null,"#BDC3C7",1.5,143],
+  ["spooky","reaper","Reaper","Frost Wraith","accursed","#1A1A1A",1.25,167],
+  ["volcano","phoenix","Phoenix","Stalker","crimson","#F39C12",1.25,190],
+  ["sakura","oni","Oni","Cave Golem",null,"#C0392B",1.3,220],
+  ["robotcity","hologram_dragon","Hologram Dragon","Draugr Warper",null,"#85C1E9",1.4,253],
+  ["kingdom","gargoyle","Gargoyle","Cave Golem","corrupted","#4D4D4D",1.35,293],
+  ["myth","six_wing_angel","Six-Wing Angel","Spirit Golem",null,"#FFFFFF",1.4,333],
+  ["alien","comet_dragon","Comet Dragon","Draugr Reaver",null,"#F4D03F",1.55,373],
+  ["subzero","frost_giant_king","Frost Giant King","Frost Wraith","frostKing","#E8F4FF",1.6,373,16500000000000000],
 ];
 
 // Scaled animals: [id, name, mob, hatch chance, income % of best pen animal].
 // Normal size, no mutation, cannot be sold (SFA). All 6: Scaled Trail +18% Range.
-SFB_SCALED = [
-  ["geco_educato", "Geco Educato", "Slime", 0.40, 0.75],
-  ["pangolino_pannolino", "Pangolino Pannolino", "Cave Golem", 0.27, 1.00],
-  ["lucertola_laccata", "Lucertola Laccata", "Stalker", 0.18, 1.25],
-  ["anchilosauro_anorak", "Anchilosauro Anorak", "Cave Golem", 0.10, 2.00],
-  ["fenice_fiammeggiata", "Fenice Fiammeggiata", "Stalker", 0.04, 3.50],
-  ["drago_giada", "Drago Giada", "Spirit Golem", 0.01, 6.00],
+// Scaled animals: [id, name, mob, hatch chance, income % of best pen animal,
+// tint, scale]. Real SFA roster (wiki). All 6: Scaled Trail +18% Range.
+const SFB_SCALED = [
+  ["gecko","Gecko","Slime",0.40,0.75,"#58D68D",0.6],
+  ["pangolin","Pangolin","Cave Golem",0.27,1.00,"#8D6E63",0.9],
+  ["frilled_lizard","Frilled Lizard","Stalker",0.18,1.25,"#A569BD",0.9],
+  ["ankylosaurus","Ankylosaurus","Cave Golem",0.10,2.00,"#935116",1.3],
+  ["ember_phoenix","Ember Phoenix","Stalker",0.04,3.50,"#E67E22",1.1],
+  ["jade_dragon","Jade Dragon","Spirit Golem",0.01,6.00,"#58D68D",1.3],
+];
+
+// Subzero (zone 19, Dec 2026): 12 animals with explicit incomes/odds
+// (wiki zone page, in-game data). [id, name, mob, variation, tint, scale,
+// rarity, baseIncome, odds]
+const SFB_SUBZERO = [
+  ["frost_bat","Frost Bat","Stalker","frost","#BFEFFF",0.8,"Divine",330e12,3],
+  ["crystal_scorpion","Crystal Scorpion","Scorpion",null,"#AED6F1",1.1,"Divine",495e12,4],
+  ["frost_wolf","Frost Wolf","Wolf","white",null,1.1,"Ethereal",825e12,6],
+  ["glacier_behemoth","Glacier Behemoth","Cave Golem",null,"#AED6F1",1.5,"Ethereal",1.32e15,8],
+  ["glacier_rhino","Glacier Rhino","Frost Golem",null,"#D6EAF8",1.4,"Cosmic",1.98e15,12],
+  ["frost_sabertooth","Frost Sabertooth","Wolf","white","#F4ECF7",1.2,"Cosmic",3.3e15,16],
+  ["frost_stallion","Frost Stallion","Horse",null,"#FFFFFF",1.3,"Eternal",4.95e15,145],
+  ["blizzard_dragon","Blizzard Dragon","Draugr Reaver",null,"#5DADE2",1.55,"Eternal",8.25e15,560],
+  ["ice_shark","Ice Shark","Wolf","grey","#85C1E9",1.35,"Ascended",1.32e16,2500],
+  ["ice_wyrm","Ice Wyrm","Stalker","frost","#AED6F1",1.5,"Ascended",1.98e16,10000],
+  ["mammoth_titan","Mammoth Titan","Frost Golem",null,"#D6EAF8",1.7,"Infinite",4.95e16,40000],
+  ["frost_hydra","Frost Hydra","Draugr Reaver",null,"#85C1E9",1.7,"Infinite",9.9e16,100000],
 ];
 
 // Per-slot catch odds ladders: Farm (guide-exact) -> Alien Planet (reported).
@@ -449,24 +486,26 @@ SFB.slotOdds = function (zoneIdx, slotIdx) {
   return Math.max(2, Math.round(Math.exp(a + (b - a) * t)));
 };
 // 12-tier rarity ladders per zone (slot 1..8), from zone tier spans in guides.
+// 12-tier rarity ladders per zone (slot 1..8). Documented per-zone spans
+// (wiki zone pages); early-zone slot patterns follow the same pair rhythm.
 const RARITY_LADDERS = {
   farm: ["Common", "Common", "Common", "Uncommon", "Uncommon", "Uncommon", "Rare", "Rare"],
-  forest: ["Common", "Uncommon", "Uncommon", "Rare", "Rare", "Epic", "Epic", "Epic"],
-  savanna: ["Common", "Uncommon", "Rare", "Rare", "Epic", "Epic", "Epic", "Epic"],
-  jungle: ["Uncommon", "Uncommon", "Rare", "Rare", "Legendary", "Legendary", "Legendary", "Legendary"],
-  desert: ["Uncommon", "Uncommon", "Rare", "Rare", "Legendary", "Legendary", "Legendary", "Legendary"],
-  snow: ["Uncommon", "Uncommon", "Rare", "Rare", "Mythic", "Mythic", "Mythic", "Mythic"],
-  swamp: ["Rare", "Rare", "Rare", "Mythic", "Mythic", "Mythic", "Mythic", "Mythic"],
-  ocean: ["Rare", "Rare", "Secret", "Secret", "Secret", "Secret", "Secret", "Secret"],
-  deepsea: ["Epic", "Epic", "Epic", "Secret", "Secret", "Secret", "Secret", "Secret"],
-  dino: ["Epic", "Epic", "Ancient", "Ancient", "Ancient", "Ancient", "Ancient", "Ancient"],
-  circus: ["Legendary", "Legendary", "Legendary", "Ancient", "Ancient", "Ancient", "Ancient", "Ancient"],
-  spooky: ["Legendary", "Legendary", "Divine", "Divine", "Divine", "Divine", "Divine", "Divine"],
-  volcano: ["Mythic", "Mythic", "Divine", "Divine", "Divine", "Divine", "Divine", "Divine"],
-  sakura: ["Mythic", "Mythic", "Ethereal", "Ethereal", "Ethereal", "Ethereal", "Ethereal", "Ethereal"],
-  robotcity: ["Secret", "Secret", "Ethereal", "Ethereal", "Ethereal", "Ethereal", "Ethereal", "Ethereal"],
-  kingdom: ["Secret", "Secret", "Cosmic", "Cosmic", "Cosmic", "Cosmic", "Cosmic", "Cosmic"],
-  myth: ["Ancient", "Ancient", "Cosmic", "Cosmic", "Cosmic", "Cosmic", "Cosmic", "Cosmic"],
+  forest: ["Common", "Common", "Uncommon", "Uncommon", "Rare", "Rare", "Epic", "Epic"],
+  savanna: ["Common", "Uncommon", "Uncommon", "Rare", "Rare", "Epic", "Epic", "Epic"],
+  jungle: ["Uncommon", "Uncommon", "Rare", "Rare", "Rare", "Epic", "Epic", "Legendary"],
+  desert: ["Uncommon", "Uncommon", "Rare", "Rare", "Epic", "Epic", "Legendary", "Legendary"],
+  snow: ["Uncommon", "Rare", "Rare", "Epic", "Epic", "Legendary", "Legendary", "Mythic"],
+  swamp: ["Rare", "Rare", "Epic", "Epic", "Legendary", "Legendary", "Mythic", "Mythic"],
+  ocean: ["Rare", "Epic", "Epic", "Legendary", "Legendary", "Mythic", "Mythic", "Secret"],
+  deepsea: ["Epic", "Epic", "Legendary", "Legendary", "Mythic", "Mythic", "Secret", "Secret"],
+  dino: ["Epic", "Legendary", "Legendary", "Mythic", "Mythic", "Secret", "Secret", "Ancient"],
+  circus: ["Legendary", "Legendary", "Mythic", "Mythic", "Secret", "Secret", "Ancient", "Ancient"],
+  spooky: ["Legendary", "Mythic", "Mythic", "Secret", "Secret", "Ancient", "Divine", "Divine"],
+  volcano: ["Mythic", "Mythic", "Secret", "Secret", "Ancient", "Ancient", "Divine", "Divine"],
+  sakura: ["Mythic", "Secret", "Secret", "Ancient", "Ancient", "Divine", "Divine", "Ethereal"],
+  robotcity: ["Secret", "Secret", "Ancient", "Ancient", "Divine", "Divine", "Ethereal", "Ethereal"],
+  kingdom: ["Secret", "Ancient", "Ancient", "Divine", "Divine", "Ethereal", "Ethereal", "Cosmic"],
+  myth: ["Ancient", "Ancient", "Divine", "Divine", "Ethereal", "Ethereal", "Cosmic", "Cosmic"],
   alien: ["Ancient", "Divine", "Divine", "Ethereal", "Ethereal", "Cosmic", "Cosmic", "Eternal"],
 };
 
@@ -486,9 +525,11 @@ SFB.speciesById = {};
 for (const zone of SFB.cfg.zones) {
   const rows = SFB_ROSTER[zone.id] || [];
   for (let s = 0; s < rows.length; s++) {
+    const row = rows[s];
     const sp = {
       kind: "zone", zone: zone.id, slot: s + 1,
-      id: rows[s][0], name: rows[s][1], mob: rows[s][2],
+      id: row[0], name: row[1], mob: row[2],
+      variation: row[3] || null, tint: row[4] || null, scale: row[5] || 1,
       odds: SFB.slotOdds(zone.idx, s),
       rarity: (RARITY_LADDERS[zone.id] || [])[s] || "Common",
       baseIncome: zone.stageCash * SFB.cfg.slotMults[s],
@@ -497,13 +538,24 @@ for (const zone of SFB.cfg.zones) {
     SFB.speciesById[sp.id] = sp;
   }
 }
+SFB_SUBZERO.forEach((r, i) => {
+  const sp = {
+    kind: "zone", zone: "subzero", slot: i + 1,
+    id: r[0], name: r[1], mob: r[2],
+    variation: r[3] || null, tint: r[4] || null, scale: r[5] || 1,
+    rarity: r[6], baseIncome: r[7], odds: r[8],
+  };
+  SFB.species.push(sp);
+  SFB.speciesById[sp.id] = sp;
+});
 for (const m of SFB_MYSTERY) {
   const zone = SFB.zoneById(m[0]);
   const sp = {
     kind: "mystery", zone: m[0], slot: 9,
-    id: m[1], name: m[2], mob: m[3], odds: m[4],
+    id: m[1], name: m[2], mob: m[3],
+    variation: m[4] || null, tint: m[5] || null, scale: m[6] || 1, odds: m[7],
     rarity: "Mystery",
-    baseIncome: zone.stageCash * 25 * 5,
+    baseIncome: m[8] || zone.stageCash * 25 * 5,
   };
   SFB.species.push(sp);
   SFB.speciesById[sp.id] = sp;
@@ -512,6 +564,7 @@ for (const sc of SFB_SCALED) {
   const sp = {
     kind: "scaled", zone: null, slot: 0,
     id: sc[0], name: sc[1], mob: sc[2],
+    variation: null, tint: sc[5] || null, scale: sc[6] || 1,
     hatchChance: sc[3], incomePct: sc[4],
     odds: Math.round(1 / sc[3]), rarity: "Scaled", baseIncome: 0,
   };
@@ -519,13 +572,13 @@ for (const sc of SFB_SCALED) {
   SFB.speciesById[sp.id] = sp;
 }
 /* Blizzard Yeti (SFA Frost Rewards milestone 30): event species, not in any
- * zone pool. Base $37.5B/s so the milestone Huge+Frost roll pays $750B/s
- * (additive: 37.5B x (5+15)) — the SFA figure. */
+ * zone pool. Base $10B/s so the milestone Huge+Frost roll pays $750B/s
+ * (multiplicative: 10B x 5 x 15) — the SFA figure. */
 {
   const yeti = {
     kind: "event", zone: "snow", slot: 0,
     id: "blizzard_yeti", name: "Blizzard Yeti", mob: "Frost Golem",
-    odds: 1, rarity: "Secret", baseIncome: 37500000000,
+    odds: 1, rarity: "Secret", baseIncome: 10000000000, variation: null, tint: "#BFEFFF", scale: 1.5,
   };
   SFB.species.push(yeti);
   SFB.speciesById[yeti.id] = yeti;
@@ -576,8 +629,17 @@ SFB.rngCore.rollDie = function (type, rng) {
   const min = SFB.rngCore.dieMin(type);
   return min + Math.floor(rng() * (7 - min));
 };
-SFB.rngCore.diceRoll = function (gun, rng) {
-  const rolls = (gun.dice || ["n"]).map((t) => SFB.rngCore.rollDie(t, rng));
+SFB.rngCore.diceRoll = function (gun, rng, extras) {
+  let dice = (gun.dice || ["n"]).slice();
+  // Shop dice (SFA store sells Void/Glitch dice; coins adaptation here):
+  // extra dice join the roll, total capped at 8 (wiki dice cap).
+  if (extras) {
+    const add = [];
+    for (let i = 0; i < (extras.v || 0); i++) add.push("v");
+    for (let i = 0; i < (extras.x || 0); i++) add.push("x");
+    dice = dice.concat(add).slice(0, 8);
+  }
+  const rolls = dice.map((t) => SFB.rngCore.rollDie(t, rng));
   let product = 1;
   for (const r of rolls) product *= r;
   return { rolls, product: Math.max(1, product), luck: Math.max(1, product) };
@@ -663,8 +725,9 @@ SFB.rngCore.instanceIncome = function (inst) {
   if (!sp || sp.kind === "scaled") return 0;
   const size = SFB.rngCore.sizeById(inst.sizeId);
   const mut = SFB.rngCore.mutationById(inst.mutationId);
-  const mutBonus = mut.id === "NONE" ? 0 : mut.mult;
-  return Math.round(sp.baseIncome * (size.mult + mutBonus));
+  // SFA income is MULTIPLICATIVE (wiki worked examples: Bull $25 base,
+  // Silver -> $38, Gold -> $75, Huge -> $125): round(base x size x mutation).
+  return Math.round(sp.baseIncome * size.mult * mut.mult);
 };
 
 /* Lucky Snipe fixed tables (SFA): guaranteed >=Gold mutation and >=Huge
@@ -723,6 +786,10 @@ SFB.defaultState = function () {
     frostTries: 0, // lifetime Frost Machine attempts (milestone track)
     frostBoostTokens: 0, // banked 2x-chance tokens (next freeze auto-uses one)
     luckySnipes: 0, // banked Lucky Snipes: next catch uses the fixed SFA tables
+    extraDice: { v: 0, x: 0 }, // shop Void/Glitch dice added to every roll
+    redeemedCodes: [], // one-time SFA codes claimed (GUNDRIP/KING...)
+    moneyBoostUntil: 0, // GUNDRIP code: 2x pen income until this ms
+    mysteryBoost: false, // SFA x5 Mystery chance pass (399 Robux; coins here)
     lastChestMs: 0, // free-chest cooldown
     rangeCap: 0, // SFA Range slider: temporary Range cap (0 = off)
     notifiedGunId: null, // last "NEW GUN UNLOCKED" popup shown
@@ -828,6 +895,8 @@ SFB.trailBonuses = function (st) {
 SFB.effectiveRange = function (st) {
   const b = SFB.trailBonuses(st);
   let eff = Math.floor((st.range || 0) * (1 + b.rangePct / 100));
+  // SFA hard cap: Range maxes at 13.3T.
+  if (SFB.cfg.rangeHardCap) eff = Math.min(eff, SFB.cfg.rangeHardCap);
   // SFA Range slider: a temporary cap for farming nearer zones/index.
   if ((st.rangeCap || 0) > 0) eff = Math.min(eff, st.rangeCap);
   return eff;
@@ -863,6 +932,28 @@ SFB.furthestZone = function (st) {
 };
 SFB.rangeBoostActive = function (st) {
   return SFB.now() < (st.rangeBoostUntil || 0);
+};
+SFB.moneyBoostActive = function (st) { return (st.moneyBoostUntil || 0) > SFB.now(); };
+/* SFA codes: one-time redeem, 2x boosts for 5 min (GUNDRIP money, KING
+ * training; expired codes refused by name, matching the live game). */
+SFB.redeemCode = function (pid, arg) {
+  const code = String(arg || "").trim().toUpperCase();
+  const st = SFB.loadState(pid);
+  st.redeemedCodes = st.redeemedCodes || [];
+  const def = (SFB.cfg.codes || {})[code];
+  if (!def) {
+    if ((SFB.cfg.expiredCodes || []).indexOf(code) >= 0) SFB.send(pid, "Code " + code + " has expired.", "#F87171");
+    else SFB.send(pid, "Invalid code.", "#F87171");
+    return false;
+  }
+  if (st.redeemedCodes.indexOf(code) >= 0) { SFB.send(pid, "Code already redeemed.", "#FACC15"); return false; }
+  st.redeemedCodes.push(code);
+  if (def.type === "range") st.rangeBoostUntil = SFB.now() + def.seconds * 1000;
+  else if (def.type === "money") st.moneyBoostUntil = SFB.now() + def.seconds * 1000;
+  SFB.saveState(pid);
+  SFB.send(pid, "Code accepted: " + def.label + " for 5 minutes!", "#4ADE80");
+  SFB.sound(pid, "exp_levelup", 1);
+  return true;
 };
 
 /* --- income (SFA: round(base x size x mutation) per animal, then boosts) --- */
@@ -1089,7 +1180,7 @@ SFB.offlineGain = function (st, nowMs) {
 };
 
 SFB.accrueIncome = function (pid, st, seconds, rate) {
-  const inc = SFB.penIncome(st) * seconds * (rate || 1);
+  const inc = SFB.penIncome(st) * seconds * (rate || 1) * (SFB.moneyBoostActive(st) ? 2 : 1);
   if (inc >= 1) SFB.addCoins(st, Math.floor(inc));
   return Math.floor(inc);
 };
@@ -1179,7 +1270,7 @@ SFB.spawnBeast = function (zoneId, opts) {
     playSoundOnSpawn: false,
     physicsOpts: { width: 1, height: 1, collidesEntities: false },
   };
-  const variation = SFB.variationFor(zone.id, species.mob);
+  const variation = species.variation || SFB.variationFor(zone.id, species.mob);
   if (variation) spawnOpts.variation = variation;
   const mobId = SFB.safe("spawnBeast", () => api.attemptSpawnMob(species.mob, start[0], start[1], start[2], spawnOpts), null);
   if (mobId === null || mobId === undefined) return null;
@@ -1192,7 +1283,8 @@ SFB.spawnBeast = function (zoneId, opts) {
   SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.odds) + "]", SFB.rarityColor(species.rarity),
     "$" + SFB.fmt$(species.baseIncome) + "/s");
   SFB.fx(start, "mobSpawnOrb");
-  SFB.tintEntity(mobId, zone.tint);
+  SFB.tintEntity(mobId, species.tint || zone.tint);
+  if ((species.scale || 1) !== 1) SFB.scaleEntity(mobId, species.scale);
   SFB.safe("beastWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
   return beast;
 };
@@ -1341,16 +1433,16 @@ SFB.refreshPenClones = function (pid, force) {
       playSoundOnSpawn: false,
       physicsOpts: { width: 1, height: 1, collidesEntities: false },
     };
-    const variation = sp.zone ? SFB.variationFor(sp.zone, sp.mob) : null;
+    const variation = sp.variation || (sp.zone ? SFB.variationFor(sp.zone, sp.mob) : null);
     if (variation) spawnOpts.variation = variation;
     const mobId = SFB.safe("spawnClone", () => api.attemptSpawnMob(sp.mob, at[0], at[1], at[2], spawnOpts), null);
     if (mobId === null || mobId === undefined) continue;
     mine.set(inst.uid, mobId);
     SFB.cloneOwner.set(mobId, pid);
     const size = SFB.rngCore.sizeById(inst.sizeId);
-    SFB.scaleEntity(mobId, size.scale);
+    SFB.scaleEntity(mobId, size.scale * (sp.scale || 1));
     const mut = SFB.rngCore.mutationById(inst.mutationId);
-    SFB.tintEntity(mobId, mut.tint || (sp.zone ? SFB.zoneById(sp.zone).tint : null));
+    SFB.tintEntity(mobId, mut.tint || sp.tint || (sp.zone ? SFB.zoneById(sp.zone).tint : null));
     const label = (mut.id !== "NONE" ? mut.label + " " : "") + sp.name;
     SFB.setBeastNameTag(mobId, label, mut.tint || SFB.rarityColor(sp.rarity),
       "$" + SFB.fmt$(SFB.instanceIncomeDynamic(inst, bestAll)) + "/s");
@@ -1990,6 +2082,15 @@ SFB._buildFeatures = function () {
         col(xs, zs, Y + 7, Y + 7, ["Crystal Block", "Glass"]);
         break;
       }
+      case "subzero": { // aurora spires + frost hydra spikes
+        col(xc, zb, Y + 1, Y + 11, ["Ice Bricks"]);
+        col(xc, zb, Y + 12, Y + 12, ["Glass"]);
+        spikes(xc - 3, zb + (zb < 0 ? 3 : -3), 8, ["Ice"]);
+        spikes(xc + 3, zb + (zb < 0 ? -3 : 3), 7, ["Ice Bricks"]);
+        col(xc + 1, zb + (zb < 0 ? 5 : -5), Y + 1, Y + 5, ["Crystal Block", "Glass"]);
+        spikes(xs, zs, 6, ["Ice"]);
+        break;
+      }
     }
   }
   // Plot dressing: brick path, Maple fences, training shrine, pen pedestals,
@@ -2192,6 +2293,25 @@ SFB.trainDummy = function (pid, slot, opts) {
 };
 
 /* AFK training: stand on the dummy circle and auto-fire every 0.5s (SFA). */
+/* SFA tap boost: tapping (AltAction) inside the training circle doubles
+ * the auto-fire speed for 1.5s, 2.5s cooldown. Base cadence is one shot
+ * every 0.5s (10 ticks) — the AFK station timer, separate from lane shots. */
+SFB._lastTrainTick = new Map();
+SFB._tapUntil = new Map();
+SFB._tapCooldownUntil = new Map();
+SFB.tapTrain = function (pid) {
+  const slot = SFB.penByPlayer.get(pid);
+  if (slot === undefined || slot < 0) return false;
+  const now = SFB.tickCount;
+  if ((SFB._tapCooldownUntil.get(pid) || 0) > now) return false;
+  const pos = SFB.safe("getPosition", () => api.getPosition(pid), null);
+  if (!pos) return false;
+  if (SFB.dist(pos, SFB.cfg.pens[slot].dummy) > SFB.cfg.autoTrainRadius) return false;
+  SFB._tapUntil.set(pid, now + 30);
+  SFB._tapCooldownUntil.set(pid, now + 50);
+  SFB.sound(pid, "pickUp", 1.4);
+  return true;
+};
 SFB.autoTrainStep = function (pid) {
   const slot = SFB.penByPlayer.get(pid);
   if (slot === undefined || slot < 0) return;
@@ -2199,8 +2319,8 @@ SFB.autoTrainStep = function (pid) {
   const pos = SFB.safe("getPosition", () => api.getPosition(pid), null);
   if (!pos) return;
   if (SFB.dist(pos, pen.dummy) <= SFB.cfg.autoTrainRadius) {
-    SFB.trainDummy(pid, slot, { auto: true });
-    // SFA lock-on: your avatar turns to face the dummy while training.
+    // SFA lock-on: your avatar turns to face the dummy while in the circle
+    // (continuous — independent of the shot cadence below).
     const dx = pen.dummy[0] - pos[0], dz = pen.dummy[2] - pos[2];
     const len = Math.hypot(dx, dz);
     if (len > 0.05) {
@@ -2208,13 +2328,19 @@ SFB.autoTrainStep = function (pid) {
         if (SFB.hasApi("setCameraDirection")) api.setCameraDirection(pid, [dx / len, 0, dz / len]);
       });
     }
+    const now = SFB.tickCount;
+    const tapped = (SFB._tapUntil.get(pid) || 0) > now;
+    const interval = tapped ? 5 : (SFB.cfg.autoTrainIntervalTicks || 10);
+    if (now - (SFB._lastTrainTick.get(pid) ?? -999) < interval) return;
+    SFB._lastTrainTick.set(pid, now);
+    SFB.trainDummy(pid, slot, { auto: true });
   }
 };
 
 SFB.doCapture = function (pid, beast) {
   const st = SFB.loadState(pid);
   const gun = SFB.gunById(st.gunId);
-  const dice = SFB.rngCore.diceRoll(gun);
+  const dice = SFB.rngCore.diceRoll(gun, null, st.extraDice);
   const luck = dice.product; // gun Luck (still drives Mystery conversion)
   let luckyNote = "";
   let useLucky = false;
@@ -2233,7 +2359,8 @@ SFB.doCapture = function (pid, beast) {
   if (mystery && species.kind !== "mystery") {
     const fS = SFB.rngCore.sizeLuckFactor(luck);
     const fM = SFB.rngCore.mutationLuckFactor(luck);
-    const p = 1 - (1 - Math.min(1, fS / mystery.odds)) * (1 - Math.min(1, fM / mystery.odds));
+    const mOdds = mystery.odds / (st.mysteryBoost ? 5 : 1); // SFA Mystery x5 pass
+    const p = 1 - (1 - Math.min(1, fS / mOdds)) * (1 - Math.min(1, fM / mOdds));
     if (SFB.rng() < p) { species = mystery; isMystery = true; }
   }
 
@@ -2288,8 +2415,9 @@ SFB.doCapture = function (pid, beast) {
   const bigMoment = divineTier || size.id === "TITANIC" || mutation.id === "FROST";
   // SFA catch card for notable catches (mutations, big sizes, shiny rarities).
   if (mutation.id !== "NONE" || size.mult >= 5 || divineTier) {
-    const card = ((mutation.id !== "NONE" ? mutation.label + " " : "") +
+    let card = ((mutation.id !== "NONE" ? mutation.label + " " : "") +
       (size.id !== "NORMAL" ? size.label + " " : "") + species.name).toUpperCase();
+  card += "\n\u{1F3B2} " + dice.rolls.join(" \u00d7 ") + " \u2192 Luck \u00d7" + SFB.fmt(dice.product);
     SFB.showCatchCard(pid, card, mutation.tint || SFB.rarityColor(species.rarity));
   }
   // --- catch celebration FX ---
@@ -2457,7 +2585,7 @@ SFB.renderShopForPlayer = function (pid) {
   SFB.shopTile(pid, SFB.CAT.dummies, "dummy_info", {
     image: "Stick", canBuy: false, sortPriority: 1000,
     customTitle: "Range: " + SFB.fmt(eff) + (SFB.rangeBoostActive(st) ? " (2x training!)" : ""),
-    description: "Stand on your dummy circle to auto-train every 0.5s, or shoot it yourself. Range unlocks biomes.",
+    description: "Stand on your dummy circle to auto-train every 0.5s (tap: 2x rate), or shoot it yourself. Range unlocks biomes.",
     buyButtonText: SFB.fmt(eff),
   });
   for (let i = 0; i < SFB.cfg.dummies.length; i++) {
@@ -2473,6 +2601,28 @@ SFB.renderShopForPlayer = function (pid) {
     });
   }
 
+  // SFA store dice: Void (4-6) and Glitch (5-6) dice that join every roll
+  // (Robux in SFA; coins adaptation here). Total dice capped at 8.
+  const xd = st.extraDice || { v: 0, x: 0 };
+  SFB.shopTile(pid, SFB.CAT.dummies, "die_void", {
+    image: "Diamond", canBuy: st.coins >= 250000000 && (xd.v + xd.x) < 4, sortPriority: 800,
+    customTitle: "Void Die (owns " + (xd.v || 0) + ")",
+    description: "Adds a Void die (rolls 4-6) to every catch. Luck = product of all faces.",
+    buyButtonText: "Buy $250M",
+  });
+  SFB.shopTile(pid, SFB.CAT.dummies, "die_glitch", {
+    image: "Diamond", canBuy: st.coins >= 5000000000 && (xd.v + xd.x) < 4, sortPriority: 795,
+    customTitle: "Glitch Die (owns " + (xd.x || 0) + ")",
+    description: "Adds a Glitch die (rolls 5-6) to every catch. Luck = product of all faces.",
+    buyButtonText: "Buy $5B",
+  });
+
+  SFB.shopTile(pid, SFB.CAT.pen, "mystery_pass", {
+    image: "Diamond", canBuy: !st.mysteryBoost && coins >= SFB.cfg.mysteryPassCost, sortPriority: 928,
+    customTitle: st.mysteryBoost ? "Mystery x5 Pass (owned)" : "Mystery x5 Pass ($" + SFB.fmt$(SFB.cfg.mysteryPassCost) + ")",
+    description: "5x Mystery conversion chance on every catch (SFA sells this pass for 399 Robux; coins here).",
+    buyButtonText: st.mysteryBoost ? "Owned" : "Buy $" + SFB.fmt$(SFB.cfg.mysteryPassCost),
+  });
   // --- Plot: pen, farm, scaled egg, frost machine ---
   const nz = SFB.nextZone(st);
   SFB.shopTile(pid, SFB.CAT.pen, "pen_info", {
@@ -2500,7 +2650,7 @@ SFB.renderShopForPlayer = function (pid) {
   SFB.shopTile(pid, SFB.CAT.pen, "scaled_egg", {
     image: "Gold Coin", canBuy: coins >= SFB.cfg.scaledEggCost && st.instances.length < SFB.cfg.backpackCap, sortPriority: 930,
     customTitle: "Scaled Egg ($" + SFB.fmt$(SFB.cfg.scaledEggCost) + ")",
-    description: "Hatches a Scaled brainrot (40% Geco 75% · 27% Pangolino 100% · 18% Lucertola 125% · 10% Anchilosauro 200% · 4% Fenice 350% · 1% Drago Giada 600% of your best animal). Cannot be sold.",
+    description: "Hatches a Scaled brainrot (40% Gecko 75% · 27% Pangolin 100% · 18% Frilled Lizard 125% · 10% Ankylosaurus 200% · 4% Ember Phoenix 350% · 1% Jade Dragon 600% of your best animal). Cannot be sold.",
     buyButtonText: "Hatch $" + SFB.fmt$(SFB.cfg.scaledEggCost),
   });
   const frostCand = SFB.frostTarget ? SFB.frostTarget(st) : null;
@@ -2833,6 +2983,33 @@ SFB.plazaNpcAction = function (pid, kind) {
   }
 };
 
+SFB.buyMysteryPass = function (pid) {
+  const st = SFB.loadState(pid);
+  if (st.mysteryBoost) { SFB.send(pid, "Mystery x5 Pass already owned.", "#FACC15"); return false; }
+  if (st.coins < SFB.cfg.mysteryPassCost) { SFB.send(pid, "Need $" + SFB.fmt$(SFB.cfg.mysteryPassCost - st.coins) + " more for the Mystery x5 Pass.", "#F87171"); return false; }
+  SFB.addCoins(st, -SFB.cfg.mysteryPassCost);
+  st.mysteryBoost = true;
+  SFB.send(pid, "Mystery x5 Pass active: 5x Mystery conversion chance!", "#FFE066");
+  SFB.saveState(pid);
+  if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+  return true;
+};
+
+SFB.buyExtraDie = function (pid, kind) {
+  const st = SFB.loadState(pid);
+  st.extraDice = st.extraDice || { v: 0, x: 0 };
+  const cost = kind === "v" ? 250000000 : 5000000000;
+  const name = kind === "v" ? "Void" : "Glitch";
+  if (st.coins < cost) { SFB.send(pid, "Need $" + SFB.fmt$(cost - st.coins) + " more for a " + name + " Die.", "#F87171"); return false; }
+  if ((st.extraDice.v + st.extraDice.x) >= 4) { SFB.send(pid, "Dice cap reached (8 total).", "#FACC15"); return false; }
+  SFB.addCoins(st, -cost);
+  st.extraDice[kind]++;
+  SFB.send(pid, name + " Die added to your roll!", "#C084FC");
+  SFB.saveState(pid);
+  if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+  return true;
+};
+
 SFB.handleShopBought = function (pid, categoryKey, itemKey) {
   try {
     if (categoryKey === SFB.CAT.guns && itemKey.indexOf("gun_") === 0) {
@@ -2844,7 +3021,10 @@ SFB.handleShopBought = function (pid, categoryKey, itemKey) {
     if (categoryKey === SFB.CAT.pen && itemKey === "equip_best") { SFB.doEquipBest(pid); return true; }
     if (categoryKey === SFB.CAT.pen && itemKey === "buy_farm") return SFB.buyFarmLevel(pid) ? true : false;
     if (categoryKey === SFB.CAT.pen && itemKey === "scaled_egg") return SFB.buyScaledEgg(pid) ? true : false;
+    if (categoryKey === SFB.CAT.pen && itemKey === "mystery_pass") return SFB.buyMysteryPass(pid) ? true : false;
     if (categoryKey === SFB.CAT.guns && itemKey === "free_chest") return SFB.claimFreeChest(pid) ? true : false;
+    if (categoryKey === SFB.CAT.dummies && itemKey === "die_void") return SFB.buyExtraDie(pid, "v") ? true : false;
+    if (categoryKey === SFB.CAT.dummies && itemKey === "die_glitch") return SFB.buyExtraDie(pid, "x") ? true : false;
     if (categoryKey === SFB.CAT.pen && itemKey.indexOf("frost_") === 0) return SFB.frostAttempt(pid, itemKey.slice(6)) ? true : false;
     if (categoryKey === SFB.CAT.sell && itemKey === "sell_duplicates") { SFB.doSellDuplicates(pid); return true; }
     if (categoryKey === SFB.CAT.sell && itemKey === "sell_all") { SFB.doSellAll(pid); return true; }
@@ -3033,6 +3213,9 @@ onPlayerKilledMob = (pid, mobId, damageDealt, withItem) => {
  * backpack. AltAction repeats every ~50-150ms while held, so debounce. */
 onPlayerAltAction = (pid, _x, _y, _z, _block, targetEId) => {
   try {
+    // SFA training tap: AltAction while standing in your dummy circle
+    // doubles auto-fire rate for 1.5s (2.5s cooldown, inside tapTrain).
+    if (SFB.tapTrain && SFB.tapTrain(pid)) return;
     if (!targetEId) return;
     const last = SFB._pickUpAt.get(pid) || -9999;
     if (SFB.tickCount - last < 10) return;
@@ -3087,15 +3270,10 @@ onPlayerChat = (pid, message) => {
     else if (cmd === "chest") SFB.claimFreeChest(pid);
     else if (cmd === "egg") SFB.buyScaledEgg(pid);
     else if (cmd === "code") {
-      const st = SFB.loadState(pid);
-      if (arg.toUpperCase() === SFB.cfg.codeRangeBoost.code) {
-        st.rangeBoostUntil = SFB.now() + SFB.cfg.codeRangeBoost.seconds * 1000;
-        SFB.saveState(pid);
-        SFB.send(pid, "Code accepted: 2x Training Range for 5 minutes!", "#4ADE80");
-        SFB.sound(pid, "exp_levelup", 1);
-      } else {
-        SFB.send(pid, "Invalid code.", "#F87171");
-      }
+      SFB.redeemCode(pid, arg);
+    } else if (cmd === "tap") {
+      // SFA training tap boost (2x fire rate 1.5s, 2.5s cooldown).
+      if (SFB.tapTrain(pid)) SFB.send(pid, "Tap boost! (2x fire rate)", "#4ADE80");
     } else if (cmd === "animtest" && SFB.cfg.debugCommands) {
       // Probe a built-in/pack animation clip on your dummy (or a beast):
       // !animtest head_wave — unknown clips silently play nothing.
@@ -3135,7 +3313,10 @@ onPlayerChat = (pid, message) => {
           SFB.send(pid, "Usage: !cap <amount|50K|2.5M|max> — caps your Range for near-zone farming.", "#F87171");
           return false;
         }
-        st.rangeCap = v;
+        if (SFB.cfg.rangeHardCap && v >= SFB.cfg.rangeHardCap) {
+          st.rangeCap = SFB.cfg.rangeHardCap;
+          SFB.send(pid, "MAX RANGE (13.3T).", "#4ADE80");
+        } else st.rangeCap = v;
         SFB.send(pid, "Range capped at " + SFB.fmt(v) + " (!cap max to clear). Effective: " + SFB.fmt(SFB.effectiveRange(st)) + ".", "#4ADE80");
       }
       SFB.saveState(pid);
@@ -3189,7 +3370,7 @@ tick = () => {
     SFB.sampleBeasts();
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).
-    if (SFB.tickCount % SFB.cfg.autoTrainIntervalTicks === 0) {
+    if (SFB.tickCount % 5 === 0) { // step every 5 ticks; cadence gate inside (tap = 5, base = 10)
       for (const pid of ids) SFB.autoTrainStep(pid);
     }
     if (SFB.tickCount % 20 === 0) {

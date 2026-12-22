@@ -24,6 +24,10 @@ SFB.defaultState = function () {
     frostTries: 0, // lifetime Frost Machine attempts (milestone track)
     frostBoostTokens: 0, // banked 2x-chance tokens (next freeze auto-uses one)
     luckySnipes: 0, // banked Lucky Snipes: next catch uses the fixed SFA tables
+    extraDice: { v: 0, x: 0 }, // shop Void/Glitch dice added to every roll
+    redeemedCodes: [], // one-time SFA codes claimed (GUNDRIP/KING...)
+    moneyBoostUntil: 0, // GUNDRIP code: 2x pen income until this ms
+    mysteryBoost: false, // SFA x5 Mystery chance pass (399 Robux; coins here)
     lastChestMs: 0, // free-chest cooldown
     rangeCap: 0, // SFA Range slider: temporary Range cap (0 = off)
     notifiedGunId: null, // last "NEW GUN UNLOCKED" popup shown
@@ -129,6 +133,8 @@ SFB.trailBonuses = function (st) {
 SFB.effectiveRange = function (st) {
   const b = SFB.trailBonuses(st);
   let eff = Math.floor((st.range || 0) * (1 + b.rangePct / 100));
+  // SFA hard cap: Range maxes at 13.3T.
+  if (SFB.cfg.rangeHardCap) eff = Math.min(eff, SFB.cfg.rangeHardCap);
   // SFA Range slider: a temporary cap for farming nearer zones/index.
   if ((st.rangeCap || 0) > 0) eff = Math.min(eff, st.rangeCap);
   return eff;
@@ -164,6 +170,28 @@ SFB.furthestZone = function (st) {
 };
 SFB.rangeBoostActive = function (st) {
   return SFB.now() < (st.rangeBoostUntil || 0);
+};
+SFB.moneyBoostActive = function (st) { return (st.moneyBoostUntil || 0) > SFB.now(); };
+/* SFA codes: one-time redeem, 2x boosts for 5 min (GUNDRIP money, KING
+ * training; expired codes refused by name, matching the live game). */
+SFB.redeemCode = function (pid, arg) {
+  const code = String(arg || "").trim().toUpperCase();
+  const st = SFB.loadState(pid);
+  st.redeemedCodes = st.redeemedCodes || [];
+  const def = (SFB.cfg.codes || {})[code];
+  if (!def) {
+    if ((SFB.cfg.expiredCodes || []).indexOf(code) >= 0) SFB.send(pid, "Code " + code + " has expired.", "#F87171");
+    else SFB.send(pid, "Invalid code.", "#F87171");
+    return false;
+  }
+  if (st.redeemedCodes.indexOf(code) >= 0) { SFB.send(pid, "Code already redeemed.", "#FACC15"); return false; }
+  st.redeemedCodes.push(code);
+  if (def.type === "range") st.rangeBoostUntil = SFB.now() + def.seconds * 1000;
+  else if (def.type === "money") st.moneyBoostUntil = SFB.now() + def.seconds * 1000;
+  SFB.saveState(pid);
+  SFB.send(pid, "Code accepted: " + def.label + " for 5 minutes!", "#4ADE80");
+  SFB.sound(pid, "exp_levelup", 1);
+  return true;
 };
 
 /* --- income (SFA: round(base x size x mutation) per animal, then boosts) --- */
@@ -390,7 +418,7 @@ SFB.offlineGain = function (st, nowMs) {
 };
 
 SFB.accrueIncome = function (pid, st, seconds, rate) {
-  const inc = SFB.penIncome(st) * seconds * (rate || 1);
+  const inc = SFB.penIncome(st) * seconds * (rate || 1) * (SFB.moneyBoostActive(st) ? 2 : 1);
   if (inc >= 1) SFB.addCoins(st, Math.floor(inc));
   return Math.floor(inc);
 };

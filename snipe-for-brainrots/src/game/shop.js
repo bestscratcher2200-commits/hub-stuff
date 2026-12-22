@@ -64,7 +64,7 @@ SFB.renderShopForPlayer = function (pid) {
   SFB.shopTile(pid, SFB.CAT.dummies, "dummy_info", {
     image: "Stick", canBuy: false, sortPriority: 1000,
     customTitle: "Range: " + SFB.fmt(eff) + (SFB.rangeBoostActive(st) ? " (2x training!)" : ""),
-    description: "Stand on your dummy circle to auto-train every 0.5s, or shoot it yourself. Range unlocks biomes.",
+    description: "Stand on your dummy circle to auto-train every 0.5s (tap: 2x rate), or shoot it yourself. Range unlocks biomes.",
     buyButtonText: SFB.fmt(eff),
   });
   for (let i = 0; i < SFB.cfg.dummies.length; i++) {
@@ -80,6 +80,28 @@ SFB.renderShopForPlayer = function (pid) {
     });
   }
 
+  // SFA store dice: Void (4-6) and Glitch (5-6) dice that join every roll
+  // (Robux in SFA; coins adaptation here). Total dice capped at 8.
+  const xd = st.extraDice || { v: 0, x: 0 };
+  SFB.shopTile(pid, SFB.CAT.dummies, "die_void", {
+    image: "Diamond", canBuy: st.coins >= 250000000 && (xd.v + xd.x) < 4, sortPriority: 800,
+    customTitle: "Void Die (owns " + (xd.v || 0) + ")",
+    description: "Adds a Void die (rolls 4-6) to every catch. Luck = product of all faces.",
+    buyButtonText: "Buy $250M",
+  });
+  SFB.shopTile(pid, SFB.CAT.dummies, "die_glitch", {
+    image: "Diamond", canBuy: st.coins >= 5000000000 && (xd.v + xd.x) < 4, sortPriority: 795,
+    customTitle: "Glitch Die (owns " + (xd.x || 0) + ")",
+    description: "Adds a Glitch die (rolls 5-6) to every catch. Luck = product of all faces.",
+    buyButtonText: "Buy $5B",
+  });
+
+  SFB.shopTile(pid, SFB.CAT.pen, "mystery_pass", {
+    image: "Diamond", canBuy: !st.mysteryBoost && coins >= SFB.cfg.mysteryPassCost, sortPriority: 928,
+    customTitle: st.mysteryBoost ? "Mystery x5 Pass (owned)" : "Mystery x5 Pass ($" + SFB.fmt$(SFB.cfg.mysteryPassCost) + ")",
+    description: "5x Mystery conversion chance on every catch (SFA sells this pass for 399 Robux; coins here).",
+    buyButtonText: st.mysteryBoost ? "Owned" : "Buy $" + SFB.fmt$(SFB.cfg.mysteryPassCost),
+  });
   // --- Plot: pen, farm, scaled egg, frost machine ---
   const nz = SFB.nextZone(st);
   SFB.shopTile(pid, SFB.CAT.pen, "pen_info", {
@@ -107,7 +129,7 @@ SFB.renderShopForPlayer = function (pid) {
   SFB.shopTile(pid, SFB.CAT.pen, "scaled_egg", {
     image: "Gold Coin", canBuy: coins >= SFB.cfg.scaledEggCost && st.instances.length < SFB.cfg.backpackCap, sortPriority: 930,
     customTitle: "Scaled Egg ($" + SFB.fmt$(SFB.cfg.scaledEggCost) + ")",
-    description: "Hatches a Scaled brainrot (40% Geco 75% · 27% Pangolino 100% · 18% Lucertola 125% · 10% Anchilosauro 200% · 4% Fenice 350% · 1% Drago Giada 600% of your best animal). Cannot be sold.",
+    description: "Hatches a Scaled brainrot (40% Gecko 75% · 27% Pangolin 100% · 18% Frilled Lizard 125% · 10% Ankylosaurus 200% · 4% Ember Phoenix 350% · 1% Jade Dragon 600% of your best animal). Cannot be sold.",
     buyButtonText: "Hatch $" + SFB.fmt$(SFB.cfg.scaledEggCost),
   });
   const frostCand = SFB.frostTarget ? SFB.frostTarget(st) : null;
@@ -440,6 +462,33 @@ SFB.plazaNpcAction = function (pid, kind) {
   }
 };
 
+SFB.buyMysteryPass = function (pid) {
+  const st = SFB.loadState(pid);
+  if (st.mysteryBoost) { SFB.send(pid, "Mystery x5 Pass already owned.", "#FACC15"); return false; }
+  if (st.coins < SFB.cfg.mysteryPassCost) { SFB.send(pid, "Need $" + SFB.fmt$(SFB.cfg.mysteryPassCost - st.coins) + " more for the Mystery x5 Pass.", "#F87171"); return false; }
+  SFB.addCoins(st, -SFB.cfg.mysteryPassCost);
+  st.mysteryBoost = true;
+  SFB.send(pid, "Mystery x5 Pass active: 5x Mystery conversion chance!", "#FFE066");
+  SFB.saveState(pid);
+  if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+  return true;
+};
+
+SFB.buyExtraDie = function (pid, kind) {
+  const st = SFB.loadState(pid);
+  st.extraDice = st.extraDice || { v: 0, x: 0 };
+  const cost = kind === "v" ? 250000000 : 5000000000;
+  const name = kind === "v" ? "Void" : "Glitch";
+  if (st.coins < cost) { SFB.send(pid, "Need $" + SFB.fmt$(cost - st.coins) + " more for a " + name + " Die.", "#F87171"); return false; }
+  if ((st.extraDice.v + st.extraDice.x) >= 4) { SFB.send(pid, "Dice cap reached (8 total).", "#FACC15"); return false; }
+  SFB.addCoins(st, -cost);
+  st.extraDice[kind]++;
+  SFB.send(pid, name + " Die added to your roll!", "#C084FC");
+  SFB.saveState(pid);
+  if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+  return true;
+};
+
 SFB.handleShopBought = function (pid, categoryKey, itemKey) {
   try {
     if (categoryKey === SFB.CAT.guns && itemKey.indexOf("gun_") === 0) {
@@ -451,7 +500,10 @@ SFB.handleShopBought = function (pid, categoryKey, itemKey) {
     if (categoryKey === SFB.CAT.pen && itemKey === "equip_best") { SFB.doEquipBest(pid); return true; }
     if (categoryKey === SFB.CAT.pen && itemKey === "buy_farm") return SFB.buyFarmLevel(pid) ? true : false;
     if (categoryKey === SFB.CAT.pen && itemKey === "scaled_egg") return SFB.buyScaledEgg(pid) ? true : false;
+    if (categoryKey === SFB.CAT.pen && itemKey === "mystery_pass") return SFB.buyMysteryPass(pid) ? true : false;
     if (categoryKey === SFB.CAT.guns && itemKey === "free_chest") return SFB.claimFreeChest(pid) ? true : false;
+    if (categoryKey === SFB.CAT.dummies && itemKey === "die_void") return SFB.buyExtraDie(pid, "v") ? true : false;
+    if (categoryKey === SFB.CAT.dummies && itemKey === "die_glitch") return SFB.buyExtraDie(pid, "x") ? true : false;
     if (categoryKey === SFB.CAT.pen && itemKey.indexOf("frost_") === 0) return SFB.frostAttempt(pid, itemKey.slice(6)) ? true : false;
     if (categoryKey === SFB.CAT.sell && itemKey === "sell_duplicates") { SFB.doSellDuplicates(pid); return true; }
     if (categoryKey === SFB.CAT.sell && itemKey === "sell_all") { SFB.doSellAll(pid); return true; }

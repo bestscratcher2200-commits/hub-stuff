@@ -88,18 +88,19 @@ console.log("[setup]");
 positions.set("p1", [-20.5, 81.5, -55.5]);
 names.set("p1", "Tester1");
 check("bundle loads, namespace exists", typeof SFB === "object");
-check("169 species (144 zone + 18 mystery + 6 scaled + Blizzard Yeti event)", SFB.species.length === 169 &&
-  SFB.speciesById["blizzard_yeti"].kind === "event" && SFB.speciesById["blizzard_yeti"].baseIncome === 37500000000 &&
+check("182 species (144 zone + 12 subzero + 19 mystery + 6 scaled + Blizzard Yeti event)", SFB.species.length === 182 &&
+  SFB.speciesById["blizzard_yeti"].kind === "event" && SFB.speciesById["blizzard_yeti"].baseIncome === 10000000000 &&
   SFB.zonePool("snow").length === 8);
-check("18 zones", SFB.cfg.zones.length === 18);
+check("19 zones", SFB.cfg.zones.length === 19);
 check("farm gate 0 / alien gate 2T", SFB.zoneById("farm").gate === 0 && SFB.zoneById("alien").gate === 2000000000000);
 check("farm stage cash $1, alien slot8 base $1.275Qa", SFB.zoneById("farm").stageCash === 1 && SFB.zonePool("alien")[7].baseIncome === 51000000000000 * 25);
 check("farm slot8 base $25, mystery $125", SFB.zonePool("farm")[7].baseIncome === 25 && SFB.mysteryOf("farm").baseIncome === 125);
-check("21 guns, 32 dummies (SFA tiers)", SFB.cfg.guns.length === 21 && SFB.cfg.dummies.length === 32 &&
-  SFB.cfg.dummies[2].gain === 2 && SFB.cfg.dummies[14].gain === 10000 && SFB.cfg.dummies[15].cost === 250000000000);
-check("8 sizes, 6 mutations", SFB.cfg.sizes.length === 8 && SFB.cfg.mutations.length === 6);
-check("void dummy T32 $400Qi (gain inferred ~+150M)", SFB.cfg.dummies[31].id === "void" && SFB.cfg.dummies[31].cost === 400000000000000000000 && SFB.cfg.dummies[31].gain === 150000000);
-check("dummy costs+gains monotonic across 32 tiers", SFB.cfg.dummies.every((d, i, a) => i === 0 || (d.cost > a[i-1].cost && d.gain >= a[i-1].gain)));
+check("21 guns, 34 dummies (SFA tiers)", SFB.cfg.guns.length === 21 && SFB.cfg.dummies.length === 34 &&
+  SFB.cfg.dummies[2].gain === 5 && SFB.cfg.dummies[14].gain === 5000 && SFB.cfg.dummies[15].cost === 250000000000);
+check("8 sizes, 7 mutations (Peppermint event-only)", SFB.cfg.sizes.length === 8 && SFB.cfg.mutations.length === 7);
+check("void dummy T32 $400Qi/+100M, aurora king T34 $5Sx/+250M", SFB.cfg.dummies[31].id === "void" && SFB.cfg.dummies[31].cost === 400000000000000000000 && SFB.cfg.dummies[31].gain === 100000000 && SFB.cfg.dummies[33].id === "auroraking" && SFB.cfg.dummies[33].cost === 5000000000000000000000 && SFB.cfg.dummies[33].gain === 250000000);
+check("stone dummy +5/range (wiki)", SFB.cfg.dummies[2].id === "stone" && SFB.cfg.dummies[2].gain === 5);
+check("dummy costs+gains monotonic across 34 tiers", SFB.cfg.dummies.every((d, i, a) => i === 0 || (d.cost > a[i-1].cost && d.gain >= a[i-1].gain)));
 check("alien slot8 rarity Eternal", SFB.zonePool("alien")[7].rarity === "Eternal");
 
 console.log("[dice]");
@@ -141,24 +142,24 @@ check("golden sun boosts mutation (rng .03 -> RAINBOW)", SFB.rngCore.mutationRol
     const sp = SFB.pickWildSpecies("farm");
     counts[sp.id] = (counts[sp.id] || 0) + 1;
   }
-  check("wild spawns weighted: slot1 >> slot8 (" + (counts["pollo_razzo"] || 0) + " vs " + (counts["toro_tuono"] || 0) + ")",
-    (counts["pollo_razzo"] || 0) > (counts["toro_tuono"] || 0) * 3);
+  check("wild spawns weighted: slot1 >> slot8 (" + (counts["chick"] || 0) + " vs " + (counts["bull"] || 0) + ")",
+    (counts["chick"] || 0) > (counts["bull"] || 0) * 3);
 }
 
 console.log("[income math]");
 {
-  const toro = SFB.speciesById["toro_tuono"]; // farm slot 8, base $25
+  const toro = SFB.speciesById["bull"]; // farm slot 8, base $25
   const inst = { uid: "t", speciesId: toro.id, sizeId: "NORMAL", mutationId: "NONE", placed: true };
-  check("toro normal income $25/s", SFB.rngCore.instanceIncome(inst) === 25);
+  check("bull normal income $25/s", SFB.rngCore.instanceIncome(inst) === 25);
   const inst2 = { uid: "t2", speciesId: toro.id, sizeId: "HUGE", mutationId: "GOLD", placed: true };
-  check("huge gold toro additive 25x(5+3)=$200/s", SFB.rngCore.instanceIncome(inst2) === 200);
-  check("sell = 60s of income", SFB.rngCore.sellValue(inst2) === 200 * 60);
+  check("huge gold bull multiplicative 25x5x3=$375/s (wiki)", SFB.rngCore.instanceIncome(inst2) === 375);
+  check("sell = 60s of income", SFB.rngCore.sellValue(inst2) === 375 * 60);
   const frost = { uid: "t3", speciesId: toro.id, sizeId: "NORMAL", mutationId: "FROST", placed: true };
-  check("frost toro additive 25x(1+15)=$400/s", SFB.rngCore.instanceIncome(frost) === 400);
+  check("frost bull multiplicative 25x1x15=$375/s", SFB.rngCore.instanceIncome(frost) === 375);
   const titFrost = { uid: "t4", speciesId: toro.id, sizeId: "TITANIC", mutationId: "FROST", placed: true };
-  check("titanic frost 25x(40+15)=$1375/s", SFB.rngCore.instanceIncome(titFrost) === 1375);
+  check("titanic frost 25x40x15=$15000/s", SFB.rngCore.instanceIncome(titFrost) === 15000);
   const silv = { uid: "t5", speciesId: toro.id, sizeId: "NORMAL", mutationId: "SILVER", placed: true };
-  check("silver normal 25x(1+1.5)=$63/s", SFB.rngCore.instanceIncome(silv) === 63);
+  check("silver bull $38/s (25x1.5 rounded, wiki example)", SFB.rngCore.instanceIncome(silv) === 38);
 }
 
 console.log("[join + pens]");
@@ -231,7 +232,7 @@ console.log("[shop / economy]");
   // Sell path: placed protected; backpack sells; scaled never sells.
   const pollo = SFB.zonePool("farm")[0];
   st.instances.push({ uid: "selltest", speciesId: pollo.id, sizeId: "NORMAL", mutationId: "NONE", placed: false });
-  st.instances.push({ uid: "scaltest", speciesId: "drago_giada", sizeId: "NORMAL", mutationId: "NONE", placed: false });
+  st.instances.push({ uid: "scaltest", speciesId: "jade_dragon", sizeId: "NORMAL", mutationId: "NONE", placed: false });
   const lenBefore = st.instances.length;
   const r = SFB.doSellAll("p1");
   check("sell all sells backpack (pollo; catch is pen-placed), keeps scaled+pen", r.sold === 1 && st.instances.length === lenBefore - 1 &&
@@ -245,8 +246,8 @@ console.log("[scaled + trails + offline]");
 {
   const save = st.instances;
   st.instances = [
-    { uid: "a", speciesId: "toro_tuono", sizeId: "NORMAL", mutationId: "NONE", placed: true }, // $25
-    { uid: "b", speciesId: "drago_giada", sizeId: "NORMAL", mutationId: "NONE", placed: true }, // 600% of best = $150
+    { uid: "a", speciesId: "bull", sizeId: "NORMAL", mutationId: "NONE", placed: true }, // $25
+    { uid: "b", speciesId: "jade_dragon", sizeId: "NORMAL", mutationId: "NONE", placed: true }, // 600% of best = $150
   ];
   check("scaled income = 600% of best ($175 total)", SFB.penIncome(st) === 175);
   st.trails = { farm: true }; // +2% cash
@@ -261,7 +262,7 @@ console.log("[scaled + trails + offline]");
   for (const sp of SFB.zonePool("farm")) SFB.markSeen(st2, sp);
   check("farm completion grants Hay Trail", st2.trails.farm === true && SFB.trailBonuses(st2).cashPct === 2);
   // Offline: $25/s pen, away 1h -> billable 3540s x 25 x 3.34% = 2955
-  const fake = { lastSeenMs: SFB.now() - 3600000, instances: [{ uid: "a", speciesId: "toro_tuono", sizeId: "NORMAL", mutationId: "NONE", placed: true }], trails: {} };
+  const fake = { lastSeenMs: SFB.now() - 3600000, instances: [{ uid: "a", speciesId: "bull", sizeId: "NORMAL", mutationId: "NONE", placed: true }], trails: {} };
   check("offline 3.34%/24h formula", SFB.offlineGain(fake, SFB.now()) === 2955);
   st.instances = save;
 }
@@ -271,7 +272,7 @@ console.log("[lane maintenance]");
   for (let i = 0; i < 5; i++) { SFB.tickCount++; SFB.maintainBeasts(); }
   let count = 0;
   for (const b of SFB.beasts.values()) count++;
-  check("lane keeps 36 beasts up (2 x 18 zones), got " + count, count >= 36);
+  check("lane keeps 38 beasts up (2 x 19 zones), got " + count, count >= 38);
   check("beasts walk on the 3 lanes", [...SFB.beasts.values()].every((b) => SFB.cfg.lanes.includes(b.laneZ)));
 }
 
@@ -282,8 +283,9 @@ console.log("[chat commands + codes]");
   check("!stats replies and suppresses", lastMsgContaining("Cash") !== "" && ret === false);
   globalThis.onPlayerChat("p1", "!debugcoins 5000");
   check("!debugcoins works", st.coins >= 5000);
-  globalThis.onPlayerChat("p1", "!code R4NG3");
-  check("!code R4NG3 activates 2x training", SFB.rangeBoostActive(st) === true);
+  globalThis.onPlayerChat("p1", "!code KING");
+  check("!code KING activates 2x training", SFB.rangeBoostActive(st) === true);
+  check("!code R4NG3 now expired", (() => { globalThis.onPlayerChat("p1", "!code R4NG3"); return SFB.loadState("p1").redeemedCodes.indexOf("R4NG3") < 0; })());
   globalThis.onPlayerChat("p1", "!code WRONG");
   check("bad code rejected (boost window unchanged)", lastMsgContaining("Invalid code") !== "");
 }
@@ -325,7 +327,7 @@ console.log("[1:1 exactness — servers, farm ladder, golden sun]");
 
 console.log("[frost machine — shards, tiers, chances, milestones]");
 {
-  const toro = SFB.speciesById["toro_tuono"]; // farm slot 8 -> base 4%
+  const toro = SFB.speciesById["bull"]; // farm slot 8 -> base 4%
   const pollo = SFB.zonePool("farm")[0]; // slot 1 -> base 33%
   const none = { speciesId: toro.id, mutationId: "NONE" };
   const gold = { speciesId: toro.id, mutationId: "GOLD" };
@@ -590,6 +592,32 @@ console.log("[texture pack force + HUD compass/rightinfo]");
   check("plaza fountain water + lantern", blk(-28, 81, 0) === "Placed Water" && blk(-27, 84, 0) === "Lantern");
   SFB.ensureWorldBuilt();
   check("world build is idempotent (queued once)", SFB._buildQueue.length === 0);
+}
+
+console.log("[SFA audit: subzero/mystery/codes/caps/dice]");
+{
+  const sz = SFB.cfg.zones.find((z) => z.id === "subzero");
+  check("subzero zone 5T gate $330T stage", sz && sz.gate === 5000000000000 && sz.stageCash === 330000000000000);
+  const hydra = SFB.speciesById["frost_hydra"];
+  check("frost hydra $99Qa 1/100000 slot12", hydra && hydra.baseIncome === 99000000000000000 && hydra.odds === 100000 && hydra.slot === 12);
+  const comet = SFB.speciesById["comet_dragon"];
+  check("comet dragon mystery $6.375Qa (wiki)", comet && comet.baseIncome === 6375000000000000 && comet.odds === 373);
+  const zc = SFB.speciesById["zombie_cow"];
+  check("zombie cow mystery $125 1/33 (wiki)", zc && zc.baseIncome === 125 && zc.odds === 33);
+  const fgk = SFB.speciesById["frost_giant_king"];
+  check("frost giant king $16.5Qa subzero mystery x2", fgk && fgk.baseIncome === 16500000000000000);
+  const big = { range: 20000000000000, trails: {}, rangeCap: 0 };
+  check("range hard cap 13.3T", SFB.effectiveRange(big) === 13300000000000);
+  const okMoney = SFB.redeemCode("p1", "GUNDRIP");
+  const stNow = SFB.loadState("p1");
+  check("GUNDRIP 2x money code", okMoney && SFB.moneyBoostActive(stNow) && stNow.redeemedCodes.includes("GUNDRIP") && !SFB.redeemCode("p1", "GUNDRIP"));
+  check("R4NG3 expired refused", !SFB.redeemCode("p1", "R4NG3"));
+  const roll = SFB.rngCore.diceRoll(SFB.gunById("sidekick"), () => 0.999, { v: 1, x: 1 });
+  check("extra dice join roll (1+2=3 rolls)", roll.rolls.length === 3);
+  const bullSp = SFB.speciesById["bull"];
+  check("real roster ids", bullSp.name === "Bull" && SFB.speciesById["chick"].name === "Chick" && SFB.speciesById["frost_hydra"].name === "Frost Hydra");
+  SFB.addCoins(stNow, SFB.cfg.mysteryPassCost);
+  check("mystery x5 pass purchasable", SFB.buyMysteryPass("p1") === true && stNow.mysteryBoost === true && !SFB.buyMysteryPass("p1"));
 }
 
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");

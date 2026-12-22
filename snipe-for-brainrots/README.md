@@ -3,7 +3,8 @@
 A playable Bloxd.io Custom Game recreating **Snipe For Animals** (Marde
 Studios, Roblox) system-for-system, reskinned with **original brainrot
 creatures** (169 invented species incl. the Blizzard Yeti; no canonical animals, names, or art).
-All SFA numbers are literal: 18 zones (Farm 0 → Alien Planet 2T Range),
+All SFA numbers are literal: 19 zones (Farm 0 → Subzero 5T Range),
+144+12 zone animals + 19 Mystery + 6 Scaled (real SFA roster, see SFA-AUDIT.md),
 stage-cash incomes, 21 guns, dice-luck size/mutation rolls, pen/farm
 economy, Index trails, Mystery + Scaled collections, Golden Sun and
 Blizzard events, Frost Shard machine. Servers hold 6 players, like SFA.
@@ -32,7 +33,7 @@ Player commands: `!help !stats !board !equipbest !selldup !sellall !farm
 | SFA system | SFA spec | Here |
 |---|---|---|
 | Training dummy | Stand on circle: auto-fire every 0.5s, +Range/hit; 32 tiers Wood ($1/+1) → Void ($400Qi MAX) | Auto-train in circle + manual hits; all 32 tiers, documented anchors exact, gaps interpolated (flagged `(i)` in config) |
-| Zones | 18 biomes, Range gates 0 → 2T, 8 animals each, stage cash ×slot [1…25] | Same gates/incomes; bands compressed to 14 blocks each |
+| Zones | 19 biomes, Range gates 0 → 5T, 8 animals each (Subzero 12) | Same gates/incomes; bands compressed to 14 blocks each |
 | Catch | Hit within Range; beasts walk 3 lanes | Hit must pass Range-gate check; 3 lanes z=−8/0/+8 |
 | Dice → Luck | Normal 1–6, Golden 2–6, Rainbow 3–6 (+Void/Glitch); product = Luck | Same, uniform faces |
 | Species | Per-animal "1 in X" odds; beast you aim at is the catch | Wild spawns odds-weighted; hit = that species |
@@ -133,7 +134,7 @@ shop spec — all verified. Still live-only:
 
 ```
 src/config.js            namespace, zones/guns/dummies/sizes/mutations, helpers
-src/data/brainrots.js    144 zone species + 18 Mystery + 6 Scaled (originals)
+src/data/brainrots.js    real SFA roster: 144 zone + 12 Subzero + 19 Mystery + 6 Scaled + Blizzard Yeti
 src/core/rng.js          dice (5 types), size/mutation rolls, income math
 src/core/state.js        PlayerDb v2, pen/farm, trails, scaled income, quests
 src/game/beasts.js       3-lane beasts, dummies, pen display clones
