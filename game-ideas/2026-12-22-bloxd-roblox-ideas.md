@@ -98,7 +98,7 @@ Custom-game category leaders are much weaker than the official-mode numbers — 
 
 Format per idea: **Category to publish under** · Roblox loop stolen · the Bloxd gap · fork from · loop · session/engagement hook · thumbnail (policy-safe) · publish format · MVP cut.
 
-### C1. Steal an Aura 🥚💎 — *Simulator*
+### C1. Steal an Aura 🥚💎 — *Simulator* → **full spec: [`steal-an-aura-spec.md`](steal-an-aura-spec.md)**
 - **Steal from Roblox:** Steal An Egg's full loop (it's been Roblox's #1 most-played; treadmill speed gates 9 biomes from Forest to Cosmic at 900 → 700M speed, each biome has a guardian, carried eggs slow you down by weight, caught-in-biome = egg returns to nest, pets in your pen print income, mutations/sizes, 78 to collect).
 - **Bloxd gap:** Bloxd's own `🥚Steal An Egg` (104, New) is brand new and shallow — no guardians/biome gating yet. Nobody owns steal-the-*aura*.
 - **Fork from:** Aura RNG (rarity tiers → egg weights, rotating market, permanent upgrades, 3D aura forms for pen display) + Huss Valley dash (escape tool) + Tsunami carrier as biome guardian (hitbox follows it).
