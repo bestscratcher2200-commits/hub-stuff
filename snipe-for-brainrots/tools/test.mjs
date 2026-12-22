@@ -474,5 +474,58 @@ console.log("[texture pack force + HUD compass/rightinfo]");
   })());
 }
 
+// --- 1:1 completeness batch: amount parser, range cap, unlock popups,
+//     catch card, atmosphere fog, plaza NPCs ---
+{
+  check("parseAmount K/M/B/Qi", SFB.parseAmount("2.5M") === 2.5e6 && SFB.parseAmount("50K") === 50000 && SFB.parseAmount("3Qi") === 3e18);
+  check("parseAmount plain/invalid", SFB.parseAmount("250") === 250 && !isFinite(SFB.parseAmount("abc")));
+  const st = SFB.loadState("p1");
+  st.rangeCap = st.range / 2;
+  check("effectiveRange honors Range cap", SFB.effectiveRange(st) === st.rangeCap);
+  st.rangeCap = 0;
+  check("effectiveRange uncapped at 0", SFB.effectiveRange(st) === Math.floor(st.range * (1 + SFB.trailBonuses(st).rangePct / 100)));
+  // NEW GUN popup: first unowned gun affordable (coins), once per gun.
+  const savedOwned = st.ownedGuns.slice();
+  const savedCoins = st.coins;
+  const savedNotified = st.notifiedGunId;
+  st.ownedGuns = savedOwned.slice(0, 1); // keep only Sidekick
+  const nextGun = SFB.cfg.guns.find((g) => st.ownedGuns.indexOf(g.id) < 0);
+  st.notifiedGunId = -1;
+  st.coins = nextGun.cost + 1;
+  const beforeMsgs = messages.length;
+  SFB.checkUnlockPopups("p1", st);
+  check("NEW GUN popup when next gun affordable", st.notifiedGunId === nextGun.id && messages.slice(beforeMsgs).some((m) => /NEW GUN/.test(m.text)));
+  SFB.checkUnlockPopups("p1", st);
+  check("NEW GUN popup fires only once per gun", messages.slice(beforeMsgs).filter((m) => /NEW GUN/.test(m.text)).length === 1);
+  st.ownedGuns = savedOwned;
+  st.coins = savedCoins;
+  st.notifiedGunId = savedNotified;
+  st.rangeCap = 0;
+  SFB.saveState("p1");
+  // Catch card -> middleTextUpper object + expiry stamp.
+  const seenOpt = {};
+  const origOpt = globalThis.api.setClientOption;
+  globalThis.api.setClientOption = (pid, key, val) => { seenOpt[key] = val; };
+  SFB.showCatchCard("p1", "RARE! Gold Cow", "#FFD700");
+  globalThis.api.setClientOption = origOpt;
+  check("catch card sets middleTextUpper + expiry", !!(seenOpt.middleTextUpper && /RARE/.test(seenOpt.middleTextUpper.str || "")) && SFB._upperHideAt.has("p1"));
+  // Atmosphere: p1 inside snow band while a blizzard is active -> fog.
+  globalThis.api.setPosition("p1", SFB.zoneById("snow").x0 + 2, 0, 0);
+  const savedZones = SFB._blizzardZones.slice();
+  const savedUntil = SFB._blizzardUntilTick;
+  SFB._blizzardZones = ["snow"];
+  SFB._blizzardUntilTick = SFB.tickCount + 100;
+  const fogSeen = [];
+  globalThis.api.setClientOption = (pid, key, val) => fogSeen.push(key + "=" + val);
+  SFB.updateAtmosphere("p1");
+  globalThis.api.setClientOption = origOpt;
+  SFB._blizzardZones = savedZones;
+  SFB._blizzardUntilTick = savedUntil;
+  check("blizzard whiteout fog inside frozen zone", fogSeen.some((f) => f.startsWith("fogBlockDistanceOverride=")));
+  SFB.ensurePlazaNpcs();
+  check("plaza NPC stations spawn (3)", SFB.plazaNpcs.size === 3);
+  check("plaza NPC bounty action runs clean", (() => { try { SFB.plazaNpcAction("p1", "bounty"); return true; } catch { return false; } })());
+}
+
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");
 process.exit(failures === 0 ? 0 : 1);

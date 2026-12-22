@@ -88,6 +88,11 @@ onPlayerAltAction = (pid, _x, _y, _z, _block, targetEId) => {
     const last = SFB._pickUpAt.get(pid) || -9999;
     if (SFB.tickCount - last < 10) return;
     SFB._pickUpAt.set(pid, SFB.tickCount);
+    // Plaza NPCs first (Gun Shop / Bounty Hunter / Frost Machine stations).
+    if (SFB.plazaNpcs && SFB.plazaNpcs.has(targetEId)) {
+      SFB.plazaNpcAction(pid, SFB.plazaNpcs.get(targetEId));
+      return;
+    }
     if (!SFB.cloneOwner || SFB.cloneOwner.get(targetEId) !== pid) return;
     const mine = SFB.clones.get(pid);
     if (!mine) return;
@@ -169,6 +174,23 @@ onPlayerChat = (pid, message) => {
         SFB.safe("pose", () => api.setPlayerPose(pid, arg === "none" ? null : arg));
         SFB.send(pid, "Pose: " + arg, "#FFFFFF");
       }
+    } else if (cmd === "cap") {
+      // SFA Range slider: temporarily cap Range (farm near zones/index).
+      const st = SFB.loadState(pid);
+      if (!arg || arg === "max" || arg === "off") {
+        st.rangeCap = 0;
+        SFB.send(pid, "Range cap off (full " + SFB.fmt(st.range) + ").", "#FFFFFF");
+      } else {
+        const v = SFB.parseAmount(arg);
+        if (!isFinite(v) || v < 0) {
+          SFB.send(pid, "Usage: !cap <amount|50K|2.5M|max> — caps your Range for near-zone farming.", "#F87171");
+          return false;
+        }
+        st.rangeCap = v;
+        SFB.send(pid, "Range capped at " + SFB.fmt(v) + " (!cap max to clear). Effective: " + SFB.fmt(SFB.effectiveRange(st)) + ".", "#4ADE80");
+      }
+      SFB.saveState(pid);
+      if (SFB.updateHud) SFB.updateHud(pid);
     } else if (cmd === "debugbeast" && SFB.cfg.debugCommands) {
       const b = SFB.debugSpawnBeast("farm");
       if (b) SFB.send(pid, "Debug beast spawned: " + b.speciesId + " " + b.mobId, "#FFFFFF");
@@ -212,6 +234,7 @@ tick = () => {
   SFB.tickCount++;
   try {
     if (SFB.ensureZoneSigns) SFB.ensureZoneSigns(); // once (flag-guarded)
+    if (SFB.ensurePlazaNpcs) SFB.ensurePlazaNpcs(); // once (flag-guarded)
     SFB.sampleBeasts();
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).
@@ -219,10 +242,18 @@ tick = () => {
       for (const pid of ids) SFB.autoTrainStep(pid);
     }
     if (SFB.tickCount % 20 === 0) {
-      // Dialogue auto-hide.
+      // Dialogue + catch-card auto-hide.
       if (SFB._dialogueHideAt && SFB._dialogueHideAt.size) {
         for (const [pid, hideAt] of Array.from(SFB._dialogueHideAt.entries())) {
           if (SFB.tickCount >= hideAt) SFB.hideDialogue(pid);
+        }
+      }
+      if (SFB._upperHideAt && SFB._upperHideAt.size) {
+        for (const [pid, hideAt] of Array.from(SFB._upperHideAt.entries())) {
+          if (SFB.tickCount >= hideAt) {
+            SFB.safe("upperClear", () => { if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "middleTextUpper", ""); });
+            SFB._upperHideAt.delete(pid);
+          }
         }
       }
       SFB.maintainBeasts();
@@ -230,7 +261,11 @@ tick = () => {
       // Online pen income: 1 second of accrual for every online player.
       for (const pid of ids) {
         const st = SFB.players.get(pid);
-        if (st) SFB.accrueIncome(pid, st, 1, 1);
+        if (st) {
+          SFB.accrueIncome(pid, st, 1, 1);
+          if (SFB.checkUnlockPopups) SFB.checkUnlockPopups(pid, st);
+        }
+        if (SFB.updateAtmosphere) SFB.updateAtmosphere(pid);
       }
       // Golden Sun schedule (SFA: 30 min cycle, 5 min duration).
       const active = SFB.goldenSunActive();

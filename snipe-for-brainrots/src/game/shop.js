@@ -411,6 +411,35 @@ SFB.doEquipBest = function (pid) {
   return inc;
 };
 
+/* Plaza NPC interactions (SFA safe-zone stations). Shops open via
+ * api.openShop with toggle=false (AltAction repeats while held). */
+SFB.plazaNpcAction = function (pid, kind) {
+  const st = SFB.loadState(pid);
+  if (kind === "guns") {
+    SFB.safe("openShop", () => { if (SFB.hasApi("openShop")) api.openShop(pid, false, SFB.CAT.guns, false); });
+    SFB.sound(pid, "pickUp", 1.1);
+  } else if (kind === "frost") {
+    if (SFB.effectiveRange(st) < SFB.zoneById("snow").gate) {
+      SFB.sayDialogue(pid, "The Frost Machine hums... reach Snow (50K Range) to use it. Hunt Frost Moths in Blizzards for shards!", "Yeti", "#BFEFFF");
+    } else {
+      SFB.safe("openShop", () => { if (SFB.hasApi("openShop")) api.openShop(pid, false, SFB.CAT.pen, false); });
+      SFB.sayDialogue(pid, "Spend Frost Shards to freeze your best backpack brainrot. 30 tries earns the Blizzard Yeti!", "Yeti", "#BFEFFF");
+    }
+    SFB.sound(pid, "snow1", 1);
+  } else if (kind === "bounty") {
+    const q = SFB.rollQuestDay(st);
+    let line = "Daily Bounties:";
+    for (const d of SFB.QUESTS) {
+      const done = (q.claimed || []).indexOf(d.id) >= 0;
+      line += " " + d.label.split(" ").slice(0, 2).join(" ") + " " +
+        Math.min(q[d.stat] || 0, d.target) + "/" + d.target + (done ? " ✓" : "") + " ·";
+    }
+    SFB.sayDialogue(pid, line, "Bounty Hunter", "#4ADE80");
+    SFB.send(pid, "Bounties auto-pay on completion (!stats shows detail).", "#4ADE80");
+    SFB.sound(pid, "cashRegister", 1);
+  }
+};
+
 SFB.handleShopBought = function (pid, categoryKey, itemKey) {
   try {
     if (categoryKey === SFB.CAT.guns && itemKey.indexOf("gun_") === 0) {

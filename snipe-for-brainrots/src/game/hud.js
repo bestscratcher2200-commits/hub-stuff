@@ -9,6 +9,7 @@ SFB.updateHud = function (pid) {
     ((st.frostShards || 0) > 0 ? " | " + st.frostShards.toLocaleString() + " shards" : "") +
     ((st.luckySnipes || 0) > 0 ? " | LUCKY x" + st.luckySnipes : "") +
     (SFB.goldenSunActive() ? " | GOLDEN SUN!" : "") +
+    ((st.rangeCap || 0) > 0 ? " | CAP " + SFB.fmt(st.rangeCap) : "") +
     (SFB.blizzardActive && SFB.blizzardActive() ? " | BLIZZARD!" : "");
   SFB.safe("middleTextLower", () => {
     if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "middleTextLower", text);

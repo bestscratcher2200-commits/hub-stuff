@@ -206,6 +206,15 @@ SFB.cfg.luckySizeTable = [
   ["HUGE", 0.10], ["MASSIVE", 0.45], ["GIGANTIC", 0.30], ["COLOSSAL", 0.12], ["TITANIC", 0.03],
 ];
 
+/* Dummy stand tint per tier (SFA plot stand swaps look every upgrade):
+ * warm wood/gold early game cooling through ice to deep void purple. */
+SFB.cfg.dummyTints = [
+  "#8B5A2B", "#C9A227", "#9AA0A6", "#3E9B4F", "#B8BCC2", "#7A4A21", "#FFD34D", "#FF8FB2",
+  "#BFEFFF", "#FF7F50", "#FFE14D", "#7DF9FF", "#3A3F4A", "#FF7A29", "#FF4D2E", "#E8E8F0",
+  "#9BE7C4", "#BFEFFF", "#8ECAE6", "#37E0C8", "#FF5D8F", "#FFB35C", "#C09BF1", "#6EE7B7",
+  "#9B5DE5", "#FF6AD5", "#4CC9F0", "#4361EE", "#F72585", "#FF0A54", "#7209B7", "#3A0CA3",
+];
+
 // Guns (SFA 21): dice letters n=Normal(1-6) g=Golden(2-6) r=Rainbow(3-6).
 // Bloxd item names verified in ITEM_NAMES (code-api audit); display name is
 // the SFA gun name. Firearms consume "Ammo", bows/crossbows "Arrow".
@@ -327,6 +336,13 @@ SFB.fmt = function (n) {
   return (neg ? "-" : "") + s + out;
 };
 /* SFA shorthand money: 1.5K, 3.2M, 4.1B, 9.9T, 2.3Qa, 5.6Qi */
+/* Parse SFA-style amounts: "50K", "2.5M", "3B", "1.2T", "400Qa", "9Qi", plain numbers. */
+SFB.parseAmount = function (s) {
+  const m = /^([\d.]+)(qa|qi|[kmbt])?$/i.exec(String(s || "").trim());
+  if (!m) return NaN;
+  const mult = { k: 1e3, m: 1e6, b: 1e9, t: 1e12, qa: 1e15, qi: 1e18 }[(m[2] || "").toLowerCase()] || 1;
+  return Math.floor(parseFloat(m[1]) * mult);
+};
 SFB.fmt$ = function (n) {
   n = Number(n) || 0;
   if (n < 1000) return String(Math.floor(Math.abs(n)));

@@ -101,6 +101,12 @@ shop spec — all verified. Still live-only:
    point at your plot; right-side box shows next-zone progress. Probe the
    player-animation surface with `!animtestme <clip>` and `!pose <name>`
    (poses: standing/sitting/zombie/gliding/driving/sleeping/riding).
+8. **1:1-everything batch**: plaza NPC stations (Gun Shop / Bounty Hunter /
+   Frost Machine at x −14…−20, z=0 — walk up, E/right-click), Range cap
+   slider (`!cap 50K` / `!cap max`, HUD shows `CAP`), NEW GUN/DUMMY unlock
+   popups, catch cards on mutations/big sizes, Blizzard whiteout fog +
+   Golden Sun sky tint, per-tier dummy tints. Verify NPC placement doesn't
+   collide with plots and fog reads well in a live Blizzard.
 
 ## Publish checklist
 

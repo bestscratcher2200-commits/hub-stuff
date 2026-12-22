@@ -23,9 +23,11 @@ SFB.defaultState = function () {
     frostShards: 0, // Blizzard moth currency for the Frost Machine
     frostTries: 0, // lifetime Frost Machine attempts (milestone track)
     frostBoostTokens: 0, // banked 2x-chance tokens (next freeze auto-uses one)
-    luckySnipes: 0, // banked Lucky Snipes: next catch rolls at x10 Luck
+    luckySnipes: 0, // banked Lucky Snipes: next catch uses the fixed SFA tables
     lastChestMs: 0, // free-chest cooldown
+    rangeCap: 0, // SFA Range slider: temporary Range cap (0 = off)
     notifiedGunId: null, // last "NEW GUN UNLOCKED" popup shown
+    notifiedDummyLvl: -1, // dummyLvl value last NEW DUMMY popup shown for
     quests: { day: "", captures: 0, shots: 0, claimed: [] },
     stats: { captures: 0, dummyHits: 0, earned: 0, frosts: 0 },
     lastSeenMs: 0,
@@ -126,7 +128,28 @@ SFB.trailBonuses = function (st) {
 };
 SFB.effectiveRange = function (st) {
   const b = SFB.trailBonuses(st);
-  return Math.floor((st.range || 0) * (1 + b.rangePct / 100));
+  let eff = Math.floor((st.range || 0) * (1 + b.rangePct / 100));
+  // SFA Range slider: a temporary cap for farming nearer zones/index.
+  if ((st.rangeCap || 0) > 0) eff = Math.min(eff, st.rangeCap);
+  return eff;
+};
+/* SFA popups: "NEW GUN UNLOCKED!" / "NEW DUMMY UNLOCKED!" the moment the
+ * next item in order becomes affordable (once per item). */
+SFB.checkUnlockPopups = function (pid, st) {
+  const nextGun = SFB.cfg.guns.find((g) => st.ownedGuns.indexOf(g.id) < 0);
+  if (nextGun && st.coins >= nextGun.cost && st.notifiedGunId !== nextGun.id) {
+    st.notifiedGunId = nextGun.id;
+    SFB.send(pid, "NEW GUN UNLOCKED! You can now buy the " + nextGun.name + " ($" + SFB.fmt$(nextGun.cost) + ") — !buy " + nextGun.id, "#FACC15");
+    SFB.sound(pid, "Epic2", 1);
+    SFB.saveState(pid);
+  }
+  const nextDummy = SFB.cfg.dummies[(st.dummyLvl || 0) + 1];
+  if (nextDummy && st.coins >= nextDummy.cost && (st.notifiedDummyLvl || -1) < (st.dummyLvl || 0) + 1) {
+    st.notifiedDummyLvl = (st.dummyLvl || 0) + 1;
+    SFB.send(pid, "NEW DUMMY UNLOCKED! " + nextDummy.name + " ($" + SFB.fmt$(nextDummy.cost) + ", +" + SFB.fmt(nextDummy.gain) + " Range/hit) — !dummy", "#4ADE80");
+    SFB.sound(pid, "cashRegister", 1);
+    SFB.saveState(pid);
+  }
 };
 SFB.nextZone = function (st) {
   const eff = SFB.effectiveRange(st);

@@ -209,6 +209,15 @@ SFB.cfg.luckySizeTable = [
   ["HUGE", 0.10], ["MASSIVE", 0.45], ["GIGANTIC", 0.30], ["COLOSSAL", 0.12], ["TITANIC", 0.03],
 ];
 
+/* Dummy stand tint per tier (SFA plot stand swaps look every upgrade):
+ * warm wood/gold early game cooling through ice to deep void purple. */
+SFB.cfg.dummyTints = [
+  "#8B5A2B", "#C9A227", "#9AA0A6", "#3E9B4F", "#B8BCC2", "#7A4A21", "#FFD34D", "#FF8FB2",
+  "#BFEFFF", "#FF7F50", "#FFE14D", "#7DF9FF", "#3A3F4A", "#FF7A29", "#FF4D2E", "#E8E8F0",
+  "#9BE7C4", "#BFEFFF", "#8ECAE6", "#37E0C8", "#FF5D8F", "#FFB35C", "#C09BF1", "#6EE7B7",
+  "#9B5DE5", "#FF6AD5", "#4CC9F0", "#4361EE", "#F72585", "#FF0A54", "#7209B7", "#3A0CA3",
+];
+
 // Guns (SFA 21): dice letters n=Normal(1-6) g=Golden(2-6) r=Rainbow(3-6).
 // Bloxd item names verified in ITEM_NAMES (code-api audit); display name is
 // the SFA gun name. Firearms consume "Ammo", bows/crossbows "Arrow".
@@ -330,6 +339,13 @@ SFB.fmt = function (n) {
   return (neg ? "-" : "") + s + out;
 };
 /* SFA shorthand money: 1.5K, 3.2M, 4.1B, 9.9T, 2.3Qa, 5.6Qi */
+/* Parse SFA-style amounts: "50K", "2.5M", "3B", "1.2T", "400Qa", "9Qi", plain numbers. */
+SFB.parseAmount = function (s) {
+  const m = /^([\d.]+)(qa|qi|[kmbt])?$/i.exec(String(s || "").trim());
+  if (!m) return NaN;
+  const mult = { k: 1e3, m: 1e6, b: 1e9, t: 1e12, qa: 1e15, qi: 1e18 }[(m[2] || "").toLowerCase()] || 1;
+  return Math.floor(parseFloat(m[1]) * mult);
+};
 SFB.fmt$ = function (n) {
   n = Number(n) || 0;
   if (n < 1000) return String(Math.floor(Math.abs(n)));
@@ -706,9 +722,11 @@ SFB.defaultState = function () {
     frostShards: 0, // Blizzard moth currency for the Frost Machine
     frostTries: 0, // lifetime Frost Machine attempts (milestone track)
     frostBoostTokens: 0, // banked 2x-chance tokens (next freeze auto-uses one)
-    luckySnipes: 0, // banked Lucky Snipes: next catch rolls at x10 Luck
+    luckySnipes: 0, // banked Lucky Snipes: next catch uses the fixed SFA tables
     lastChestMs: 0, // free-chest cooldown
+    rangeCap: 0, // SFA Range slider: temporary Range cap (0 = off)
     notifiedGunId: null, // last "NEW GUN UNLOCKED" popup shown
+    notifiedDummyLvl: -1, // dummyLvl value last NEW DUMMY popup shown for
     quests: { day: "", captures: 0, shots: 0, claimed: [] },
     stats: { captures: 0, dummyHits: 0, earned: 0, frosts: 0 },
     lastSeenMs: 0,
@@ -809,7 +827,28 @@ SFB.trailBonuses = function (st) {
 };
 SFB.effectiveRange = function (st) {
   const b = SFB.trailBonuses(st);
-  return Math.floor((st.range || 0) * (1 + b.rangePct / 100));
+  let eff = Math.floor((st.range || 0) * (1 + b.rangePct / 100));
+  // SFA Range slider: a temporary cap for farming nearer zones/index.
+  if ((st.rangeCap || 0) > 0) eff = Math.min(eff, st.rangeCap);
+  return eff;
+};
+/* SFA popups: "NEW GUN UNLOCKED!" / "NEW DUMMY UNLOCKED!" the moment the
+ * next item in order becomes affordable (once per item). */
+SFB.checkUnlockPopups = function (pid, st) {
+  const nextGun = SFB.cfg.guns.find((g) => st.ownedGuns.indexOf(g.id) < 0);
+  if (nextGun && st.coins >= nextGun.cost && st.notifiedGunId !== nextGun.id) {
+    st.notifiedGunId = nextGun.id;
+    SFB.send(pid, "NEW GUN UNLOCKED! You can now buy the " + nextGun.name + " ($" + SFB.fmt$(nextGun.cost) + ") — !buy " + nextGun.id, "#FACC15");
+    SFB.sound(pid, "Epic2", 1);
+    SFB.saveState(pid);
+  }
+  const nextDummy = SFB.cfg.dummies[(st.dummyLvl || 0) + 1];
+  if (nextDummy && st.coins >= nextDummy.cost && (st.notifiedDummyLvl || -1) < (st.dummyLvl || 0) + 1) {
+    st.notifiedDummyLvl = (st.dummyLvl || 0) + 1;
+    SFB.send(pid, "NEW DUMMY UNLOCKED! " + nextDummy.name + " ($" + SFB.fmt$(nextDummy.cost) + ", +" + SFB.fmt(nextDummy.gain) + " Range/hit) — !dummy", "#4ADE80");
+    SFB.sound(pid, "cashRegister", 1);
+    SFB.saveState(pid);
+  }
 };
 SFB.nextZone = function (st) {
   const eff = SFB.effectiveRange(st);
@@ -1152,6 +1191,7 @@ SFB.spawnBeast = function (zoneId, opts) {
   SFB.beasts.set(mobId, beast);
   SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.odds) + "]", SFB.rarityColor(species.rarity),
     "$" + SFB.fmt$(species.baseIncome) + "/s");
+  SFB.fx(start, "mobSpawnOrb");
   SFB.tintEntity(mobId, zone.tint);
   SFB.safe("beastWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
   return beast;
@@ -1220,6 +1260,8 @@ SFB.refreshDummyName = function (slot, st) {
   if (!mobId) return;
   const d = SFB.cfg.dummies[st.dummyLvl] || SFB.cfg.dummies[0];
   SFB.setBeastNameTag(mobId, d.name + " (+" + SFB.fmt(d.gain) + " Range/shot)", "#FFFFFF");
+  // The stand changes look every upgrade (SFA): tint by tier.
+  SFB.tintEntity(mobId, (SFB.cfg.dummyTints || [])[st.dummyLvl] || null);
 };
 
 /* --- pen display clones: placed animals standing in your plot --- */
@@ -1373,6 +1415,7 @@ SFB.spawnMoth = function (zoneId) {
   SFB.moths.set(mobId, { zoneId, variant });
   const v = SFB.MOTH_VARIANTS[variant];
   SFB.setBeastNameTag(mobId, v.label + "Frost Moth", v.tint, "drops Frost Shards");
+  SFB.fx(at, "mobSpawnOrb");
   SFB.tintEntity(mobId, v.tint);
   SFB.safe("mothWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: SFB.bandTarget(zone, SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)]) }, { hold: true }));
   return mobId;
@@ -1439,6 +1482,77 @@ SFB.endBlizzard = function () {
   SFB.broadcast("The Blizzard passes over the lanes.", "#BFEFFF");
 };
 
+/* --- plaza NPCs (SFA safe-zone stations: Gun Shop, Bounty Hunter, Yeti) ---
+ * Interactable NPCs in the alley between plots (x -20..-14, z=0; Spawn
+ * Block sits at x=-34 per MAP-BUILD so these are 14+ blocks clear).
+ * Interaction arrives via onPlayerAltAction -> SFB.plazaNpcAction. */
+SFB.plazaNpcs = new Map(); // mobId -> "guns" | "bounty" | "frost"
+SFB._plazaSpawned = false;
+SFB.ensurePlazaNpcs = function () {
+  if (SFB._plazaSpawned) return;
+  SFB._plazaSpawned = true;
+  if (!SFB.hasApi("attemptSpawnMob")) return;
+  const spots = [
+    ["guns", "Gun Shop", "#FACC15", "Open Gun Shop", -14],
+    ["bounty", "Bounty Hunter", "#4ADE80", "Daily Bounties", -17],
+    ["frost", "Frost Machine", "#BFEFFF", "Frost Machine", -20],
+  ];
+  for (const [kind, name, color, prompt, x] of spots) {
+    const mobId = SFB.safe("plazaNpc", () => api.attemptSpawnMob("NPC", x, SFB.cfg.entY, 0, {
+      playSoundOnSpawn: false,
+      physicsOpts: { width: 1, height: 2, collidesEntities: false },
+    }), null);
+    if (mobId === null || mobId === undefined) continue;
+    SFB.plazaNpcs.set(mobId, kind);
+    SFB.safe("plazaAi", () => api.setMobAiState(mobId, "disabled", null, { hold: true }));
+    SFB.setBeastNameTag(mobId, name, color, prompt);
+    SFB.safe("plazaInteract", () => {
+      if (SFB.hasApi("setTargetedPlayerSettingForEveryone")) {
+        api.setTargetedPlayerSettingForEveryone(mobId, "interactable", true, true);
+        api.setTargetedPlayerSettingForEveryone(mobId, "interactionPrompt", prompt, true);
+      }
+    });
+  }
+};
+
+/* --- atmosphere: per-player fog (docs client options) ---
+ * Inside a Blizzard-frozen zone: dense icy whiteout. Golden Sun: warm sky
+ * tint. Transitions only (tracked per player). */
+SFB._atmoState = new Map(); // pid -> { fog, sun }
+SFB.zoneAtPos = function (pos) {
+  if (!pos) return null;
+  for (const z of SFB.cfg.zones) if (pos[0] >= z.x0 && pos[0] < z.x1) return z;
+  return pos[0] >= SFB.cfg.zones[SFB.cfg.zones.length - 1].x1
+    ? SFB.cfg.zones[SFB.cfg.zones.length - 1] : null;
+};
+SFB.updateAtmosphere = function (pid) {
+  if (!SFB.hasApi("setClientOption")) return;
+  const pos = SFB.safe("getPosition", () => api.getPosition(pid), null);
+  const zone = SFB.zoneAtPos(pos);
+  const wantFog = !!(SFB.blizzardActive() && zone && SFB._blizzardZones.indexOf(zone.id) >= 0);
+  const wantSun = SFB.goldenSunActive();
+  const cur = SFB._atmoState.get(pid) || { fog: false, sun: false };
+  SFB.safe("atmo", () => {
+    if (wantFog !== cur.fog) {
+      if (wantFog) {
+        api.setClientOption(pid, "fogBlockDistanceOverride", 14);
+        api.setClientOption(pid, "fogColourOverride", "#DFF4FF");
+        api.setClientOption(pid, "fogOnSkybox", true);
+      } else {
+        api.setClientOption(pid, "fogBlockDistanceOverride", null);
+        api.setClientOption(pid, "fogOnSkybox", false);
+        api.setClientOption(pid, "fogColourOverride", cur.sun ? "#FFD9A0" : null);
+      }
+      cur.fog = wantFog;
+    }
+    if (wantSun !== cur.sun) {
+      if (!wantFog) api.setClientOption(pid, "fogColourOverride", wantSun ? "#FFD9A0" : null);
+      cur.sun = wantSun;
+    }
+    SFB._atmoState.set(pid, cur);
+  });
+};
+
 /* Debug/testing spawns used by chat commands and the mock test harness. */
 SFB.debugSpawnBeast = function (zoneId) {
   return SFB.spawnBeast(zoneId || "farm");
@@ -1456,6 +1570,17 @@ SFB.debugSpawnBeast = function (zoneId) {
  *   odds with luck^0.07; Mystery conversion also improves with luck.
  * Hook mirrors C0NVICT: onPlayerDamagingMob may return "preventDamage". */
 SFB.lastTooFarAt = new Map(); // pid -> tickCount (chat throttle)
+SFB._upperHideAt = new Map(); // pid -> tickCount to clear middleTextUpper
+
+/* SFA catch card: big centre-screen name flash for notable catches. */
+SFB.showCatchCard = function (pid, text, color) {
+  SFB.safe("catchCard", () => {
+    if (SFB.hasApi("setClientOption")) {
+      api.setClientOption(pid, "middleTextUpper", { str: text, style: { color: color || "#FFFFFF", fontWeight: "bold" } });
+    }
+  });
+  SFB._upperHideAt.set(pid, SFB.tickCount + 55); // ~2.75s at 20tps
+};
 SFB._autoTrainCount = new Map(); // pid -> hits since last summary
 
 SFB.trainDummy = function (pid, slot, opts) {
@@ -1471,6 +1596,8 @@ SFB.trainDummy = function (pid, slot, opts) {
   const effAfter = SFB.effectiveRange(st);
   if (!opts.auto) {
     SFB.send(pid, "+" + SFB.fmt(gain) + " Range (" + SFB.fmtRange(st.range) + ")", "#4ADE80");
+    const penM = SFB.cfg.pens[slot];
+    if (penM) SFB.fxBurst(penM.dummy, "glint", "#FFFFFF", 6);
   } else {
     const n = (SFB._autoTrainCount.get(pid) || 0) + 1;
     SFB._autoTrainCount.set(pid, n);
@@ -1590,6 +1717,12 @@ SFB.doCapture = function (pid, beast) {
   const rareTier = ["Secret", "Ancient", "Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
   const divineTier = ["Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
   const bigMoment = divineTier || size.id === "TITANIC" || mutation.id === "FROST";
+  // SFA catch card for notable catches (mutations, big sizes, shiny rarities).
+  if (mutation.id !== "NONE" || size.mult >= 5 || divineTier) {
+    const card = ((mutation.id !== "NONE" ? mutation.label + " " : "") +
+      (size.id !== "NORMAL" ? size.label + " " : "") + species.name).toUpperCase();
+    SFB.showCatchCard(pid, card, mutation.tint || SFB.rarityColor(species.rarity));
+  }
   // --- catch celebration FX ---
   const catchPos = SFB.safe("getPosition", () => api.getPosition(beast.mobId), null) ||
     SFB.bandTarget(SFB.zoneById(beast.zoneId), beast.laneZ);
@@ -2102,6 +2235,35 @@ SFB.doEquipBest = function (pid) {
   return inc;
 };
 
+/* Plaza NPC interactions (SFA safe-zone stations). Shops open via
+ * api.openShop with toggle=false (AltAction repeats while held). */
+SFB.plazaNpcAction = function (pid, kind) {
+  const st = SFB.loadState(pid);
+  if (kind === "guns") {
+    SFB.safe("openShop", () => { if (SFB.hasApi("openShop")) api.openShop(pid, false, SFB.CAT.guns, false); });
+    SFB.sound(pid, "pickUp", 1.1);
+  } else if (kind === "frost") {
+    if (SFB.effectiveRange(st) < SFB.zoneById("snow").gate) {
+      SFB.sayDialogue(pid, "The Frost Machine hums... reach Snow (50K Range) to use it. Hunt Frost Moths in Blizzards for shards!", "Yeti", "#BFEFFF");
+    } else {
+      SFB.safe("openShop", () => { if (SFB.hasApi("openShop")) api.openShop(pid, false, SFB.CAT.pen, false); });
+      SFB.sayDialogue(pid, "Spend Frost Shards to freeze your best backpack brainrot. 30 tries earns the Blizzard Yeti!", "Yeti", "#BFEFFF");
+    }
+    SFB.sound(pid, "snow1", 1);
+  } else if (kind === "bounty") {
+    const q = SFB.rollQuestDay(st);
+    let line = "Daily Bounties:";
+    for (const d of SFB.QUESTS) {
+      const done = (q.claimed || []).indexOf(d.id) >= 0;
+      line += " " + d.label.split(" ").slice(0, 2).join(" ") + " " +
+        Math.min(q[d.stat] || 0, d.target) + "/" + d.target + (done ? " ✓" : "") + " ·";
+    }
+    SFB.sayDialogue(pid, line, "Bounty Hunter", "#4ADE80");
+    SFB.send(pid, "Bounties auto-pay on completion (!stats shows detail).", "#4ADE80");
+    SFB.sound(pid, "cashRegister", 1);
+  }
+};
+
 SFB.handleShopBought = function (pid, categoryKey, itemKey) {
   try {
     if (categoryKey === SFB.CAT.guns && itemKey.indexOf("gun_") === 0) {
@@ -2134,6 +2296,7 @@ SFB.updateHud = function (pid) {
     ((st.frostShards || 0) > 0 ? " | " + st.frostShards.toLocaleString() + " shards" : "") +
     ((st.luckySnipes || 0) > 0 ? " | LUCKY x" + st.luckySnipes : "") +
     (SFB.goldenSunActive() ? " | GOLDEN SUN!" : "") +
+    ((st.rangeCap || 0) > 0 ? " | CAP " + SFB.fmt(st.rangeCap) : "") +
     (SFB.blizzardActive && SFB.blizzardActive() ? " | BLIZZARD!" : "");
   SFB.safe("middleTextLower", () => {
     if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "middleTextLower", text);
@@ -2305,6 +2468,11 @@ onPlayerAltAction = (pid, _x, _y, _z, _block, targetEId) => {
     const last = SFB._pickUpAt.get(pid) || -9999;
     if (SFB.tickCount - last < 10) return;
     SFB._pickUpAt.set(pid, SFB.tickCount);
+    // Plaza NPCs first (Gun Shop / Bounty Hunter / Frost Machine stations).
+    if (SFB.plazaNpcs && SFB.plazaNpcs.has(targetEId)) {
+      SFB.plazaNpcAction(pid, SFB.plazaNpcs.get(targetEId));
+      return;
+    }
     if (!SFB.cloneOwner || SFB.cloneOwner.get(targetEId) !== pid) return;
     const mine = SFB.clones.get(pid);
     if (!mine) return;
@@ -2386,6 +2554,23 @@ onPlayerChat = (pid, message) => {
         SFB.safe("pose", () => api.setPlayerPose(pid, arg === "none" ? null : arg));
         SFB.send(pid, "Pose: " + arg, "#FFFFFF");
       }
+    } else if (cmd === "cap") {
+      // SFA Range slider: temporarily cap Range (farm near zones/index).
+      const st = SFB.loadState(pid);
+      if (!arg || arg === "max" || arg === "off") {
+        st.rangeCap = 0;
+        SFB.send(pid, "Range cap off (full " + SFB.fmt(st.range) + ").", "#FFFFFF");
+      } else {
+        const v = SFB.parseAmount(arg);
+        if (!isFinite(v) || v < 0) {
+          SFB.send(pid, "Usage: !cap <amount|50K|2.5M|max> — caps your Range for near-zone farming.", "#F87171");
+          return false;
+        }
+        st.rangeCap = v;
+        SFB.send(pid, "Range capped at " + SFB.fmt(v) + " (!cap max to clear). Effective: " + SFB.fmt(SFB.effectiveRange(st)) + ".", "#4ADE80");
+      }
+      SFB.saveState(pid);
+      if (SFB.updateHud) SFB.updateHud(pid);
     } else if (cmd === "debugbeast" && SFB.cfg.debugCommands) {
       const b = SFB.debugSpawnBeast("farm");
       if (b) SFB.send(pid, "Debug beast spawned: " + b.speciesId + " " + b.mobId, "#FFFFFF");
@@ -2429,6 +2614,7 @@ tick = () => {
   SFB.tickCount++;
   try {
     if (SFB.ensureZoneSigns) SFB.ensureZoneSigns(); // once (flag-guarded)
+    if (SFB.ensurePlazaNpcs) SFB.ensurePlazaNpcs(); // once (flag-guarded)
     SFB.sampleBeasts();
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).
@@ -2436,10 +2622,18 @@ tick = () => {
       for (const pid of ids) SFB.autoTrainStep(pid);
     }
     if (SFB.tickCount % 20 === 0) {
-      // Dialogue auto-hide.
+      // Dialogue + catch-card auto-hide.
       if (SFB._dialogueHideAt && SFB._dialogueHideAt.size) {
         for (const [pid, hideAt] of Array.from(SFB._dialogueHideAt.entries())) {
           if (SFB.tickCount >= hideAt) SFB.hideDialogue(pid);
+        }
+      }
+      if (SFB._upperHideAt && SFB._upperHideAt.size) {
+        for (const [pid, hideAt] of Array.from(SFB._upperHideAt.entries())) {
+          if (SFB.tickCount >= hideAt) {
+            SFB.safe("upperClear", () => { if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "middleTextUpper", ""); });
+            SFB._upperHideAt.delete(pid);
+          }
         }
       }
       SFB.maintainBeasts();
@@ -2447,7 +2641,11 @@ tick = () => {
       // Online pen income: 1 second of accrual for every online player.
       for (const pid of ids) {
         const st = SFB.players.get(pid);
-        if (st) SFB.accrueIncome(pid, st, 1, 1);
+        if (st) {
+          SFB.accrueIncome(pid, st, 1, 1);
+          if (SFB.checkUnlockPopups) SFB.checkUnlockPopups(pid, st);
+        }
+        if (SFB.updateAtmosphere) SFB.updateAtmosphere(pid);
       }
       // Golden Sun schedule (SFA: 30 min cycle, 5 min duration).
       const active = SFB.goldenSunActive();

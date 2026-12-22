@@ -93,6 +93,7 @@ SFB.spawnBeast = function (zoneId, opts) {
   SFB.beasts.set(mobId, beast);
   SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.odds) + "]", SFB.rarityColor(species.rarity),
     "$" + SFB.fmt$(species.baseIncome) + "/s");
+  SFB.fx(start, "mobSpawnOrb");
   SFB.tintEntity(mobId, zone.tint);
   SFB.safe("beastWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
   return beast;
@@ -161,6 +162,8 @@ SFB.refreshDummyName = function (slot, st) {
   if (!mobId) return;
   const d = SFB.cfg.dummies[st.dummyLvl] || SFB.cfg.dummies[0];
   SFB.setBeastNameTag(mobId, d.name + " (+" + SFB.fmt(d.gain) + " Range/shot)", "#FFFFFF");
+  // The stand changes look every upgrade (SFA): tint by tier.
+  SFB.tintEntity(mobId, (SFB.cfg.dummyTints || [])[st.dummyLvl] || null);
 };
 
 /* --- pen display clones: placed animals standing in your plot --- */
@@ -314,6 +317,7 @@ SFB.spawnMoth = function (zoneId) {
   SFB.moths.set(mobId, { zoneId, variant });
   const v = SFB.MOTH_VARIANTS[variant];
   SFB.setBeastNameTag(mobId, v.label + "Frost Moth", v.tint, "drops Frost Shards");
+  SFB.fx(at, "mobSpawnOrb");
   SFB.tintEntity(mobId, v.tint);
   SFB.safe("mothWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: SFB.bandTarget(zone, SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)]) }, { hold: true }));
   return mobId;
@@ -378,6 +382,77 @@ SFB.endBlizzard = function () {
   SFB.moths.clear();
   SFB._blizzardZones = [];
   SFB.broadcast("The Blizzard passes over the lanes.", "#BFEFFF");
+};
+
+/* --- plaza NPCs (SFA safe-zone stations: Gun Shop, Bounty Hunter, Yeti) ---
+ * Interactable NPCs in the alley between plots (x -20..-14, z=0; Spawn
+ * Block sits at x=-34 per MAP-BUILD so these are 14+ blocks clear).
+ * Interaction arrives via onPlayerAltAction -> SFB.plazaNpcAction. */
+SFB.plazaNpcs = new Map(); // mobId -> "guns" | "bounty" | "frost"
+SFB._plazaSpawned = false;
+SFB.ensurePlazaNpcs = function () {
+  if (SFB._plazaSpawned) return;
+  SFB._plazaSpawned = true;
+  if (!SFB.hasApi("attemptSpawnMob")) return;
+  const spots = [
+    ["guns", "Gun Shop", "#FACC15", "Open Gun Shop", -14],
+    ["bounty", "Bounty Hunter", "#4ADE80", "Daily Bounties", -17],
+    ["frost", "Frost Machine", "#BFEFFF", "Frost Machine", -20],
+  ];
+  for (const [kind, name, color, prompt, x] of spots) {
+    const mobId = SFB.safe("plazaNpc", () => api.attemptSpawnMob("NPC", x, SFB.cfg.entY, 0, {
+      playSoundOnSpawn: false,
+      physicsOpts: { width: 1, height: 2, collidesEntities: false },
+    }), null);
+    if (mobId === null || mobId === undefined) continue;
+    SFB.plazaNpcs.set(mobId, kind);
+    SFB.safe("plazaAi", () => api.setMobAiState(mobId, "disabled", null, { hold: true }));
+    SFB.setBeastNameTag(mobId, name, color, prompt);
+    SFB.safe("plazaInteract", () => {
+      if (SFB.hasApi("setTargetedPlayerSettingForEveryone")) {
+        api.setTargetedPlayerSettingForEveryone(mobId, "interactable", true, true);
+        api.setTargetedPlayerSettingForEveryone(mobId, "interactionPrompt", prompt, true);
+      }
+    });
+  }
+};
+
+/* --- atmosphere: per-player fog (docs client options) ---
+ * Inside a Blizzard-frozen zone: dense icy whiteout. Golden Sun: warm sky
+ * tint. Transitions only (tracked per player). */
+SFB._atmoState = new Map(); // pid -> { fog, sun }
+SFB.zoneAtPos = function (pos) {
+  if (!pos) return null;
+  for (const z of SFB.cfg.zones) if (pos[0] >= z.x0 && pos[0] < z.x1) return z;
+  return pos[0] >= SFB.cfg.zones[SFB.cfg.zones.length - 1].x1
+    ? SFB.cfg.zones[SFB.cfg.zones.length - 1] : null;
+};
+SFB.updateAtmosphere = function (pid) {
+  if (!SFB.hasApi("setClientOption")) return;
+  const pos = SFB.safe("getPosition", () => api.getPosition(pid), null);
+  const zone = SFB.zoneAtPos(pos);
+  const wantFog = !!(SFB.blizzardActive() && zone && SFB._blizzardZones.indexOf(zone.id) >= 0);
+  const wantSun = SFB.goldenSunActive();
+  const cur = SFB._atmoState.get(pid) || { fog: false, sun: false };
+  SFB.safe("atmo", () => {
+    if (wantFog !== cur.fog) {
+      if (wantFog) {
+        api.setClientOption(pid, "fogBlockDistanceOverride", 14);
+        api.setClientOption(pid, "fogColourOverride", "#DFF4FF");
+        api.setClientOption(pid, "fogOnSkybox", true);
+      } else {
+        api.setClientOption(pid, "fogBlockDistanceOverride", null);
+        api.setClientOption(pid, "fogOnSkybox", false);
+        api.setClientOption(pid, "fogColourOverride", cur.sun ? "#FFD9A0" : null);
+      }
+      cur.fog = wantFog;
+    }
+    if (wantSun !== cur.sun) {
+      if (!wantFog) api.setClientOption(pid, "fogColourOverride", wantSun ? "#FFD9A0" : null);
+      cur.sun = wantSun;
+    }
+    SFB._atmoState.set(pid, cur);
+  });
 };
 
 /* Debug/testing spawns used by chat commands and the mock test harness. */

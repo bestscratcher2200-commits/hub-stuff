@@ -8,6 +8,17 @@
  *   odds with luck^0.07; Mystery conversion also improves with luck.
  * Hook mirrors C0NVICT: onPlayerDamagingMob may return "preventDamage". */
 SFB.lastTooFarAt = new Map(); // pid -> tickCount (chat throttle)
+SFB._upperHideAt = new Map(); // pid -> tickCount to clear middleTextUpper
+
+/* SFA catch card: big centre-screen name flash for notable catches. */
+SFB.showCatchCard = function (pid, text, color) {
+  SFB.safe("catchCard", () => {
+    if (SFB.hasApi("setClientOption")) {
+      api.setClientOption(pid, "middleTextUpper", { str: text, style: { color: color || "#FFFFFF", fontWeight: "bold" } });
+    }
+  });
+  SFB._upperHideAt.set(pid, SFB.tickCount + 55); // ~2.75s at 20tps
+};
 SFB._autoTrainCount = new Map(); // pid -> hits since last summary
 
 SFB.trainDummy = function (pid, slot, opts) {
@@ -23,6 +34,8 @@ SFB.trainDummy = function (pid, slot, opts) {
   const effAfter = SFB.effectiveRange(st);
   if (!opts.auto) {
     SFB.send(pid, "+" + SFB.fmt(gain) + " Range (" + SFB.fmtRange(st.range) + ")", "#4ADE80");
+    const penM = SFB.cfg.pens[slot];
+    if (penM) SFB.fxBurst(penM.dummy, "glint", "#FFFFFF", 6);
   } else {
     const n = (SFB._autoTrainCount.get(pid) || 0) + 1;
     SFB._autoTrainCount.set(pid, n);
@@ -142,6 +155,12 @@ SFB.doCapture = function (pid, beast) {
   const rareTier = ["Secret", "Ancient", "Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
   const divineTier = ["Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
   const bigMoment = divineTier || size.id === "TITANIC" || mutation.id === "FROST";
+  // SFA catch card for notable catches (mutations, big sizes, shiny rarities).
+  if (mutation.id !== "NONE" || size.mult >= 5 || divineTier) {
+    const card = ((mutation.id !== "NONE" ? mutation.label + " " : "") +
+      (size.id !== "NORMAL" ? size.label + " " : "") + species.name).toUpperCase();
+    SFB.showCatchCard(pid, card, mutation.tint || SFB.rarityColor(species.rarity));
+  }
   // --- catch celebration FX ---
   const catchPos = SFB.safe("getPosition", () => api.getPosition(beast.mobId), null) ||
     SFB.bandTarget(SFB.zoneById(beast.zoneId), beast.laneZ);
