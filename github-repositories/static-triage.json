@@ -1,0 +1,819 @@
+{
+  "generated_at_utc": "2026-12-19T13:23:39.946284+00:00",
+  "method": "Heuristic text scan and node --check on .js files; no code was executed. Markers are leads, not findings; Node may reject valid context-dependent snippets or modules. Only imported files are examined.",
+  "repositories": [
+    {
+      "repository": "owcer/simple-utils",
+      "commit": "fdd428481be21e2290300eb840f3a6310e363703",
+      "import_scope": "full tracked tree",
+      "file_count": 6,
+      "bytes": 43776,
+      "markers": {
+        "dynamic_code": [
+          "utils/bta.md",
+          "utils/stp.md"
+        ],
+        "global_tick": [
+          "utils/bta.md",
+          "utils/sbr.md",
+          "utils/stp.md"
+        ],
+        "world_writes": [
+          "utils/sbr.md"
+        ]
+      },
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "notIfeanyiPlayzz/BloxdStudio",
+      "commit": "31c080c8c1d5a0673ea54e89d6e09ca7a307de59",
+      "import_scope": "source and documentation only; installers excluded",
+      "file_count": 9,
+      "bytes": 23737,
+      "markers": {
+        "browser_network": [
+          "index.html"
+        ]
+      },
+      "node_checked_js": [
+        "core/complier.js",
+        "core/map-engine.js",
+        "core/schematic-handler.js",
+        "core/texture-engine.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "owcer/Bloxd-miscellaneous-docs",
+      "commit": "fbc77d8e4ebf4a7c884397870767c1ebfd9be2db",
+      "import_scope": "full tracked tree",
+      "file_count": 4,
+      "bytes": 12960,
+      "markers": {},
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "owcer/Bloxd-Shop-API-Docs",
+      "commit": "0159c889a9658ce64962d2932c0b8c0093532622",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 13642,
+      "markers": {},
+      "node_checked_js": [
+        "ats.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "owcer/awesome-bloxd",
+      "commit": "dcc43f02ee9d94a50ac51e4735fcf26fabac9069",
+      "import_scope": "full tracked tree",
+      "file_count": 2,
+      "bytes": 3108,
+      "markers": {},
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "bulebrainbrand/bloxd-code-snippets",
+      "commit": "0ddb952dd32c6b9676a08fdc3d312bc8ea6f6511",
+      "import_scope": "full tracked tree",
+      "file_count": 5,
+      "bytes": 9377,
+      "markers": {},
+      "node_checked_js": [
+        "smp/randomXZRangeTp.js",
+        "smp/selectionXYZTp.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "bulebrainbrand/bloxdio-asyncChain",
+      "commit": "5ec2fcdb363ea14d03252d9623b4acbf0e679fa4",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 5448,
+      "markers": {
+        "global_tick": [
+          "code.js"
+        ]
+      },
+      "node_checked_js": [
+        "code.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "hackrband/Bloxd-Source-Code",
+      "commit": "2142a3a5d59798fe62d38b5cfe5f28a1e77a801e",
+      "import_scope": "full tracked tree",
+      "file_count": 20,
+      "bytes": 10611,
+      "markers": {
+        "global_tick": [
+          "sunset.js"
+        ]
+      },
+      "node_checked_js": [
+        "admin_pass.js",
+        "colorfull_nametag.js",
+        "custom-items/Knights_Dagger.js",
+        "custom-items/Knockback_Stick.js",
+        "custom-items/Moonstone Armour/Moonstone_Boots.js",
+        "custom-items/Moonstone Armour/Moonstone_Chestplate.js",
+        "custom-items/Moonstone Armour/Moonstone_Gauntlets.js",
+        "custom-items/Moonstone Armour/Moonstone_Helmet.js",
+        "custom-items/Moonstone Armour/Moonstone_Leggings.js",
+        "custom-items/Speed_Boots.js",
+        "described_nametag.js",
+        "enchanted_dirt.js",
+        "give-item.js",
+        "golden-apple.js",
+        "mace.js",
+        "mythcal-crate.js",
+        "particles.js",
+        "sunset.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "timofeycacti/Bloxd-Task-Scheduler",
+      "commit": "8909598da6378452d0e720df357b3b187dc26ab3",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 2184,
+      "markers": {
+        "global_tick": [
+          "World_Code.js"
+        ]
+      },
+      "node_checked_js": [
+        "World_Code.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "polkkang047-jpg/bloxd-texture-pack-generator",
+      "commit": "68e9f38d3f3291d5bad576a4ee89ff7d6eb902ab",
+      "import_scope": "full tracked tree",
+      "file_count": 7,
+      "bytes": 45756,
+      "markers": {
+        "browser_network": [
+          "app.js"
+        ],
+        "external_asset": [
+          "index.html"
+        ]
+      },
+      "node_checked_js": [
+        "app.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "EPICOO00000/Bmusic-V2",
+      "commit": "6d1ec4f77d0d708156ac2fee15e205845536f83e",
+      "import_scope": "full tracked tree",
+      "file_count": 6,
+      "bytes": 46103,
+      "markers": {
+        "global_tick": [
+          "app.js"
+        ],
+        "browser_network": [
+          "app.js"
+        ],
+        "external_asset": [
+          "index.html"
+        ]
+      },
+      "node_checked_js": [
+        "app.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-BCOP",
+      "commit": "8681392802cef88c1a358aa8f596de4c5bbd71df",
+      "import_scope": "full tracked tree",
+      "file_count": 2,
+      "bytes": 11369,
+      "markers": {},
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-Async",
+      "commit": "6f9ce0b7f674c5a0ce38fae7c31e425b9086447d",
+      "import_scope": "full tracked tree",
+      "file_count": 11,
+      "bytes": 35439,
+      "markers": {
+        "global_tick": [
+          "Docs.md",
+          "src.js"
+        ]
+      },
+      "node_checked_js": [
+        "bloxd_env.js",
+        "modules/AsyncTiming.js",
+        "modules/ChannelThread.js",
+        "modules/CtrlSystem.js",
+        "modules/CustomPromise.js",
+        "modules/PrioritySystem.js",
+        "modules/TaskPriority.js",
+        "src.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-DevRef",
+      "commit": "7bbbb9ef473d677d8e4157105a1dcb072495e52a",
+      "import_scope": "full tracked tree",
+      "file_count": 91,
+      "bytes": 86348,
+      "markers": {
+        "browser_network": [
+          "web-data/nav.js"
+        ]
+      },
+      "node_checked_js": [
+        "web-data/nav.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-Transpiler",
+      "commit": "4fcfbb6fb3c016641262c7bccf4c0e6479e90cd4",
+      "import_scope": "full tracked tree",
+      "file_count": 6,
+      "bytes": 80115,
+      "markers": {},
+      "node_checked_js": [
+        "Grammar/CPP_TO_JS.js",
+        "Grammar/JS_TO_PYTHON.js",
+        "Grammar/PYTHON_TO_JS.js",
+        "src.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "Tridentify/plant-growing-system",
+      "commit": "3698620712b0370ccaff60b1db3147e927cf2ab3",
+      "import_scope": "full tracked tree",
+      "file_count": 4,
+      "bytes": 44772,
+      "markers": {
+        "global_tick": [
+          "src/minified.js",
+          "src/unminified.js"
+        ],
+        "world_writes": [
+          "src/minified.js",
+          "src/unminified.js"
+        ]
+      },
+      "node_checked_js": [
+        "src/minified.js",
+        "src/unminified.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "KingCobraTheGreat/cutscenes",
+      "commit": "08d776012edeefb03ac92a73c882c5369de897e3",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 5241,
+      "markers": {},
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "sulfrox/BloxdStorage",
+      "commit": "f4b7982c3a5aa7d402953c16a2472b1d1d46cf7b",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 13486,
+      "markers": {
+        "global_tick": [
+          "README.md",
+          "main.js"
+        ],
+        "world_writes": [
+          "main.js"
+        ]
+      },
+      "node_checked_js": [
+        "main.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "sulfrox/bloxd.io_schematics",
+      "commit": "32ca134c989400a72a86cf1b9e3d647f9eb26a69",
+      "import_scope": "full tracked tree",
+      "file_count": 9,
+      "bytes": 40964,
+      "markers": {
+        "world_writes": [
+          "openable_door.js"
+        ]
+      },
+      "node_checked_js": [
+        "beacon_code.js",
+        "file_44534_88220.js",
+        "openable_door.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "kentaki65/bloxd-eventListener",
+      "commit": "712b786c5f5c84b4c655f1c5d6d7f7083e8d27ca",
+      "import_scope": "full tracked tree",
+      "file_count": 4,
+      "bytes": 29873,
+      "markers": {},
+      "node_checked_js": [
+        "code.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "owcer/bbs---bloxd-build-slop",
+      "commit": "57c727f7d3da0f3ddfc25073a0e1e2261555075c",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 52348,
+      "markers": {
+        "global_tick": [
+          "prompt.txt"
+        ],
+        "world_writes": [
+          "prompt.txt"
+        ]
+      },
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "owcer/bif",
+      "commit": "8c044bbc7254e0f3612ecb16143a943a958f22b9",
+      "import_scope": "full tracked tree",
+      "file_count": 4,
+      "bytes": 63821,
+      "markers": {
+        "global_tick": [
+          "converter/convert.html"
+        ],
+        "world_writes": [
+          "converter/convert.html"
+        ]
+      },
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "owcer/Ocelote-Bloxd-Assistant",
+      "commit": "e18cbc5d501b2f8f9bd511bf28422d29007c50dc",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 19666,
+      "markers": {
+        "global_tick": [
+          "oba.txt"
+        ]
+      },
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "owcer/simple-code-editor",
+      "commit": "e10010d0173f8307747ba93663083bc0cf1000b9",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 35381,
+      "markers": {},
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-AetherScript",
+      "commit": "e2aeb79c4816581070588bcb7b133ce4a8012d76",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 22605,
+      "markers": {},
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-AutoDoc",
+      "commit": "d6103ad46ab5900c485ddfef41b7da56a3cbb1f3",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 15743,
+      "markers": {},
+      "node_checked_js": [
+        "src.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-BatchTester",
+      "commit": "e7270f0432ec576c21f9bf155f32758e58727aec",
+      "import_scope": "full tracked tree",
+      "file_count": 7,
+      "bytes": 14894,
+      "markers": {
+        "dynamic_code": [
+          "modules/Interruption.js",
+          "modules/Memory.js",
+          "modules/Temporal.js"
+        ],
+        "global_tick": [
+          "src.js"
+        ]
+      },
+      "node_checked_js": [
+        "modules/Cache.js",
+        "modules/Interruption.js",
+        "modules/Memory.js",
+        "modules/Temporal.js",
+        "src.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-BetterError",
+      "commit": "9d739e930d9aaa124ff7a4a9c6ef6cd6922f45d7",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 17283,
+      "markers": {},
+      "node_checked_js": [
+        "src.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-DataStructure",
+      "commit": "e9da9831368748e2f8208aefd1c404d5efedf162",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 40605,
+      "markers": {},
+      "node_checked_js": [
+        "src.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-Essay",
+      "commit": "d1dac2f8239d2e9919ccef68fab1b21c3827a8ea",
+      "import_scope": "full tracked tree",
+      "file_count": 6,
+      "bytes": 170892,
+      "markers": {
+        "dynamic_code": [
+          "Mega/Essay_V2.md",
+          "Mega/README.md"
+        ],
+        "global_tick": [
+          "Mega/Essay_V2.md",
+          "Mega/README.md"
+        ],
+        "external_asset": [
+          "Mega/Essay_V2.md",
+          "Mega/README.md"
+        ]
+      },
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-GameEngine",
+      "commit": "88eb33059f4b44983a0181cf4780f82a129a2682",
+      "import_scope": "full tracked tree",
+      "file_count": 16,
+      "bytes": 99034,
+      "markers": {
+        "dynamic_code": [
+          "README.md"
+        ]
+      },
+      "node_checked_js": [
+        "src.js",
+        "staging/native.js",
+        "staging/typescript.js"
+      ],
+      "node_parse_failures": [
+        {
+          "path": "staging/native.js",
+          "result": "SyntaxError: Unexpected identifier '_'"
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-InfiniteMemory",
+      "commit": "b5fc6e102968e9f52000d883a423c26d93075782",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 16150,
+      "markers": {},
+      "node_checked_js": [
+        "src.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-NativeKit",
+      "commit": "39c6986b034218a0bba12b07b5c3b7b887c06435",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 25875,
+      "markers": {},
+      "node_checked_js": [
+        "src.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-ProtoTree",
+      "commit": "d434ecd6fdfef73a13e708d770a0d5119fb58e3b",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 31339,
+      "markers": {
+        "dynamic_code": [
+          "src.js"
+        ]
+      },
+      "node_checked_js": [
+        "src.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-ProxyLogger",
+      "commit": "1cc2f0adbb38c0a31b24d2efd25fafec5ff2521f",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 15007,
+      "markers": {},
+      "node_checked_js": [
+        "src.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-TSDocs",
+      "commit": "302185cc9de6e495f0d5caf4ab3e43c20eb13291",
+      "import_scope": "full tracked tree",
+      "file_count": 34,
+      "bytes": 635600,
+      "markers": {
+        "dynamic_code": [
+          "TS/WorldCode/node_modules/@bloxd/lib.d.ts"
+        ],
+        "global_tick": [
+          "TS/WorldCode/node_modules/@plugins/helpers/__bundledSource.js",
+          "TS/WorldCode/node_modules/@plugins/helpers/index.ts",
+          "TS/WorldCode/node_modules/@plugins/sessionBasedGame/__bundledSource.js",
+          "TS/WorldCode/node_modules/@plugins/sessionBasedGame/index.ts"
+        ],
+        "world_writes": [
+          "TS/WorldCode/node_modules/@bloxd/globals.d.ts",
+          "TS/WorldCode/node_modules/@plugins/sessionBasedGame/SessionBasedGame.ts",
+          "TS/WorldCode/node_modules/@plugins/sessionBasedGame/__bundledSource.js"
+        ],
+        "browser_network": [
+          "web-data/nav.js"
+        ]
+      },
+      "node_checked_js": [
+        "TS/WorldCode/node_modules/@plugins/debug/__bundledSource.js",
+        "TS/WorldCode/node_modules/@plugins/dialogue/__bundledSource.js",
+        "TS/WorldCode/node_modules/@plugins/helpers/__bundledSource.js",
+        "TS/WorldCode/node_modules/@plugins/sessionBasedGame/__bundledSource.js",
+        "web-data/nav.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "Tridentify/animation-editor",
+      "commit": "cf84cb22dfeb395df442ce6562299e54d8ffb06b",
+      "import_scope": "partial: excluded fonts/*, images/*",
+      "file_count": 5,
+      "bytes": 119310,
+      "markers": {
+        "global_tick": [
+          "engine/Spatium.js",
+          "script.js"
+        ]
+      },
+      "node_checked_js": [
+        "engine/Spatium.js",
+        "script.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "Tridentify/AutoExe",
+      "commit": "4d5b212031e84dbbbf20387093361506683985e5",
+      "import_scope": "full tracked tree",
+      "file_count": 2,
+      "bytes": 38421,
+      "markers": {
+        "dynamic_code": [
+          "README.md"
+        ],
+        "global_tick": [
+          "README.md"
+        ]
+      },
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "sulfrox/BoardFormatter",
+      "commit": "12b8dbccb727fe09e64ddd8568a03350b10e2b8c",
+      "import_scope": "full tracked tree",
+      "file_count": 9,
+      "bytes": 64835,
+      "markers": {
+        "dynamic_code": [
+          "block-edition.html",
+          "board-edition.html",
+          "book-edition.html"
+        ],
+        "external_asset": [
+          "board-edition.html",
+          "book-edition.html"
+        ]
+      },
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "sulfrox/simple-code-loader",
+      "commit": "1a58bae50b4a34fb72a5fa103234640ad0e4b14c",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 15031,
+      "markers": {
+        "dynamic_code": [
+          "world code.js"
+        ],
+        "global_tick": [
+          "world code.js"
+        ]
+      },
+      "node_checked_js": [
+        "world code.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "kentaki65/CodeLoader_V2",
+      "commit": "be6f0f8571836150f7252324f659fe81b442a704",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 13380,
+      "markers": {
+        "dynamic_code": [
+          "maincode.md"
+        ],
+        "global_tick": [
+          "maincode.md"
+        ],
+        "world_writes": [
+          "maincode.md"
+        ]
+      },
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "kentaki65/Day-night-cycle-v3",
+      "commit": "dadb5cf53aa8b49fc8edbe5d932b278d70f4bc85",
+      "import_scope": "full tracked tree",
+      "file_count": 3,
+      "bytes": 9523,
+      "markers": {
+        "global_tick": [
+          "昼夜サイクル.js"
+        ],
+        "mesh_lifecycle": [
+          "昼夜サイクル.js"
+        ]
+      },
+      "node_checked_js": [
+        "昼夜サイクル.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "kentaki65/PathSnap",
+      "commit": "892224595ffc0e5ef164c9ea34d088016077b746",
+      "import_scope": "full tracked tree",
+      "file_count": 5,
+      "bytes": 31626,
+      "markers": {
+        "global_tick": [
+          "src/maincode_ENG.js",
+          "src/maincode_JP.js"
+        ],
+        "world_writes": [
+          "src/maincode_ENG.js",
+          "src/maincode_JP.js"
+        ]
+      },
+      "node_checked_js": [
+        "src/maincode_ENG.js",
+        "src/maincode_JP.js"
+      ],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "kentaki65/World-Builder-",
+      "commit": "358c14dc868452a30ad44175bf998b7aff4168c9",
+      "import_scope": "full tracked tree",
+      "file_count": 4,
+      "bytes": 22947,
+      "markers": {
+        "global_tick": [
+          "maincode.md"
+        ],
+        "world_writes": [
+          "maincode.md"
+        ]
+      },
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": []
+    },
+    {
+      "repository": "kentaki65/WorldGenerator",
+      "commit": "26ad2b82c185411f3bc3d513694d17566e6e05e3",
+      "import_scope": "partial: excluded output.js",
+      "file_count": 104,
+      "bytes": 5603714,
+      "markers": {},
+      "node_checked_js": [],
+      "node_parse_failures": [],
+      "skipped": [
+        {
+          "path": "procgen/src/core/blockMetadata.ts",
+          "reason": "over 1 MB"
+        }
+      ]
+    }
+  ]
+}

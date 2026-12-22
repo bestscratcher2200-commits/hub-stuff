@@ -1,0 +1,287 @@
+{
+  "account": "https://github.com/Souls-equal",
+  "bio": "K4miNoK4mi in bloxd.io",
+  "retrieved_at_utc": "2026-12-22T17:49:43.009297+00:00",
+  "repositories": [
+    {
+      "repository": "Souls-equal/aura-RNG",
+      "url": "https://github.com/Souls-equal/aura-RNG",
+      "description": null,
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "full tracked tree",
+      "commit": "e43ad1bf748a8e22d9c5864bd5a73ffa2efafd5b"
+    },
+    {
+      "repository": "Souls-equal/Backrooms",
+      "url": "https://github.com/Souls-equal/Backrooms",
+      "description": "Survive into the backrooms website (AI) (French)",
+      "fork": false,
+      "license_spdx": null,
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/Better-World-Edit---Bloxd.io",
+      "url": "https://github.com/Souls-equal/Better-World-Edit---Bloxd.io",
+      "description": "Some tools to build easier in bloxd.io",
+      "fork": false,
+      "license_spdx": "MIT",
+      "default_branch": "main",
+      "import_status": "full tracked tree",
+      "commit": "ab19303d58bba78e41c5d2ceb9cff723ec3e52b3"
+    },
+    {
+      "repository": "Souls-equal/bif",
+      "url": "https://github.com/Souls-equal/bif",
+      "description": "Easily render any image into bloxd",
+      "fork": true,
+      "license_spdx": "MIT",
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/block-pirate_v3",
+      "url": "https://github.com/Souls-equal/block-pirate_v3",
+      "description": "Bloxd.io game files",
+      "fork": false,
+      "license_spdx": "AGPL-3.0",
+      "default_branch": "main",
+      "import_status": "full tracked tree",
+      "commit": "56a950ca1253ad0222cacc3e528c9013b1d30c53"
+    },
+    {
+      "repository": "Souls-equal/Bloxd-InfiniteMemory",
+      "url": "https://github.com/Souls-equal/Bloxd-InfiniteMemory",
+      "description": null,
+      "fork": true,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/Bloxd-music-player",
+      "url": "https://github.com/Souls-equal/Bloxd-music-player",
+      "description": null,
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/BloxdBlock",
+      "url": "https://github.com/Souls-equal/BloxdBlock",
+      "description": "Code in Bloxd with blocks like in Scratch - Demo",
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "full tracked tree",
+      "commit": "b753e6186af7da4d78a7d7036fc884658fd5e51f"
+    },
+    {
+      "repository": "Souls-equal/Bloxd_Map_Editor",
+      "url": "https://github.com/Souls-equal/Bloxd_Map_Editor",
+      "description": "V6.4.1",
+      "fork": false,
+      "license_spdx": "NOASSERTION",
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/Bot",
+      "url": "https://github.com/Souls-equal/Bot",
+      "description": "A powerful, all-in-one Discord assistant built for every server. ",
+      "fork": true,
+      "license_spdx": "MIT",
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/C0NVICT-game",
+      "url": "https://github.com/Souls-equal/C0NVICT-game",
+      "description": null,
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "full tracked tree",
+      "commit": "79cad46d0ea87c1773b0c5dcfcfd0376fdfd743b"
+    },
+    {
+      "repository": "Souls-equal/christmas-party",
+      "url": "https://github.com/Souls-equal/christmas-party",
+      "description": null,
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "full tracked tree",
+      "commit": "3639a8f3e4e5823a6a7019e69b6bb0fbf718eb07"
+    },
+    {
+      "repository": "Souls-equal/code-api",
+      "url": "https://github.com/Souls-equal/code-api",
+      "description": null,
+      "fork": true,
+      "license_spdx": null,
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/Conquete",
+      "url": "https://github.com/Souls-equal/Conquete",
+      "description": null,
+      "fork": false,
+      "license_spdx": null,
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/custom-ai",
+      "url": "https://github.com/Souls-equal/custom-ai",
+      "description": "A custom made ai",
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/Dungeon-Break",
+      "url": "https://github.com/Souls-equal/Dungeon-Break",
+      "description": null,
+      "fork": false,
+      "license_spdx": null,
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/duplicates-finder",
+      "url": "https://github.com/Souls-equal/duplicates-finder",
+      "description": "Find duplicates text.",
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/Eldoria",
+      "url": "https://github.com/Souls-equal/Eldoria",
+      "description": null,
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "full tracked tree",
+      "commit": "098ca0fb262302d3caee0b00d8f60e9aabbfda59"
+    },
+    {
+      "repository": "Souls-equal/factory-frontier",
+      "url": "https://github.com/Souls-equal/factory-frontier",
+      "description": "Factory Frontier is a first-person, 3D, open-world factory automation game.",
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/GlitchHunter.exe_has_crashed",
+      "url": "https://github.com/Souls-equal/GlitchHunter.exe_has_crashed",
+      "description": "Can you repare GlitchHunter.exe? ",
+      "fork": false,
+      "license_spdx": "MIT",
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/Golf-Rush",
+      "url": "https://github.com/Souls-equal/Golf-Rush",
+      "description": null,
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "full tracked tree",
+      "commit": "026b23e1d034019dfb73faf25d78424f65ccd396"
+    },
+    {
+      "repository": "Souls-equal/huss-valley",
+      "url": "https://github.com/Souls-equal/huss-valley",
+      "description": null,
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "full tracked tree",
+      "commit": "2900f53d1b3dafd931906eaf7319ff03658e24b2"
+    },
+    {
+      "repository": "Souls-equal/no-exit",
+      "url": "https://github.com/Souls-equal/no-exit",
+      "description": null,
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "full tracked tree",
+      "commit": "55550199a3f96f86cb9b7a2d1544633aeff08e32"
+    },
+    {
+      "repository": "Souls-equal/Shaders",
+      "url": "https://github.com/Souls-equal/Shaders",
+      "description": "All my Bloxd.io shaders pack!",
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "full tracked tree",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f"
+    },
+    {
+      "repository": "Souls-equal/Silkbound",
+      "url": "https://github.com/Souls-equal/Silkbound",
+      "description": null,
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "partial: excluded assets/archives and assets/texture-pack pending third-party asset rights review",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184"
+    },
+    {
+      "repository": "Souls-equal/Tower-Defense",
+      "url": "https://github.com/Souls-equal/Tower-Defense",
+      "description": "A tower defense game. Language: \"Francais\" (French)",
+      "fork": false,
+      "license_spdx": null,
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    },
+    {
+      "repository": "Souls-equal/Tsunami-Game",
+      "url": "https://github.com/Souls-equal/Tsunami-Game",
+      "description": null,
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "full tracked tree",
+      "commit": "42b90080380166230e295c70a9f98cc4448b80d5"
+    },
+    {
+      "repository": "Souls-equal/work",
+      "url": "https://github.com/Souls-equal/work",
+      "description": "AHHHHHH I HAVE A TEST ON THIS",
+      "fork": false,
+      "license_spdx": "Apache-2.0",
+      "default_branch": "main",
+      "import_status": "not imported",
+      "commit": null
+    }
+  ]
+}
