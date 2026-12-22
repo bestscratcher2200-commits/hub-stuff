@@ -1,6 +1,6 @@
 # Bloxdhub tools
 
-For an independent starting point, try the [Mesh Maker prototype](mesh-maker/README.md). It is not a copy of Mesh Studio. The links below lead to the live services, not offline copies. Descriptions come from the [Bloxd Studio directory](https://bloxdhub.com/bloxd-studio). Neither their source code nor their dependencies have been transferred or tested here.
+The links below lead to the live services, not offline copies. Descriptions come from the [Bloxd Studio directory](https://bloxdhub.com/bloxd-studio). Neither their source code nor their dependencies have been transferred or tested here.
 
 | Tool | Purpose |
 | --- | --- |

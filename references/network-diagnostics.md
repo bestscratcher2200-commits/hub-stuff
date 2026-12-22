@@ -8,7 +8,7 @@ Checked 2026-12-19 from the Arena workspace. This records what was tested, not p
 | `curl -I https://github.com/` | HTTP 200, a permitted-host control. |
 | `curl -v -I https://bloxdhub.com/workshop` | TCP connection reported; after TLS ClientHello, `SSL_ERROR_SYSCALL`; no HTTP response. |
 | `curl -I http://bloxdhub.com/` | TCP connection reported, then empty HTTP reply. |
-| Chromium after building its missing NSS/NSPR libraries | Launched, and loaded the local Mesh Maker. Bloxdhub navigation returned `net::ERR_CONNECTION_CLOSED`. |
+| Chromium after building its missing NSS/NSPR libraries | Launched, and loaded the then-existing local Mesh Maker prototype (subsequently removed). Bloxdhub navigation returned `net::ERR_CONNECTION_CLOSED`. |
 | Page-reading service on the Workshop page | Returned page text; it does not provide a normal interactive browser or byte-preserving binary file download into this workspace. |
 
 The workspace is configured for outbound connections only to a limited list of hosts, which does not include Bloxdhub or its media host. This is consistent with the direct failures. The tests cannot distinguish the precise networking component closing the connection, and do not prove a problem with Bloxdhub itself. DNS resolution and a reported TCP connection are not enough to establish that TLS or an HTTP request reached the website.
