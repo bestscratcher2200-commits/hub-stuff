@@ -55,6 +55,10 @@ Player commands: `!help !stats !board !equipbest !selldup !sellall !farm
   checked against zone gates. Projectile travel still applies — if Bloxd
   guns can't reach 250 blocks, walk the lane (gaps in the rails).
 - **Robux → coins**: Scaled Eggs ($10M) and no paid 2× offline claim.
+- **Forced texture pack** (`snipe-tpack.zip`, built from Bloxd's official
+  default textures): remastered lane blocks, pink cow + storm bear mob
+  remaps, pixel-font CSS UI. Published joiners who skip the pack prompt
+  are kicked and re-prompted on rejoin (`isUsingCustomGameTexturePack`).
 - **Physical shops → shop UI**: Gun Shop counter/dummy signs become shop
   categories (same actions/prices).
 - **Gun items**: 21 SFA guns map onto Bloxd's firearm/crossbow items
@@ -90,6 +94,11 @@ shop spec — all verified. Still live-only:
    Also eyeball: particle presets (catch/firecracker/frost bursts),
    glow-border nametags with income subtitles, zone-greeter NPCs (z=−16),
    and dialogue-panel event announcements.
+7. **Texture pack**: load `snipe-tpack.zip` via Settings → Texture Pack →
+   Custom in the draft (remastered lane blocks, pink cow, storm bear,
+   pixel-font UI). The force-kick (`isUsingCustomGameTexturePack`) only
+   triggers in published games — verify after publishing. Compass should
+   point at your plot; right-side box shows next-zone progress.
 
 ## Publish checklist
 

@@ -12,6 +12,14 @@ SFB._pickUpAt = new Map(); // pid -> tickCount (AltAction repeats while held)
 
 onPlayerJoin = (pid) => {
   try {
+    // Forced texture pack: in published custom games a player who skipped
+    // the pack prompt gets kicked; rejoining re-prompts them to apply it.
+    // Everywhere else the API returns true, so draft testing is unaffected.
+    if (SFB.cfg.forceTexturePack && SFB.hasApi("isUsingCustomGameTexturePack") &&
+        !SFB.safe("packCheck", () => api.isUsingCustomGameTexturePack(pid), true)) {
+      SFB.safe("kickNoPack", () => api.kickPlayer(pid, "Snipe for Brainrots needs its texture pack! Tap APPLY on the pack prompt, then rejoin."));
+      return;
+    }
     const st = SFB.loadState(pid);
     SFB.rollQuestDay(st);
     // Offline pen income (SFA): 3.34% after 60s away, 24h cap.

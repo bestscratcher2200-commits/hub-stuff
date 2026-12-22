@@ -21,6 +21,7 @@ const SFB = {
 SFB.cfg = {
   maxPlayersSoft: 6, // SFA servers hold six players
   maxPlayersHard: 6,
+  forceTexturePack: true, // published games: kick players who skip the pack
   floorY: 81, // entities stand at y ~= 81.5 on blocks placed at y=80
   entY: 81.5,
   startCoins: 0,
@@ -2093,6 +2094,16 @@ SFB.updateHud = function (pid) {
   SFB.safe("middleTextLower", () => {
     if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "middleTextLower", text);
   });
+  // Right info box: next-zone progress in that zone's tint. Compass points
+  // at the player's own plot so nobody gets lost walking the lane back.
+  const pen = SFB.cfg.pens[SFB.penByPlayer.get(pid)];
+  SFB.safe("rightInfo", () => {
+    if (!SFB.hasApi("setClientOption")) return;
+    api.setClientOption(pid, "rightInfoText", nz
+      ? { str: "NEXT: " + nz.name + " " + SFB.fmt(nz.gate), style: { color: nz.tint, fontWeight: "bold" } }
+      : { str: "MAX RANGE", style: { color: "#FFD34D", fontWeight: "bold" } });
+    if (pen) api.setClientOption(pid, "compassTarget", pen.spawn.slice());
+  });
 };
 
 /* SFA's 7-step first-join tutorial, compressed to on-screen guidance. */
@@ -2171,6 +2182,14 @@ SFB._pickUpAt = new Map(); // pid -> tickCount (AltAction repeats while held)
 
 onPlayerJoin = (pid) => {
   try {
+    // Forced texture pack: in published custom games a player who skipped
+    // the pack prompt gets kicked; rejoining re-prompts them to apply it.
+    // Everywhere else the API returns true, so draft testing is unaffected.
+    if (SFB.cfg.forceTexturePack && SFB.hasApi("isUsingCustomGameTexturePack") &&
+        !SFB.safe("packCheck", () => api.isUsingCustomGameTexturePack(pid), true)) {
+      SFB.safe("kickNoPack", () => api.kickPlayer(pid, "Snipe for Brainrots needs its texture pack! Tap APPLY on the pack prompt, then rejoin."));
+      return;
+    }
     const st = SFB.loadState(pid);
     SFB.rollQuestDay(st);
     // Offline pen income (SFA): 3.34% after 60s away, 24h cap.

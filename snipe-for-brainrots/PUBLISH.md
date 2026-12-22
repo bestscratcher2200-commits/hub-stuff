@@ -44,15 +44,33 @@ animals, events
   replace with a real in-game shot before publishing.
 - Keep text ≤3 words at large size; rarity glow sells it.
 
-## Texture/UI note
+## Texture pack — FORCED on publish
 
-There is no code-bundled texture pack: the look comes from in-code
-verified APIs — rarity/mutation entity tints + size scaling, particle
-bursts (mobCatch, firecrackers, snowflake/glint bursts), glow-border
-nametags with income subtitles, zone greeter NPCs, dialogue-panel event
-announcements, and the shop UI. If your world settings expose a
-texture-pack upload slot, a pack is pure decoration on top — nothing in
-the code depends on it.
+`snipe-tpack.zip` (built by `tools/build-tpack.py` from Bloxd's official
+default-pack textures) is attached to the custom game during publish.
+Published games prompt every joiner to apply the pack; World Code checks
+`api.isUsingCustomGameTexturePack(pid)` on join and kicks anyone who
+skipped it (rejoining re-prompts — that's the force). In draft worlds the
+API returns true, so local testing is never blocked; force can only be
+verified after publishing.
+
+Pack contents:
+- **Remastered lane textures**: richer grass, warmer sand/sandstone,
+  icy snow/ice, deeper obsidian, hotter magma, cleaner stonebrick.
+- **Brainrot mobs**: hot-pink cow (Cow_Atlas hue remap), icy storm bear.
+- **CSS** (`css/snipe.css`): Pixelify Sans pixel font across the whole
+  client UI (HUD/shop/chat/menus) + dark slim scrollbars — packs ship
+  CSS into the Bloxd web client (see Bloxdy/texture-packs example pack).
+
+Attach steps: in the custom-game publish/editor flow, upload
+`snipe-tpack.zip` as the game's texture pack. To preview in a draft
+world: Settings → Texture Pack → Custom → drop the zip → Apply → reload.
+
+**Minimap**: there is no minimap in the official client options (checked
+the live docs). The game uses `compassTarget` (compass always points at
+your plot) + `rightInfoText` (next-zone progress) instead. A DOM-element
+minimap via pack CSS may exist in the web client, but undocumented —
+would need a DevTools class inspection in Phase 0 to build safely.
 
 ## Final publish checklist
 

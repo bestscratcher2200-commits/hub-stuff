@@ -29,11 +29,15 @@ const positions = new Map();
 const names = new Map();
 let nextEid = 1000;
 const messages = [];
+let mockPackOk = true; // isUsingCustomGameTexturePack toggle
+const kicks = [];
 const db = new Map();
 let shopCalls = 0;
 const spawned = [];
 globalThis.api = {
   setMaxPlayers: () => {},
+  isUsingCustomGameTexturePack: () => mockPackOk,
+  kickPlayer: (pid, reason) => kicks.push({ pid, reason }),
   getPlayerDbValue: (pid, key) => db.get(pid + ":" + key) ?? null,
   setPlayerDbValue: (pid, key, val) => db.set(pid + ":" + key, val),
   getPosition: (id) => positions.get(id) ?? null,
@@ -414,6 +418,28 @@ console.log("[pick up + lucky snipe + free chest + quest kinds]");
   check("free chest grants 2x training", SFB.rangeBoostActive(st) === true);
   check("free chest cooldown rejects instant re-claim", SFB.claimFreeChest("p1") === false);
   check("quest reward kinds (cash/boost)", SFB.QUESTS[1].rewardKind === "boost10m" && SFB.QUESTS[0].rewardKind === "cash10m");
+}
+
+console.log("[texture pack force + HUD compass/rightinfo]");
+{
+  positions.set("p2", [-20.5, 81.5, -40.5]);
+  names.set("p2", "PackTester");
+  mockPackOk = false;
+  globalThis.onPlayerJoin("p2");
+  check("no pack -> kicked with reason", kicks.some((k) => k.pid === "p2" && /texture pack/i.test(k.reason)));
+  check("no-pack join assigns no pen", !SFB.penByPlayer.has("p2"));
+  mockPackOk = true;
+  globalThis.onPlayerJoin("p2");
+  check("with pack -> joins normally", SFB.penByPlayer.has("p2"));
+  globalThis.onPlayerLeave("p2");
+  check("compass + rightInfo set via client options", (() => {
+    const seen = [];
+    const orig = globalThis.api.setClientOption;
+    globalThis.api.setClientOption = (pid, key) => { if (pid === "p1") seen.push(key); };
+    SFB.updateHud("p1");
+    globalThis.api.setClientOption = orig;
+    return seen.includes("rightInfoText") && seen.includes("compassTarget") && seen.includes("middleTextLower");
+  })());
 }
 
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");

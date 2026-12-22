@@ -18,6 +18,7 @@ const SFB = {
 SFB.cfg = {
   maxPlayersSoft: 6, // SFA servers hold six players
   maxPlayersHard: 6,
+  forceTexturePack: true, // published games: kick players who skip the pack
   floorY: 81, // entities stand at y ~= 81.5 on blocks placed at y=80
   entY: 81.5,
   startCoins: 0,
