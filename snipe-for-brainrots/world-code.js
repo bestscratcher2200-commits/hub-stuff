@@ -2094,6 +2094,9 @@ SFB.updateHud = function (pid) {
   SFB.safe("middleTextLower", () => {
     if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "middleTextLower", text);
   });
+  // TODO(minimap): sm1's Minimap Maker pack CSS/code takes over the
+  // right-side box — delete this rightInfoText call when merging it
+  // (compassTarget stays). See TOOLING.md "Bloxd Minimap Maker".
   // Right info box: next-zone progress in that zone's tint. Compass points
   // at the player's own plot so nobody gets lost walking the lane back.
   const pen = SFB.cfg.pens[SFB.penByPlayer.get(pid)];
