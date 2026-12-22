@@ -376,15 +376,25 @@ SFB.ensureZoneSigns = function () {
   }
 };
 /* --- self-building world -------------------------------------------------
- * The map builds itself on first tick (MAP-BUILD.md is now the reference
- * spec, not a manual task): bedrock safety net, underlayer, 18 zone floors
- * with lane strips + divider accents, lane rails with walking gaps at the
- * arches, entrance arches, zone-greeter plinths, 8 plot platforms (floor
- * plate, training-circle ring, corner posts, back fence), the spawn plaza
- * and the plot-to-lane corridor. Rects are queued and placed across ticks
- * (setBlockRect bulk fills), idempotent per session. Every rect carries a
- * fallback block-name list (all names from MAP-BUILD's verified table) so
- * one wrong name never leaves a hole in the floor. */
+ * The map builds itself on first tick (MAP-BUILD.md is the reference spec,
+ * not a manual task). Placement uses per-block api.setBlock with explicit
+ * x/y/z params: setBlockRect position arrays landed transposed in a live
+ * draft world (floors became vertical curtains despite the docs'
+ * "[x, y, z]"), so arrays are out. Rects queue and drain with a per-tick
+ * block budget; each rect probes its fallback block-name list once
+ * (MAP-BUILD verified names) and a failed chunk drops the rect, never the
+ * build. Layout (floor layer y=80, entities at entY 81.5):
+ *  - sealed foundation: bedrock cap y=1, underlayer y=79, zone-colored
+ *    skirt walls — in superflat the terrain is far below, so the plateau
+ *    reads as a solid mesa, not a floating slab
+ *  - 18 zones: thematic floor, accent aprons beside the rails, stone lane
+ *    strips, divider accent strip, 2-high rails with accent caps and
+ *    walking gaps at the arches, background colonnades, entrance arches
+ *    (double posts, beam, pumpkin hangings), zone-greeter plinths
+ *  - 8 plots: grass pad, plank plate with stone border, fenced perimeter
+ *    with an east gate gap, capped corner pillars, training ring + pad
+ *  - spawn plaza: bordered stone floor, brick medallion, lamp pillars,
+ *    notice pillars; grand staircase down the west face to ground level */
 SFB._buildQueue = [];
 SFB._worldBuildQueued = false;
 SFB.ZONE_FLOOR_BLOCKS = {
@@ -410,23 +420,52 @@ SFB.ZONE_ACCENT_BLOCKS = {
   myth: ["Obsidian", "Ice Bricks"], alien: ["Obsidian", "Glass"],
 };
 SFB._rect = function (x1, y, z1, x2, y2, z2, names) {
-  SFB._buildQueue.push({ x1, y, z1, x2, y2, z2, names: Array.isArray(names) ? names : [names] });
+  const r = {
+    x1, y, z1, x2, y2, z2,
+    names: Array.isArray(names) ? names : [names],
+    cx: x1, cy: y, cz: z1, name: null, done: false,
+  };
+  r._advance = function () {
+    if (++r.cz > r.z2) {
+      r.cz = r.z1;
+      if (++r.cy > r.y2) { r.cy = r.y; if (++r.cx > r.x2) r.done = true; }
+    }
+  };
+  SFB._buildQueue.push(r);
+  return r;
 };
-SFB._placeRect = function (r) {
-  for (const name of r.names) {
-    const res = SFB.safe("buildRect", () => {
-      if (SFB.hasApi("setBlockRect")) {
-        api.setBlockRect([r.x1, r.y, r.z1], [r.x2, r.y2, r.z2], name);
-      } else if (SFB.hasApi("setBlock")) {
-        for (let x = r.x1; x <= r.x2; x++)
-          for (let yy = r.y; yy <= r.y2; yy++)
-            for (let z = r.z1; z <= r.z2; z++) api.setBlock(x, yy, z, name);
-      } else return null;
-      return true;
-    }, null);
-    if (res === true) return true;
+/* Place up to `budget` blocks of rect r; returns blocks placed this call. */
+SFB._rectStep = function (r, budget) {
+  let used = 0;
+  if (r.done || budget <= 0) return 0;
+  if (!r.name) {
+    if (!SFB.hasApi("setBlock")) { r.done = true; return 0; }
+    for (const nm of r.names) {
+      const res = SFB.safe("buildProbe", () => { api.setBlock(r.cx, r.cy, r.cz, nm); return true; }, null);
+      if (res === true) { r.name = nm; break; }
+    }
+    if (!r.name) { r.done = true; return 0; } // every name invalid: skip rect
+    used++; r._advance();
+    if (r.done || used >= budget) return used;
   }
-  return false;
+  const res = SFB.safe("buildChunk", () => {
+    let n = 0;
+    while (n < budget - used && !r.done) { api.setBlock(r.cx, r.cy, r.cz, r.name); r._advance(); n++; }
+    return n;
+  }, 0);
+  if (res === 0 && !r.done) {
+    r.done = true;
+    SFB.lastError = "buildChunk dropped rect (" + r.name + ") at " + r.cx + "," + r.cy + "," + r.cz;
+  }
+  return used + res;
+};
+SFB.stepWorldBuild = function () {
+  let budget = 6000; // blocks per tick — smooth build, no hitch spikes
+  while (budget > 0 && SFB._buildQueue.length) {
+    const r = SFB._buildQueue[0];
+    budget -= SFB._rectStep(r, budget);
+    if (r.done) SFB._buildQueue.shift(); else break;
+  }
 };
 SFB.ensureWorldBuilt = function () {
   if (SFB._worldBuildQueued) return;
@@ -434,63 +473,119 @@ SFB.ensureWorldBuilt = function () {
   const R = SFB._rect;
   const Y = 80; // floor block layer (entities stand at entY 81.5)
   const plank = ["Jungle Wood Planks", "Oak Planks", "Stone Bricks"];
-  // Grounded foundation: bedrock cap + stone skirt walls down to y=2 +
-  // underlayer. In a superflat world the terrain sits far below y=80; the
-  // skirt makes the slab a solid mesa instead of a floating island (any
-  // buried portion is simply underground). Sealed box: no void edges.
+  const stone = ["Stone Bricks"];
+  const brick = ["Bricks", "Stone Bricks"];
+  const pumpk = ["Pumpkin", "Stone Bricks"];
+  // --- sealed foundation: solid mesa over superflat terrain ---
   R(-34, 1, -70, 268, 1, 70, ["Bedrock"]);
-  R(-34, 2, -70, -34, Y - 2, 70, ["Stone"]);
-  R(268, 2, -70, 268, Y - 2, 70, ["Stone"]);
-  R(-34, 2, -70, 268, Y - 2, -70, ["Stone"]);
-  R(-34, 2, 70, 268, Y - 2, 70, ["Stone"]);
   R(-34, Y - 1, -70, 268, Y - 1, 70, ["Stone"]);
-  // Zone floors, lane strips, divider accent strips.
+  R(-34, 2, -70, -34, Y - 2, 70, stone); // west wall (stairs attach here)
+  R(268, 2, -70, 268, Y - 2, 70, stone); // east wall
+  R(-34, 2, -70, 5, Y - 2, -70, stone);
+  R(-34, 2, 70, 5, Y - 2, 70, stone);
   for (const z of SFB.cfg.zones) {
-    R(z.x0, Y, -24, z.x1 - 1, Y, 24, SFB.ZONE_FLOOR_BLOCKS[z.id] || ["Grass Block"]);
-    for (const lz of SFB.cfg.lanes) R(z.x0, Y, lz - 1, z.x1 - 1, Y, lz + 1, ["Stone Bricks"]);
-    R(z.x0, Y, -24, z.x0, Y, 24, SFB.ZONE_ACCENT_BLOCKS[z.id] || ["Stone Bricks"]);
+    const fl = SFB.ZONE_FLOOR_BLOCKS[z.id] || ["Grass Block"];
+    R(z.x0, 2, -70, z.x1 - 1, Y - 2, -70, fl); // north skirt, zone-colored
+    R(z.x0, 2, 70, z.x1 - 1, Y - 2, 70, fl); // south skirt, zone-colored
   }
-  // Plot-to-lane corridor + far-east cap.
-  R(-8, Y, -24, 5, Y, 24, ["Stone Bricks"]);
-  R(258, Y, -24, 268, Y, 24, ["Obsidian"]);
-  // Lane rails: 1-high at z=±13 (y=81), walking gaps at every divider arch.
+  R(258, 2, -70, 268, Y - 2, -70, stone);
+  R(258, 2, 70, 268, Y - 2, 70, stone);
+  // --- grand staircase down the west face to superflat ground ---
+  for (let s = 0; s <= 74; s++) R(-35 - s, 2, -3, -35 - s, 79 - s, 3, stone);
+  R(-111, 2, -6, -111, 16, -6, plank);
+  R(-111, 2, 6, -111, 16, 6, plank);
+  R(-111, 17, -6, -111, 17, -6, pumpk);
+  R(-111, 17, 6, -111, 17, 6, pumpk);
+  // --- zones: floors, aprons, lanes, rails ---
   for (let i = 0; i < SFB.cfg.zones.length; i++) {
     const z = SFB.cfg.zones[i];
+    const fl = SFB.ZONE_FLOOR_BLOCKS[z.id] || ["Grass Block"];
+    const ac = SFB.ZONE_ACCENT_BLOCKS[z.id] || stone;
+    R(z.x0, Y, -24, z.x1 - 1, Y, 24, fl);
+    R(z.x0, Y, -24, z.x1 - 1, Y, -14, ac); // accent aprons beside the rails
+    R(z.x0, Y, 14, z.x1 - 1, Y, 24, ac);
+    for (const lz of SFB.cfg.lanes) R(z.x0, Y, lz - 1, z.x1 - 1, Y, lz + 1, stone);
+    R(z.x0, Y, -24, z.x0, Y, 24, ac); // divider accent strip
+    // 2-high rails with accent caps; walking gap at each arch (x0..x0+1)
     const xEnd = i + 1 < SFB.cfg.zones.length ? SFB.cfg.zones[i + 1].x0 - 2 : z.x1 - 1;
-    for (const rz of [-13, 13]) R(z.x0 + 2, Y + 1, rz, xEnd, Y + 1, rz, ["Stone Bricks"]);
+    for (const rz of [-13, 13]) {
+      R(z.x0 + 2, Y + 1, rz, xEnd, Y + 1, rz, stone);
+      R(z.x0 + 2, Y + 2, rz, xEnd, Y + 2, rz, ac);
+    }
   }
-  // Entrance arches at dividers + zone-greeter plinths (NPCs at z=-16).
+  // Corridor plots->lane + far-east cap floor.
+  R(-8, Y, -24, 5, Y, 24, stone);
+  R(258, Y, -24, 268, Y, 24, ["Obsidian"]);
+  // --- background colonnades behind both rails (depth + zone rhythm) ---
+  let colStep = 0;
+  for (let x = 9; x <= 255; x += 6, colStep++) {
+    const zn = SFB.zoneAtPos([x, 0, 0]);
+    const ac = zn ? (SFB.ZONE_ACCENT_BLOCKS[zn.id] || stone) : stone;
+    const cap = zn ? (SFB.ZONE_FLOOR_BLOCKS[zn.id] || stone) : stone;
+    const top = colStep % 3 === 2 ? Y + 7 : Y + 4; // every 3rd pillar taller
+    for (const pz of [-19, 19]) {
+      R(x, Y + 1, pz, x, top, pz, ac);
+      R(x, top + 1, pz, x, top + 1, pz, cap);
+    }
+  }
+  // --- entrance arches at dividers + zone-greeter plinths (NPCs at z=-16) ---
   for (let i = 1; i < SFB.cfg.zones.length; i++) {
     const z = SFB.cfg.zones[i];
-    const accent = SFB.ZONE_ACCENT_BLOCKS[z.id] || plank;
-    R(z.x0, Y + 1, -13, z.x0, Y + 5, -13, accent);
-    R(z.x0, Y + 1, 13, z.x0, Y + 5, 13, accent);
-    R(z.x0, Y + 5, -13, z.x0, Y + 5, 13, accent);
-    R(z.x0 + 1, Y + 1, -17, z.x0 + 3, Y + 1, -15, ["Stone Bricks"]);
+    const ac = SFB.ZONE_ACCENT_BLOCKS[z.id] || plank;
+    R(z.x0, Y + 1, -14, z.x0 + 1, Y + 7, -13, ac); // chunky double posts
+    R(z.x0, Y + 1, 13, z.x0 + 1, Y + 7, 14, ac);
+    R(z.x0, Y + 8, -14, z.x0 + 1, Y + 8, 14, ac); // beam
+    R(z.x0, Y + 9, -14, z.x0 + 1, Y + 9, -14, pumpk); // beam end caps
+    R(z.x0, Y + 9, 14, z.x0 + 1, Y + 9, 14, pumpk);
+    for (const hz of [-9, 0, 9]) { // hanging lanterns under the beam
+      R(z.x0, Y + 7, hz - (hz === 0 ? 1 : 0), z.x0 + 1, Y + 7, hz + (hz === 0 ? 1 : 0), ac);
+      R(z.x0, Y + 6, hz, z.x0 + 1, Y + 6, hz, pumpk);
+    }
+    R(z.x0 + 1, Y + 1, -17, z.x0 + 3, Y + 1, -15, stone); // greeter plinth
   }
-  // Player plots: platform, floor plate, training-circle ring, back fence,
-  // corner posts. Front (east) stays open to the lane.
+  // --- player plots ---
   for (const pen of SFB.cfg.pens) {
     const zc = pen.z;
     R(-24, Y, zc - 7, -8, Y, zc + 7, ["Grass Block"]);
     R(-24, Y + 1, zc - 7, -8, Y + 1, zc + 7, plank);
-    // Training-circle outline at y=81 around dummy block (-17, zc).
-    R(-19, Y + 1, zc - 2, -15, Y + 1, zc - 2, ["Stone Bricks"]);
-    R(-19, Y + 1, zc + 2, -15, Y + 1, zc + 2, ["Stone Bricks"]);
-    R(-19, Y + 1, zc - 2, -19, Y + 1, zc + 2, ["Stone Bricks"]);
-    R(-15, Y + 1, zc - 2, -15, Y + 1, zc + 2, ["Stone Bricks"]);
-    R(-24, Y + 1, zc - 7, -24, Y + 1, zc + 7, ["Stone Bricks"]); // back fence
-    for (const [cx, cz] of [[-24, zc - 7], [-24, zc + 7], [-8, zc - 7], [-8, zc + 7]])
-      R(cx, Y + 1, cz, cx, Y + 3, cz, plank);
+    // stone border on the plate edge
+    R(-24, Y + 1, zc - 7, -8, Y + 1, zc - 7, stone);
+    R(-24, Y + 1, zc + 7, -8, Y + 1, zc + 7, stone);
+    R(-24, Y + 1, zc - 7, -24, Y + 1, zc + 7, stone);
+    R(-8, Y + 1, zc - 7, -8, Y + 1, zc + 7, stone);
+    // training circle: brick ring + stone inner pad around dummy block (-17, zc)
+    R(-19, Y + 1, zc - 2, -15, Y + 1, zc - 2, brick);
+    R(-19, Y + 1, zc + 2, -15, Y + 1, zc + 2, brick);
+    R(-19, Y + 1, zc - 2, -19, Y + 1, zc + 2, brick);
+    R(-15, Y + 1, zc - 2, -15, Y + 1, zc + 2, brick);
+    R(-18, Y + 1, zc - 1, -16, Y + 1, zc + 1, stone);
+    // fence ring at y=82 (on the plate), east gate gap at zc-1..zc+1
+    R(-24, Y + 2, zc - 7, -8, Y + 2, zc - 7, stone);
+    R(-24, Y + 2, zc + 7, -8, Y + 2, zc + 7, stone);
+    R(-24, Y + 2, zc - 7, -24, Y + 2, zc + 7, stone);
+    R(-8, Y + 2, zc - 7, -8, Y + 2, zc - 2, stone);
+    R(-8, Y + 2, zc + 2, -8, Y + 2, zc + 7, stone);
+    // corner pillars with brick caps
+    for (const [cx, cz] of [[-24, zc - 7], [-24, zc + 7], [-8, zc - 7], [-8, zc + 7]]) {
+      R(cx, Y + 2, cz, cx, Y + 5, cz, plank);
+      R(cx, Y + 6, cz, cx, Y + 6, cz, brick);
+    }
   }
-  // Spawn plaza floor + notice pillars flanking the Spawn Block spot.
-  R(-34, Y, -14, -24, Y, 14, ["Stone Bricks"]);
-  R(-30, Y + 1, -5, -30, Y + 4, -5, plank);
-  R(-30, Y + 1, 5, -30, Y + 4, 5, plank);
-};
-SFB.stepWorldBuild = function () {
-  let n = 80;
-  while (n-- > 0 && SFB._buildQueue.length) SFB._placeRect(SFB._buildQueue.shift());
+  // --- spawn plaza: bordered floor, medallion, lamps, notice pillars ---
+  R(-34, Y, -14, -24, Y, 14, stone);
+  R(-34, Y, -14, -24, Y, -14, brick);
+  R(-34, Y, 14, -24, Y, 14, brick);
+  R(-34, Y, -14, -34, Y, 14, brick);
+  R(-24, Y, -14, -24, Y, 14, brick);
+  R(-31, Y, -2, -27, Y, 2, brick); // medallion
+  for (const [lx, lz] of [[-33, -12], [-25, -12], [-33, 12], [-25, 12]]) {
+    R(lx, Y + 1, lz, lx, Y + 4, lz, stone);
+    R(lx, Y + 5, lz, lx, Y + 5, lz, pumpk);
+  }
+  R(-30, Y + 1, -5, -30, Y + 6, -5, plank);
+  R(-30, Y + 1, 5, -30, Y + 6, 5, plank);
+  R(-30, Y + 7, -5, -30, Y + 7, -5, brick);
+  R(-30, Y + 7, 5, -30, Y + 7, 5, brick);
 };
 
 SFB.endBlizzard = function () {

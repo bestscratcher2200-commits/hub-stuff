@@ -35,7 +35,8 @@ const camDirs = [];
 const db = new Map();
 let shopCalls = 0;
 const spawned = [];
-const placedRects = []; // setBlockRect calls {a, b, name}
+const placedRects = []; // (legacy setBlockRect recorder, unused by game)
+const placedBlocks = new Map(); // "x,y,z" -> blockName (last write wins)
 globalThis.api = {
   setMaxPlayers: () => {},
   isUsingCustomGameTexturePack: () => mockPackOk,
@@ -59,7 +60,7 @@ globalThis.api = {
   setTargetedPlayerSettingForEveryone: () => {},
   setLifeformScale: () => {},
   setBlockRect: (a, b, name) => placedRects.push({ a, b, name }),
-  setBlock: () => {},
+  setBlock: (x, y, z, name) => placedBlocks.set(x + "," + y + "," + z, name),
   deleteEntity: (id) => positions.delete(id),
   setCameraDirection: (pid, dir) => camDirs.push({ pid, dir }),
 };
@@ -531,31 +532,39 @@ console.log("[texture pack force + HUD compass/rightinfo]");
 }
 
 
-// --- self-building world: code places the whole map (no manual build) ---
+// --- self-building world: per-block setBlock placement + quality layout ---
 {
-  const r0 = placedRects.length;
+  placedBlocks.clear();
   SFB._worldBuildQueued = false;
   SFB._buildQueue.length = 0;
   SFB.ensureWorldBuilt();
   check("world build queues rect fills", SFB._buildQueue.length > 100);
-  for (let i = 0; i < 60 && SFB._buildQueue.length; i++) SFB.stepWorldBuild();
+  for (let i = 0; i < 600 && SFB._buildQueue.length; i++) SFB.stepWorldBuild();
   check("world build queue drains", SFB._buildQueue.length === 0);
-  const rects = placedRects.slice(r0);
-  const has = (x1, y, z1, x2, z2, name) => rects.some((r) =>
-    r.a[0] === x1 && r.a[1] === y && r.a[2] === z1 && r.b[0] === x2 && r.b[2] === z2 &&
-    (name === undefined || r.name === name));
-  check("bedrock cap at y=1", has(-34, 1, -70, 268, 70));
-  check("grounded skirt walls y2..78 (superflat-proof)", has(-34, 2, -70, -34, 70, "Stone") && has(268, 2, -70, 268, 70, "Stone"));
-  check("underlayer at y=79 Stone", has(-34, 79, -70, 268, 70, "Stone"));
-  check("farm floor Grass Block x6..19", has(6, 80, -24, 19, 24, "Grass Block"));
-  check("snow floor Snow x76..89", has(76, 80, -24, 89, 24, "Snow"));
-  check("alien floor Obsidian x244..257", has(244, 80, -24, 257, 24, "Obsidian"));
-  check("lane strips Stone Bricks in farm", has(6, 80, -1, 19, 1, "Stone Bricks"));
-  check("plot 0 platform Grass x-24..-8 z-63..-49", has(-24, 80, -63, -8, -49, "Grass Block"));
-  check("training circle ring y81 around dummy", has(-19, 81, -58, -15, -58, "Stone Bricks"));
-  check("plaza floor Stone Bricks x-34..-24", has(-34, 80, -14, -24, 14, "Stone Bricks"));
-  check("snow arch lintel at y85 spans rails", has(76, 85, -13, 76, 13));
-  check("lane rail y81 at z=13 with divider gap", has(8, 81, 13, 18, 13, "Stone Bricks"));
+  const blk = (x, y, z) => placedBlocks.get(x + "," + y + "," + z);
+  check("bedrock cap y1", blk(0, 1, 0) === "Bedrock");
+  check("underlayer y79 Stone", blk(100, 79, 30) === "Stone");
+  check("west skirt wall Stone Bricks", blk(-34, 50, 0) === "Stone Bricks");
+  check("zone-colored skirt (snow segment Snow)", blk(80, 50, -70) === "Snow");
+  check("farm floor Grass at z5", blk(10, 80, 5) === "Grass Block");
+  check("farm apron Pumpkin at z20", blk(10, 80, 20) === "Pumpkin");
+  check("lane strip Stone Bricks at z0", blk(10, 80, 0) === "Stone Bricks");
+  check("snow floor Snow", blk(80, 80, 5) === "Snow");
+  check("volcano floor Magma Block", blk(180, 80, 5) === "Magma Block");
+  check("alien floor Obsidian", blk(250, 80, 5) === "Obsidian");
+  check("rail base Stone Bricks y81", blk(10, 81, 13) === "Stone Bricks");
+  check("rail cap accent y82", blk(10, 82, 13) === "Pumpkin");
+  check("colonnade pillar+cap", blk(9, 82, 19) !== undefined && blk(9, 85, 19) !== undefined);
+  check("snow arch post Ice", blk(76, 84, -13) === "Ice");
+  check("snow arch beam y88", blk(76, 88, 0) === "Ice");
+  check("arch lantern Pumpkin", blk(76, 86, 0) === "Pumpkin");
+  check("plot0 pad Grass", blk(-24, 80, -56) === "Grass Block");
+  check("plot0 fence y82 north", blk(-20, 82, -63) === "Stone Bricks");
+  check("plot0 east gate gap open", blk(-8, 82, -56) === undefined);
+  check("training ring Bricks", blk(-17, 81, -58) === "Bricks");
+  check("plaza medallion Bricks", blk(-29, 80, 0) === "Bricks");
+  check("plaza lamp Pumpkin top", blk(-33, 85, -12) === "Pumpkin");
+  check("grand stairs column mid", blk(-60, 50, 0) === "Stone Bricks" && blk(-60, 60, 0) === undefined);
   SFB.ensureWorldBuilt();
   check("world build is idempotent (queued once)", SFB._buildQueue.length === 0);
 }
