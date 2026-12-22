@@ -54,17 +54,25 @@ SFB.rngCore.sizeRoll = function (luck, rng) {
 };
 
 /* Mutation roll: rarest-first (Rainbow..Silver), odds divide by luck^0.07.
- * Golden Sun multiplies effective luck for this roll. Frost never rolls. */
+ * Golden Sun (SFA): effective luck x50 AND at least half of catches land
+ * Gold or better — sub-Gold results bump up 55% of the time (re-rolled
+ * among Gold+ tiers). Frost never rolls from guns. */
 SFB.rngCore.mutationRoll = function (luck, rng, goldenSun) {
   rng = rng || SFB.rng;
   const eff = (Number(luck) || 1) * (goldenSun ? SFB.cfg.goldenSunMutationLuckMult : 1);
   const f = SFB.rngCore.mutationLuckFactor(eff);
-  const order = ["RAINBOW", "RUBY", "GOLD", "SILVER"];
-  for (const id of order) {
-    const m = SFB.rngCore.mutationById(id);
-    if (rng() < Math.min(1, f / m.baseOdds)) return m;
+  const scan = function (ids) {
+    for (const id of ids) {
+      const m = SFB.rngCore.mutationById(id);
+      if (rng() < Math.min(1, f / m.baseOdds)) return m;
+    }
+    return null;
+  };
+  const rolled = scan(["RAINBOW", "RUBY", "GOLD", "SILVER"]) || SFB.rngCore.mutationById("NONE");
+  if (goldenSun && (rolled.id === "NONE" || rolled.id === "SILVER") && rng() < 0.55) {
+    return scan(["RAINBOW", "RUBY", "GOLD"]) || SFB.rngCore.mutationById("GOLD");
   }
-  return SFB.rngCore.mutationById("NONE");
+  return rolled;
 };
 
 /* Scaled egg hatch: independent table, luck does not apply (SFA). */

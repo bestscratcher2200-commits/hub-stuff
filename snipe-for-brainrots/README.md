@@ -5,13 +5,14 @@ Studios, Roblox) system-for-system, reskinned with **original brainrot
 creatures** (40→168 invented species; no canonical animals, names, or art).
 All SFA numbers are literal: 18 zones (Farm 0 → Alien Planet 2T Range),
 stage-cash incomes, 21 guns, dice-luck size/mutation rolls, pen/farm
-economy, Index trails, Mystery + Scaled collections, Golden Sun event.
+economy, Index trails, Mystery + Scaled collections, Golden Sun and
+Blizzard events, Frost Shard machine. Servers hold 6 players, like SFA.
 
 ## Play it
 
 1. Build the lane from **MAP-BUILD.md** (coordinates in `src/config.js`).
 2. Sandbox: `node tools/build.mjs` → paste `world-code.js` into **World Code**
-   (F8) in your draft world → run. (~53k chars — well under the 512k budget.)
+   (F8) in your draft world → run. (~104k chars — well under the 512k budget.)
 3. Verify (mock tests): `node tools/build.mjs && node tools/test.mjs`.
 4. Live-check the Phase 0 items below, then publish.
 
@@ -20,7 +21,7 @@ economy, Index trails, Mystery + Scaled collections, Golden Sun event.
 `!debugbeast`, `!debugbeastfar`, `!debugindex <zone>`, `!goldensun`, `!err`.
 
 Player commands: `!help !stats !board !equipbest !selldup !sellall !farm
-!frost !egg !buy <gun> !dummy !code <code>`. Shop UI mirrors them
+!frost 1k|2k|5k !chest !egg !buy <gun> !dummy !code <code>`. Shop UI mirrors them
 (Gun Shop / Training Dummies / Plot / Sell / Animal Index).
 
 ## The loop (1:1 with Snipe For Animals)
@@ -34,14 +35,16 @@ Player commands: `!help !stats !board !equipbest !selldup !sellall !farm
 | Species | Per-animal "1 in X" odds; beast you aim at is the catch | Wild spawns odds-weighted; hit = that species |
 | Size | Normal…Titanic ×1–×40; base odds 1/4…1/15,000 ÷ luck^0.3 | Same (`rng.js`) |
 | Mutation | Silver ×1.5, Gold ×3, Ruby ×5, Rainbow ×10; odds ÷ luck^0.07 | Same (+Frost ×15 machine-only) |
-| Mystery | 18 Mystery animals, 1/50→1/560 per zone, Luck helps; all 18 → Mystic Trail +20% | Conversion roll on catch, luck^0.3 |
-| Pen/plot | 8 slots +2/farm level; backpack 1,000; placed animals earn/s | Same + your animals visibly stand in the plot |
+| Mystery | 18 Mystery animals, 1/50→1/560 per zone, Luck helps; all 18 → Mystic Trail +20% | Conversion roll: effective odds = base/sizeLuck + base/mutationLuck |
+| Pen/plot | 8 slots +2/farm level ($20K→$40M→$50B→$30T→$10Qa); backpack 1,000; catches go to backpack, EQUIP BEST fills pen, PICK UP removes one | Same (shop button + E/right-click a pen clone); animals visibly stand in the plot |
 | Offline | 3.34% after 60s away, 24h cap | Same |
 | Index trails | Complete a biome's 8 → trail (+2%…+18% Cash/Range alternating) | Same names/bonuses, stacking |
 | Scaled eggs | 6 animals, % of best pen income, unsellable; all 6 → +18% Range | Coin-priced egg in Plot shop |
-| Golden Sun | Every 30 min × 5 min: ≥half of catches Gold+ | Same cycle; mutation luck ×50 |
-| Frost Machine | Snow (50K) unlock; attempts turn animals Frost ×15 | Shop attempt, 25% (tuned) |
-| Daily quests | Bounty Hunter, unlock at Desert (15K) | Counters, gated at Desert |
+| Golden Sun | Every 30 min × 5 min: ≥half of catches Gold+ | Same cycle; mutation luck ×50 AND sub-Gold results bumped so ≥half land Gold+ |
+| Blizzard | Every 30 min × 5 min; 3 zones freeze, Frost Moths drop Frost Shards (24–700 by variant) | Same; moths respawn ~2s, Gold/Ruby/Rainbow variants drop more |
+| Frost Machine | Snow (50K) unlock; spend 1K/2K/5K shards (×1/×2/×5 chance); per-slot base 33%…4% (Mystery 1%), existing mutation ×2/×4/×6/×8 (33% cap @1K); 30-try reward track | Same model; auto-targets best backpack animal, 2× Chance tokens auto-apply |
+| Free chest | Gun Shop: 2× Training 10 min, every 10 min | Same (shop tile / `!chest`) |
+| Daily quests | Bounty Hunter, unlock at Desert (15K); rewards = minutes of income, 2× Training boost | Same reward kinds/counters |
 
 ## Bloxd adaptations (the only intended differences)
 
@@ -54,11 +57,11 @@ Player commands: `!help !stats !board !equipbest !selldup !sellall !farm
   categories (same actions/prices).
 - **Gun items**: 21 SFA guns map onto Bloxd's firearm/crossbow items
   (display names carry the SFA name); no scope mechanic (Bushwhacker+ in SFA).
-- **Sell price** = 60s of pen income (SFA formula unpublished; tuned).
+- **Sell price** = 60s of pen income (SFA-verified from live catch screens).
 - **Reconstructed data** (guides silent/conflicting, flagged in code):
   mid-zone catch odds log-interpolated Farm→Alien; dummy tiers
   Plasma→Cosmic interpolated to the documented Void anchor (Stone gain is
-  +5 here vs +2 reported — kept monotonic); Frost success 25%.
+  +5 here vs +2 reported — kept monotonic).
 - **Numbers** use JS floats — beyond ~$9 quadrillion precision is approximate.
 - Event animals (13 in SFA) not implemented — they are limited-time by design.
 
@@ -75,7 +78,10 @@ shop spec — all verified. Still live-only:
 3. **Waypoint walking** feel on the 3 lanes; **nametag** rendering on mobs.
 4. **Shop rendering** for 60+ tiles; **spawn protection** vs dummy spawns
    (move Spawn Block to x=−34 if dummies fail).
-5. **Golden Sun** tick timing assumes 20 ticks/s.
+5. **Golden Sun / Blizzard** tick timing assumes 20 ticks/s; use
+   `!goldensun` to eyeball the mutation bump.
+6. **Frost Moth** mob type (`Bat` → `Bee` → `Chicken` fallbacks) and
+   **PICK UP** (E/right-click a pen clone; AltAction debounce ~0.5s).
 
 ## Publish checklist
 
@@ -86,7 +92,7 @@ shop spec — all verified. Still live-only:
 - [ ] Set `debugCommands: false` in `src/config.js` and rebuild.
 - [ ] Category: **Simulator**. Name e.g. `🎯Snipe For Brainrots!`
 - [ ] Thumbnail from in-game assets (lane + a huge beast), minimal text.
-- [ ] `setMaxPlayers(12, 16)` already in `worldCode.js`.
+- [ ] `setMaxPlayers(6, 6)` already in `worldCode.js` (SFA lobby size).
 
 ## Bloxd resources
 
@@ -109,7 +115,7 @@ src/game/shop.js         Gun Shop/Dummies/Plot/Sell/Index + purchases, Frost, Sc
 src/game/hud.js          tutorial, help/stats/board, HUD line
 src/worldCode.js         entry callbacks: join/offline, tick loops, Golden Sun, codes
 tools/build.mjs          bundle src/ -> world-code.js
-tools/test.mjs           mock-Bloxd logic tests (62 checks)
+tools/test.mjs           mock-Bloxd logic tests (100+ checks)
 MAP-BUILD.md             exact block layout the code expects
 TOOLING.md               tool/link triage for this project + API audit
 ```

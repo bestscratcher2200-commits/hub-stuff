@@ -224,6 +224,88 @@ SFB.refreshPenClones = function (pid, force) {
   }
 };
 
+/* --- Blizzard weather + Frost Moths (SFA) ---
+ * Every 30 min for 5 min, 3 random zones freeze; 2 Frost Moths flutter in
+ * each frozen zone (respawn ~2s after a kill). Moth variants drop Frost
+ * Shards: Normal 24-60, Gold 80-160, Ruby 180-350, Rainbow 400-700. */
+SFB.moths = new Map(); // mobId -> { zoneId, variant }
+SFB._blizzardUntilTick = 0;
+SFB._blizzardZones = [];
+SFB.MOTH_VARIANTS = {
+  NORMAL: { p: 0.85, tint: "#BFEFFF", drop: [24, 60], label: "" },
+  GOLD: { p: 0.10, tint: "#FFD34D", drop: [80, 160], label: "Gold " },
+  RUBY: { p: 0.04, tint: "#F87171", drop: [180, 350], label: "Ruby " },
+  RAINBOW: { p: 0.01, tint: "#E879F9", drop: [400, 700], label: "Rainbow " },
+};
+SFB.blizzardActive = function () { return SFB.tickCount < SFB._blizzardUntilTick; };
+SFB.mothDrop = function (variant) {
+  const v = SFB.MOTH_VARIANTS[variant] || SFB.MOTH_VARIANTS.NORMAL;
+  return v.drop[0] + Math.floor(SFB.rng() * (v.drop[1] - v.drop[0] + 1));
+};
+SFB.rollMothVariant = function () {
+  let r = SFB.rng();
+  for (const key of Object.keys(SFB.MOTH_VARIANTS)) {
+    r -= SFB.MOTH_VARIANTS[key].p;
+    if (r <= 0) return key;
+  }
+  return "NORMAL";
+};
+SFB.spawnMoth = function (zoneId) {
+  if (!SFB.hasApi("attemptSpawnMob")) return null;
+  const zone = SFB.zoneById(zoneId);
+  const variant = SFB.rollMothVariant();
+  const at = SFB.bandTarget(zone, SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)]);
+  at[1] = SFB.cfg.entY + 2; // flutter above the lane
+  let mobId = null;
+  for (const type of ["Bat", "Bee", "Chicken"]) {
+    mobId = SFB.safe("spawnMoth", () => api.attemptSpawnMob(type, at[0], at[1], at[2], {
+      playSoundOnSpawn: false,
+      physicsOpts: { width: 1, height: 1, collidesEntities: false },
+    }), null);
+    if (mobId !== null && mobId !== undefined) break;
+  }
+  if (mobId === null || mobId === undefined) return null;
+  SFB.moths.set(mobId, { zoneId, variant });
+  const v = SFB.MOTH_VARIANTS[variant];
+  SFB.setBeastNameTag(mobId, v.label + "Frost Moth", v.tint);
+  SFB.tintEntity(mobId, v.tint);
+  SFB.safe("mothWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: SFB.bandTarget(zone, SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)]) }, { hold: true }));
+  return mobId;
+};
+SFB.maintainMoths = function (force) {
+  if (!SFB.blizzardActive()) return;
+  if (!force && SFB.tickCount % 40 !== 0) return; // ~2s respawn cadence
+  for (const zoneId of SFB._blizzardZones) {
+    let count = 0;
+    for (const m of SFB.moths.values()) if (m.zoneId === zoneId) count++;
+    while (count < SFB.cfg.mothsPerFrozenZone) {
+      if (!SFB.spawnMoth(zoneId)) break;
+      count++;
+    }
+  }
+};
+SFB.startBlizzard = function () {
+  const pool = SFB.cfg.zones.map((z) => z.id);
+  const picked = [];
+  while (picked.length < Math.min(SFB.cfg.blizzardFrozenZones, pool.length)) {
+    const i = Math.floor(SFB.rng() * pool.length);
+    picked.push(pool.splice(i, 1)[0]);
+  }
+  SFB._blizzardZones = picked;
+  SFB._blizzardUntilTick = SFB.tickCount + SFB.cfg.blizzardDurationTicks;
+  const names = picked.map((id) => SFB.zoneById(id).name).join(", ");
+  SFB.broadcast("A BLIZZARD freezes " + names + "! Hunt Frost Moths for Frost Shards!", "#BFEFFF");
+  SFB.maintainMoths(true);
+};
+SFB.endBlizzard = function () {
+  for (const mobId of Array.from(SFB.moths.keys())) {
+    SFB.safe("despawnMoth", () => { if (SFB.hasApi("deleteEntity")) api.deleteEntity(mobId); });
+  }
+  SFB.moths.clear();
+  SFB._blizzardZones = [];
+  SFB.broadcast("The Blizzard passes over the lanes.", "#BFEFFF");
+};
+
 /* Debug/testing spawns used by chat commands and the mock test harness. */
 SFB.debugSpawnBeast = function (zoneId) {
   return SFB.spawnBeast(zoneId || "farm");

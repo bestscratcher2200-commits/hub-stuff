@@ -19,7 +19,13 @@ SFB.defaultState = function () {
     instances: [], // {uid, speciesId, sizeId, mutationId, placed}
     indexSeen: {}, // speciesId -> true (Index; survives selling)
     trails: {}, // zoneId -> true, plus "scaled" / "mystic"
-    rangeBoostUntil: 0, // R4NG3 code: 2x training gains until this ms
+    rangeBoostUntil: 0, // R4NG3/free chest: 2x training gains until this ms
+    frostShards: 0, // Blizzard moth currency for the Frost Machine
+    frostTries: 0, // lifetime Frost Machine attempts (milestone track)
+    frostBoostTokens: 0, // banked 2x-chance tokens (next freeze auto-uses one)
+    luckySnipes: 0, // banked Lucky Snipes: next catch rolls at x10 Luck
+    lastChestMs: 0, // free-chest cooldown
+    notifiedGunId: null, // last "NEW GUN UNLOCKED" popup shown
     quests: { day: "", captures: 0, shots: 0, claimed: [] },
     stats: { captures: 0, dummyHits: 0, earned: 0, frosts: 0 },
     lastSeenMs: 0,
@@ -97,7 +103,9 @@ SFB.penSlotsOf = function (st) {
 SFB.farmCost = function (st) {
   const lvl = st.farmLevel || 0;
   if (lvl >= SFB.cfg.farmMaxLevel) return Infinity;
-  return Math.round(SFB.cfg.farmBaseCost * Math.pow(SFB.cfg.farmCostGrowth, lvl));
+  const table = SFB.cfg.farmCosts;
+  if (lvl < table.length) return table[lvl];
+  return Math.round(table[table.length - 1] * Math.pow(SFB.cfg.farmCostGrowthBeyond, lvl - table.length + 1));
 };
 SFB.placedCount = function (st) {
   let n = 0;
@@ -247,13 +255,17 @@ SFB.markSeen = function (st, species) {
 SFB.questsUnlocked = function (st) {
   return SFB.effectiveRange(st) >= SFB.zoneById("desert").gate;
 };
+/* SFA Bounty Hunter rewards: cash ≈ minutes of pen income; a 2x Training
+ * boost for the training quest (10 min). */
 SFB.QUESTS = [
-  { id: "cap15", label: "Capture 15 brainrots", stat: "captures", target: 15 },
-  { id: "shots150", label: "Hit the training dummy 150 times", stat: "shots", target: 150 },
-  { id: "cap60", label: "Capture 60 brainrots", stat: "captures", target: 60 },
+  { id: "cap15", label: "Capture 15 brainrots", stat: "captures", target: 15, rewardKind: "cash10m" },
+  { id: "shots150", label: "Hit the training dummy 150 times", stat: "shots", target: 150, rewardKind: "boost10m" },
+  { id: "cap60", label: "Capture 60 brainrots", stat: "captures", target: 60, rewardKind: "cash20m" },
 ];
-SFB.questReward = function (st) {
-  return Math.max(300, Math.round(SFB.furthestZone(st).stageCash * 10));
+SFB.questReward = function (st, def) {
+  const stage = SFB.furthestZone(st).stageCash;
+  const secs = def && def.rewardKind === "cash20m" ? 1200 : 600;
+  return Math.max(Math.round(stage * 10), Math.round(SFB.penIncome(st) * secs));
 };
 SFB.rollQuestDay = function (st) {
   const today = new Date(SFB.now()).toDateString();
@@ -269,10 +281,78 @@ SFB.checkQuests = function (pid, st) {
     if (q.claimed.indexOf(def.id) >= 0) continue;
     if ((q[def.stat] || 0) >= def.target) {
       q.claimed.push(def.id);
-      const reward = SFB.questReward(st);
-      SFB.addCoins(st, reward);
-      SFB.send(pid, "Quest complete: " + def.label + " (+$" + SFB.fmt$(reward) + ")", "#FACC15");
+      if (def.rewardKind === "boost10m") {
+        st.rangeBoostUntil = Math.max(st.rangeBoostUntil || 0, SFB.now() + 600000);
+        SFB.send(pid, "Quest complete: " + def.label + " (2x Training for 10 minutes!)", "#FACC15");
+      } else {
+        const reward = SFB.questReward(st, def);
+        SFB.addCoins(st, reward);
+        SFB.send(pid, "Quest complete: " + def.label + " (+$" + SFB.fmt$(reward) + ")", "#FACC15");
+      }
       SFB.sound(pid, "exp_levelup", 1);
+    }
+  }
+};
+
+/* --- Frost Machine (SFA model) ---
+ * Target: your best owned non-Frost, non-Scaled animal (SFA lets you pick
+ * any pet; the shop auto-selects the best candidate). Base 1K chance by
+ * zone slot: 33/30/22/16/11/8/6/4%, Mystery 1%. Existing mutation
+ * multiplies (Silver x2, Gold x4, Ruby x6, Rainbow x8), capped at 33% on
+ * the 1K tier; shard tier multiplies x1/x2/x5 (cap 100%). A banked 2x
+ * Chance token auto-applies (x2) and is consumed. Animal kept on failure. */
+SFB.frostTarget = function (st) {
+  let best = null, bestInc = -1;
+  for (const inst of st.instances) {
+    if (inst.placed || inst.mutationId === "FROST") continue; // backpack only
+    const sp = SFB.speciesById[inst.speciesId];
+    if (!sp || sp.kind === "scaled") continue;
+    const inc = SFB.rngCore.instanceIncome(inst);
+    if (inc > bestInc) { bestInc = inc; best = inst; }
+  }
+  return best;
+};
+SFB.frostChanceFor = function (inst, tierMult, useBoost) {
+  const sp = SFB.speciesById[inst.speciesId];
+  if (!sp) return 0;
+  const baseTable = [0.33, 0.30, 0.22, 0.16, 0.11, 0.08, 0.06, 0.04];
+  const base = sp.kind === "mystery" ? 0.01 : baseTable[(sp.slot || 1) - 1] || 0.33;
+  const mutMult = { NONE: 1, SILVER: 2, GOLD: 4, RUBY: 6, RAINBOW: 8 }[inst.mutationId] || 1;
+  const chance1k = Math.min(0.33, base * mutMult);
+  return Math.min(1, chance1k * (tierMult || 1) * (useBoost ? 2 : 1));
+};
+/* Frost Rewards milestone track (SFA, 30 tries): 1: 2x Chance token;
+ * 3: 500 shards; 5: 15-min money; 10: 3 Lucky Snipes; 20: Mystery Egg;
+ * 30: Blizzard Yeti (Huge, Frost). Called after each attempt increments
+ * st.frostTries. */
+SFB.frostMilestones = function (pid, st) {
+  const t = st.frostTries || 0;
+  if (t === 1) {
+    st.frostBoostTokens++;
+    SFB.send(pid, "Frost Rewards: 2x Chance boost banked (next freeze x2)!", "#BFEFFF");
+  } else if (t === 3) {
+    st.frostShards += 500;
+    SFB.send(pid, "Frost Rewards: +500 Frost Shards!", "#BFEFFF");
+  } else if (t === 5) {
+    const money = Math.round(SFB.penIncome(st) * 900);
+    SFB.addCoins(st, money);
+    SFB.send(pid, "Frost Rewards: +$" + SFB.fmt$(money) + " (15 min of income)!", "#BFEFFF");
+  } else if (t === 10) {
+    st.luckySnipes += 3;
+    SFB.send(pid, "Frost Rewards: 3 Lucky Snipes banked (next catches at x10 Luck)!", "#BFEFFF");
+  } else if (t === 20) {
+    const furthest = SFB.furthestZone(st);
+    const pool = SFB.species.filter((s) => s.kind === "mystery" && SFB.zoneById(s.zone).idx <= furthest.idx);
+    const pick = pool.length ? pool[Math.floor(SFB.rng() * pool.length)] : SFB.mysteryOf("farm");
+    if (pick && st.instances.length < SFB.cfg.backpackCap) {
+      st.instances.push({ uid: "i" + (++SFB.uid) + "_" + SFB.now(), speciesId: pick.id, sizeId: "NORMAL", mutationId: "NONE", placed: false });
+      SFB.markSeen(st, pick);
+      SFB.send(pid, "Frost Rewards: Mystery Egg hatched " + pick.name + "!", "#FFE066");
+    }
+  } else if (t === 30) {
+    if (st.instances.length < SFB.cfg.backpackCap) {
+      st.instances.push({ uid: "i" + (++SFB.uid) + "_" + SFB.now(), speciesId: "yeti_yogurt", sizeId: "HUGE", mutationId: "FROST", placed: false });
+      SFB.send(pid, "Frost Rewards: the BLIZZARD YETI (Huge Frost) joins your backpack!", "#BFEFFF");
     }
   }
 };

@@ -40,6 +40,13 @@ SFB.renderShopForPlayer = function (pid) {
     description: "Gun dice multiply into Luck on every hit. Luck boosts size (luck^0.3) and mutation (luck^0.07) odds.",
     buyButtonText: "$" + SFB.fmt$(coins),
   });
+  const chestReady = SFB.now() >= (st.lastChestMs || 0) + SFB.cfg.freeChestCooldownSec * 1000;
+  SFB.shopTile(pid, SFB.CAT.guns, "free_chest", {
+    image: "Gold Coin", canBuy: chestReady, sortPriority: 990,
+    customTitle: chestReady ? "Free Chest (2x Training 10 min)" : "Free Chest (cooling down)",
+    description: chestReady ? "Claim 2x Training Range for 10 minutes. Restocks every 10 minutes." : "Come back soon - the chest restocks every 10 minutes.",
+    buyButtonText: chestReady ? "Claim" : "Later",
+  });
   for (let i = 0; i < SFB.cfg.guns.length; i++) {
     const g = SFB.cfg.guns[i];
     const owned = st.ownedGuns.indexOf(g.id) >= 0;
@@ -103,17 +110,27 @@ SFB.renderShopForPlayer = function (pid) {
     description: "Hatches a Scaled brainrot (40% Geco 75% · 27% Pangolino 100% · 18% Lucertola 125% · 10% Anchilosauro 200% · 4% Fenice 350% · 1% Drago Giada 600% of your best animal). Cannot be sold.",
     buyButtonText: "Hatch $" + SFB.fmt$(SFB.cfg.scaledEggCost),
   });
-  const frostCand = SFB.frostCandidate(st);
-  const frostCost = frostCand ? Math.round(SFB.speciesById[frostCand.speciesId].baseIncome * SFB.cfg.frostCostMult) : 0;
+  const frostCand = SFB.frostTarget ? SFB.frostTarget(st) : null;
   const frostUnlocked = eff >= SFB.zoneById("snow").gate;
-  SFB.shopTile(pid, SFB.CAT.pen, "frost_machine", {
-    image: "Diamond", canBuy: frostUnlocked && !!frostCand && coins >= frostCost, sortPriority: 920,
-    customTitle: frostUnlocked ? "Frost Machine" : "Frost Machine (Snow biome)",
-    description: frostUnlocked
-      ? (frostCand ? "Attempt to turn your best backpack brainrot Frost (x15 income) for $" + SFB.fmt$(frostCost) + ". 25% success." : "No backpack candidate to frost.")
-      : "Unlocks at Snow (50K Range). Turns a brainrot Frost (x15 income).",
-    buyButtonText: frostCand ? "Frost $" + SFB.fmt$(frostCost) : "Locked",
-  });
+  const frostShards = st.frostShards || 0;
+  let frostFirst = true;
+  for (const tier of SFB.cfg.frostTiers) {
+    const chance = frostCand ? SFB.frostChanceFor(frostCand, tier.mult, (st.frostBoostTokens || 0) > 0) : 0;
+    SFB.shopTile(pid, SFB.CAT.pen, "frost_" + tier.key, {
+      image: "Diamond", sortPriority: frostFirst ? 925 : 924,
+      canBuy: frostUnlocked && !!frostCand && frostShards >= tier.shards,
+      customTitle: frostUnlocked ? "Frost Machine - " + tier.shards.toLocaleString() + " shards (x" + tier.mult + ")" : "Frost Machine (Snow biome)",
+      description: frostUnlocked
+        ? (frostCand
+          ? "Target: " + SFB.speciesById[frostCand.speciesId].name + " -> Frost (x15). Chance " + Math.round(chance * 100) + "%" +
+            ((st.frostBoostTokens || 0) > 0 ? " (2x token applied)" : "") +
+            ". You have " + frostShards.toLocaleString() + " Frost Shards (Blizzard moths). Tries: " + (st.frostTries || 0) + "/30 rewards."
+          : "No backpack candidate to frost (pen animals are safe).")
+        : "Unlocks at Snow (50K Range). Spend Frost Shards from Blizzard moths to turn a brainrot Frost (x15 income).",
+      buyButtonText: frostCand ? "Freeze " + tier.shards.toLocaleString() + " shards" : "Locked",
+    });
+    frostFirst = false;
+  }
 
   // --- Sell ---
   let backpackValue = 0, backpackCount = 0;
@@ -128,6 +145,20 @@ SFB.renderShopForPlayer = function (pid) {
     customTitle: "Backpack worth: $" + SFB.fmt$(backpackValue),
     description: "Sell price = 60 seconds of pen income. Scaled brainrots cannot be sold.",
     buyButtonText: "$" + SFB.fmt$(backpackValue),
+  });
+  let bestPack = null, bestPackInc = -1;
+  for (const inst of st.instances) {
+    if (inst.placed || SFB.speciesById[inst.speciesId].kind === "scaled") continue;
+    const v = SFB.rngCore.instanceIncome(inst);
+    if (v > bestPackInc) { bestPackInc = v; bestPack = inst; }
+  }
+  SFB.shopTile(pid, SFB.CAT.sell, "sell_best_info", {
+    image: "Gold Bar", canBuy: false, sortPriority: 950,
+    customTitle: bestPack ? "Best backpack: " + SFB.speciesById[bestPack.speciesId].name : "Backpack empty",
+    description: bestPack
+      ? "Earns $" + SFB.fmt$(bestPackInc) + "/s in pen · sells for $" + SFB.fmt$(SFB.rngCore.sellValue(bestPack)) + " (60s of income)."
+      : "Catch animals to fill your backpack, then sell them here.",
+    buyButtonText: bestPack ? "$" + SFB.fmt$(bestPackInc) + "/s" : "-",
   });
   SFB.shopTile(pid, SFB.CAT.sell, "sell_duplicates", {
     image: "Gold Bar", canBuy: backpackCount > 0, sortPriority: 900,
@@ -237,43 +268,63 @@ SFB.buyFarmLevel = function (pid) {
   return true;
 };
 
-SFB.frostCandidate = function (st) {
-  let best = null, bestInc = -1;
-  for (const inst of st.instances) {
-    if (inst.placed || inst.mutationId === "FROST") continue;
-    const sp = SFB.speciesById[inst.speciesId];
-    if (!sp || sp.kind === "scaled") continue;
-    const inc = SFB.rngCore.instanceIncome(inst);
-    if (inc > bestInc) { bestInc = inc; best = inst; }
-  }
-  return best;
-};
+SFB.frostCandidate = function (st) { return SFB.frostTarget ? SFB.frostTarget(st) : null; };
 
-SFB.frostAttempt = function (pid) {
+/* Frost Machine (SFA): spend Frost Shards (1K x1 / 2K x2 / 5K x5 chance)
+ * to freeze your best backpack brainrot. Per-slot base chances with
+ * mutation multipliers (see SFB.frostChanceFor); a banked 2x token
+ * auto-applies. Failed attempts keep the animal. Every attempt counts
+ * toward the 30-try Frost Rewards track. */
+SFB.frostAttempt = function (pid, tierKey) {
   const st = SFB.loadState(pid);
   if (SFB.effectiveRange(st) < SFB.zoneById("snow").gate) {
     SFB.send(pid, "The Frost Machine unlocks at Snow (50K Range).", "#F87171");
     return false;
   }
-  const cand = SFB.frostCandidate(st);
+  const tier = SFB.cfg.frostTiers.find((t) => t.key === tierKey) || SFB.cfg.frostTiers[0];
+  const cand = SFB.frostTarget(st);
   if (!cand) { SFB.send(pid, "No backpack brainrot to frost (pen animals are safe).", "#FFFFFF"); return false; }
-  const sp = SFB.speciesById[cand.speciesId];
-  const cost = Math.round(sp.baseIncome * SFB.cfg.frostCostMult);
-  if (st.coins < cost) {
-    SFB.send(pid, "Need $" + SFB.fmt$(cost - st.coins) + " more for the Frost Machine.", "#F87171");
+  if ((st.frostShards || 0) < tier.shards) {
+    SFB.send(pid, "Need " + (tier.shards - (st.frostShards || 0)).toLocaleString() + " more Frost Shards - hunt Frost Moths during a Blizzard!", "#F87171");
     return false;
   }
-  SFB.addCoins(st, -cost);
-  if (SFB.rng() < SFB.cfg.frostChance) {
+  const sp = SFB.speciesById[cand.speciesId];
+  const useBoost = (st.frostBoostTokens || 0) > 0;
+  const chance = SFB.frostChanceFor(cand, tier.mult, useBoost);
+  st.frostShards -= tier.shards;
+  if (useBoost) st.frostBoostTokens--;
+  st.frostTries = (st.frostTries || 0) + 1;
+  if (SFB.rng() < chance) {
     cand.mutationId = "FROST";
-    st.stats.frosts++;
-    SFB.send(pid, sp.name + " froze over — FROST mutation (x15)! Now worth $" + SFB.fmt$(SFB.rngCore.instanceIncome(cand)) + "/s.", "#BFEFFF");
+    st.stats.frosts = (st.stats.frosts || 0) + 1;
+    SFB.send(pid, sp.name + " froze over - FROST mutation (x15)! Now worth $" + SFB.fmt$(SFB.rngCore.instanceIncome(cand)) + "/s." + (useBoost ? " (2x token used)" : ""), "#BFEFFF");
     SFB.sound(pid, "magicAccent1", 1);
   } else {
-    SFB.send(pid, "The Frost Machine sputters... " + sp.name + " stays unfrozen ($" + SFB.fmt$(cost) + " wasted).", "#F87171");
+    SFB.send(pid, "The Frost Machine sputters... " + sp.name + " stays unfrozen (animal kept). Chance was " + Math.round(chance * 100) + "%.", "#F87171");
   }
+  if (SFB.frostMilestones) SFB.frostMilestones(pid, st);
   SFB.saveState(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+  if (SFB.updateHud) SFB.updateHud(pid);
+  return true;
+};
+
+/* Free chest (Gun Shop, SFA): 2x Training Range for 10 min, 10 min cooldown. */
+SFB.claimFreeChest = function (pid) {
+  const st = SFB.loadState(pid);
+  const now = SFB.now();
+  const readyAt = (st.lastChestMs || 0) + SFB.cfg.freeChestCooldownSec * 1000;
+  if (now < readyAt) {
+    SFB.send(pid, "Free chest ready in " + Math.ceil((readyAt - now) / 60000) + " min.", "#F87171");
+    return false;
+  }
+  st.lastChestMs = now;
+  st.rangeBoostUntil = Math.max(st.rangeBoostUntil || 0, now + SFB.cfg.freeChestBoostSec * 1000);
+  SFB.send(pid, "Free chest: 2x Training Range for 10 minutes!", "#4ADE80");
+  SFB.sound(pid, "exp_levelup", 1);
+  SFB.saveState(pid);
+  if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+  if (SFB.updateHud) SFB.updateHud(pid);
   return true;
 };
 
@@ -292,7 +343,7 @@ SFB.buyScaledEgg = function (pid) {
   const inst = {
     uid: "i" + (++SFB.uid) + "_" + SFB.now(),
     speciesId: species.id, sizeId: "NORMAL", mutationId: "NONE",
-    placed: SFB.placedCount(st) < SFB.penSlotsOf(st),
+    placed: false, // hatches into the backpack; Equip Best places it
   };
   st.instances.push(inst);
   const res = SFB.markSeen(st, species);
@@ -302,7 +353,7 @@ SFB.buyScaledEgg = function (pid) {
   SFB.send(pid, "Hatched " + species.name + "! Earns " + Math.round(species.incomePct * 100) + "% of your best pen animal (cannot be sold).", "#94A3B8");
   SFB.sound(pid, "magicAccent1", 1);
   SFB.saveState(pid);
-  if (inst.placed && SFB.refreshPenClones) SFB.refreshPenClones(pid);
+  if (SFB.refreshPenClones) SFB.refreshPenClones(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
   if (SFB.updateHud) SFB.updateHud(pid);
   return true;
@@ -348,7 +399,8 @@ SFB.handleShopBought = function (pid, categoryKey, itemKey) {
     if (categoryKey === SFB.CAT.pen && itemKey === "equip_best") { SFB.doEquipBest(pid); return true; }
     if (categoryKey === SFB.CAT.pen && itemKey === "buy_farm") return SFB.buyFarmLevel(pid) ? true : false;
     if (categoryKey === SFB.CAT.pen && itemKey === "scaled_egg") return SFB.buyScaledEgg(pid) ? true : false;
-    if (categoryKey === SFB.CAT.pen && itemKey === "frost_machine") return SFB.frostAttempt(pid) ? true : false;
+    if (categoryKey === SFB.CAT.guns && itemKey === "free_chest") return SFB.claimFreeChest(pid) ? true : false;
+    if (categoryKey === SFB.CAT.pen && itemKey.indexOf("frost_") === 0) return SFB.frostAttempt(pid, itemKey.slice(6)) ? true : false;
     if (categoryKey === SFB.CAT.sell && itemKey === "sell_duplicates") { SFB.doSellDuplicates(pid); return true; }
     if (categoryKey === SFB.CAT.sell && itemKey === "sell_all") { SFB.doSellAll(pid); return true; }
   } catch (e) { SFB.lastError = "handleShopBought:" + e.message; }

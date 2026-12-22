@@ -60,7 +60,7 @@ globalThis.api = {
 // the assignment throws ReferenceError ("onX is not defined").
 for (const cb of ["onPlayerJoin", "onPlayerLeave", "onRespawnRequest",
   "onPlayerDamagingOtherPlayer", "onPlayerDamagingMob", "onPlayerKilledMob",
-  "onPlayerBoughtShopItem", "onPlayerChat", "tick",
+  "onPlayerBoughtShopItem", "onPlayerChat", "onPlayerAltAction", "tick",
   // data tables assigned as bare globals in brainrots.js (Bloxd VM idiom)
   "SFB_ROSTER", "SFB_MYSTERY", "SFB_SCALED"]) {
   globalThis[cb] = undefined;
@@ -182,12 +182,15 @@ console.log("[capture farm (range 0 ok)]");
   const ret = SFB.handleDamagingMob("p1", beast.mobId, 1);
   check("capture returns damage (not blocked)", ret === 1);
   check("instance added", st.instances.length === before + 1);
-  check("caught instance placed (free slot)", st.instances[st.instances.length - 1].placed === true);
+  check("catch lands in BACKPACK (SFA)", st.instances[st.instances.length - 1].placed === false);
   check("capture chat shows Luck", lastMsgContaining("Luck x") !== "");
   check("beast despawned after capture", !SFB.beasts.has(beast.mobId));
   check("stats.captures incremented", st.stats.captures === 1);
   check("index marked seen", Object.keys(st.indexSeen).length >= 1);
-  check("pen clone spawned", (SFB.clones.get("p1") || new Map()).size === SFB.placedCount(st));
+  check("no pen clone before Equip Best", (SFB.clones.get("p1") || new Map()).size === 0);
+  SFB.doEquipBest("p1");
+  check("Equip Best places the catch", SFB.placedCount(st) >= 1);
+  check("pen clone spawned after Equip Best", (SFB.clones.get("p1") || new Map()).size === SFB.placedCount(st));
 }
 
 console.log("[too far gate (alien at range 41)]");
@@ -214,11 +217,11 @@ console.log("[shop / economy]");
   st.instances.push({ uid: "scaltest", speciesId: "drago_giada", sizeId: "NORMAL", mutationId: "NONE", placed: false });
   const lenBefore = st.instances.length;
   const r = SFB.doSellAll("p1");
-  check("sell all sells backpack, keeps scaled", r.sold === 1 && st.instances.length === lenBefore - 1 &&
+  check("sell all sells backpack (pollo; catch is pen-placed), keeps scaled+pen", r.sold === 1 && st.instances.length === lenBefore - 1 &&
     st.instances.some((x) => x.uid === "scaltest"));
   check("buy dummy path (straw $1.5K)", (() => { SFB.addCoins(st, 10000); return SFB.buyNextDummy("p1") && st.dummyLvl === 1; })());
-  check("buy farm level (slots 8->10)", (() => { SFB.addCoins(st, 10000); return SFB.buyFarmLevel("p1") && SFB.penSlotsOf(st) === 10; })());
-  check("scaled egg hatch with funds", (() => { SFB.addCoins(st, SFB.cfg.scaledEggCost); const n = st.instances.length; const ok = SFB.buyScaledEgg("p1"); return ok && st.instances.length === n + 1 && SFB.speciesById[st.instances[st.instances.length - 1].speciesId].kind === "scaled"; })());
+  check("buy farm level (slots 8->10, $20K ladder)", (() => { SFB.addCoins(st, 50000); return SFB.buyFarmLevel("p1") && SFB.penSlotsOf(st) === 10; })());
+  check("scaled egg hatch with funds", (() => { SFB.addCoins(st, SFB.cfg.scaledEggCost); const n = st.instances.length; const ok = SFB.buyScaledEgg("p1"); return ok && st.instances.length === n + 1 && SFB.speciesById[st.instances[st.instances.length - 1].speciesId].kind === "scaled" && st.instances[st.instances.length - 1].placed === false; })());
 }
 
 console.log("[scaled + trails + offline]");
@@ -266,6 +269,113 @@ console.log("[chat commands + codes]");
   check("!code R4NG3 activates 2x training", SFB.rangeBoostActive(st) === true);
   globalThis.onPlayerChat("p1", "!code WRONG");
   check("bad code rejected (boost window unchanged)", lastMsgContaining("Invalid code") !== "");
+}
+
+console.log("[1:1 exactness — servers, farm ladder, golden sun]");
+{
+  check("servers hold 6 players", SFB.cfg.maxPlayersSoft === 6 && SFB.cfg.maxPlayersHard === 6);
+  check("farm ladder 20K/40M/50B/30T/10Qa", SFB.cfg.farmCosts[0] === 20000 && SFB.cfg.farmCosts[1] === 40000000 &&
+    SFB.cfg.farmCosts[2] === 50000000000 && SFB.cfg.farmCosts[3] === 30000000000000 && SFB.cfg.farmCosts[4] === 10000000000000000);
+  const g = { range: 50000, trails: {}, instances: [], farmLevel: 0 };
+  check("farmCost(8->10) = $20K", SFB.farmCost(g) === 20000);
+  // Golden Sun: at least half Gold+ — dead rolls bump to Gold.
+  check("golden sun bump: dead roll + bump -> GOLD", (() => {
+    const seq = [0.99, 0.99, 0.99, 0.99, 0.1, 0.9, 0.9, 0.9]; // miss all, bump yes, scan misses -> GOLD fallback
+    let i = 0; const rng = () => seq[Math.min(i++, seq.length - 1)];
+    return SFB.rngCore.mutationRoll(1, rng, true).id === "GOLD";
+  })());
+  check("golden sun bump: silver roll can bump", (() => {
+    const seq = [0.99, 0.99, 0.99, 0.5, 0.1]; // miss R/Ru/G, hit Silver, bump yes
+    let i = 0; const rng = () => seq[Math.min(i++, seq.length - 1)];
+    const id = SFB.rngCore.mutationRoll(1, rng, true).id;
+    return id === "GOLD" || id === "RUBY" || id === "RAINBOW";
+  })());
+  check("non-sun dead roll stays NONE", SFB.rngCore.mutationRoll(1, () => 0.99, false).id === "NONE");
+}
+
+console.log("[frost machine — shards, tiers, chances, milestones]");
+{
+  const toro = SFB.speciesById["toro_tuono"]; // farm slot 8 -> base 4%
+  const pollo = SFB.zonePool("farm")[0]; // slot 1 -> base 33%
+  const none = { speciesId: toro.id, mutationId: "NONE" };
+  const gold = { speciesId: toro.id, mutationId: "GOLD" };
+  const myst = { speciesId: SFB.mysteryOf("farm").id, mutationId: "NONE" };
+  check("slot8 base chance 4%", Math.abs(SFB.frostChanceFor(none, 1, false) - 0.04) < 1e-9);
+  check("slot1 base chance 33%", Math.abs(SFB.frostChanceFor({ speciesId: pollo.id, mutationId: "NONE" }, 1, false) - 0.33) < 1e-9);
+  check("mystery base chance 1%", Math.abs(SFB.frostChanceFor(myst, 1, false) - 0.01) < 1e-9);
+  check("gold mut x4 on slot8 = 16%", Math.abs(SFB.frostChanceFor(gold, 1, false) - 0.16) < 1e-9);
+  check("gold mut on slot1 capped 33% at 1K", Math.abs(SFB.frostChanceFor({ speciesId: pollo.id, mutationId: "GOLD" }, 1, false) - 0.33) < 1e-9);
+  check("5K tier x5: slot8 none -> 20%", Math.abs(SFB.frostChanceFor(none, 5, false) - 0.20) < 1e-9);
+  check("boost token x2 stacks", Math.abs(SFB.frostChanceFor(none, 1, true) - 0.08) < 1e-9);
+  // Full attempt flow with forced success.
+  st.range = 60000; st.frostShards = 5000; st.frostTries = 0; st.frostBoostTokens = 0;
+  st.instances.push({ uid: "frosttest", speciesId: toro.id, sizeId: "NORMAL", mutationId: "NONE", placed: false });
+  const realRng = SFB.rng;
+  SFB.rng = () => 0;
+  const ok = SFB.frostAttempt("p1", "1k");
+  SFB.rng = realRng;
+  const inst = st.instances.find((x) => x.uid === "frosttest");
+  check("frost attempt spends 1K shards", ok && st.frostShards === 4000);
+  check("frost success sets FROST", inst && inst.mutationId === "FROST");
+  check("try #1 banks 2x token (milestone)", (st.frostBoostTokens || 0) === 1 && st.frostTries === 1);
+  // Failure keeps the animal (forced fail).
+  st.instances.push({ uid: "frostfail", speciesId: pollo.id, sizeId: "NORMAL", mutationId: "NONE", placed: false });
+  SFB.rng = () => 0.999;
+  const ok2 = SFB.frostAttempt("p1", "1k"); // slot1 33% x2 token = 66% < 99.9% -> fail
+  SFB.rng = realRng;
+  const inst2 = st.instances.find((x) => x.uid === "frostfail");
+  const toroInst = st.instances.find((x) => x.uid === "frosttest");
+  check("failed attempt keeps animal unfrozen", ok2 && inst2 && inst2.mutationId === "NONE" && toroInst.mutationId === "FROST");
+  check("insufficient shards rejected", SFB.frostAttempt("p1", "5k") === false);
+  st.frostShards = 0;
+}
+
+console.log("[blizzard + frost moths]");
+{
+  check("blizzard config 30min/5min/3 zones/2 moths", SFB.cfg.blizzardEveryTicks === 36000 && SFB.cfg.blizzardDurationTicks === 6000 &&
+    SFB.cfg.blizzardFrozenZones === 3 && SFB.cfg.mothsPerFrozenZone === 2);
+  SFB.startBlizzard();
+  check("blizzard freezes 3 zones", SFB._blizzardZones.length === 3);
+  check("2 moths per frozen zone (6)", SFB.moths.size === 6);
+  const mids = [...SFB.moths.keys()];
+  const shardsBefore = st.frostShards || 0;
+  SFB.handleDamagingMob("p1", mids[0], 1); // moths are shootable, not gated
+  SFB.handleKilledMob("p1", mids[0]);
+  check("moth kill awards shards (>=24)", (st.frostShards || 0) >= shardsBefore + 24);
+  check("dead moth removed", !SFB.moths.has(mids[0]));
+  SFB.mothDrop("RAINBOW") >= 400 && SFB.mothDrop("NORMAL") <= 60;
+  check("moth drop ranges sane", SFB.mothDrop("NORMAL") >= 24 && SFB.mothDrop("NORMAL") <= 60 && SFB.mothDrop("RAINBOW") <= 700);
+  SFB.endBlizzard();
+  check("blizzard end clears moths", SFB.moths.size === 0);
+}
+
+console.log("[pick up + lucky snipe + free chest + quest kinds]");
+{
+  // PICK UP: equip, then AltAction the clone.
+  SFB.doEquipBest("p1");
+  const placed = st.instances.find((x) => x.placed);
+  check("equip best placed something for pickup test", !!placed);
+  const cloneId = (SFB.clones.get("p1") || new Map()).get(placed.uid);
+  check("clone exists for placed animal", !!cloneId);
+  const before = SFB.placedCount(st);
+  globalThis.onPlayerAltAction("p1", 0, 0, 0, null, cloneId);
+  check("PICK UP returns animal to backpack", placed.placed === false && SFB.placedCount(st) === before - 1);
+  // Debounce: instant repeat must not throw/double-apply.
+  globalThis.onPlayerAltAction("p1", 0, 0, 0, null, cloneId);
+  check("pickup debounce holds", placed.placed === false);
+  SFB.doEquipBest("p1");
+  // Lucky Snipe consumption.
+  st.luckySnipes = 1;
+  const beast = SFB.debugSpawnBeast("farm");
+  SFB.handleDamagingMob("p1", beast.mobId, 1);
+  check("lucky snipe consumed on catch", st.luckySnipes === 0);
+  check("lucky snipe noted in catch chat", lastMsgContaining("LUCKY SNIPE") !== "");
+  // Free chest cooldown.
+  st.lastChestMs = 0;
+  check("free chest claims", SFB.claimFreeChest("p1") === true);
+  check("free chest grants 2x training", SFB.rangeBoostActive(st) === true);
+  check("free chest cooldown rejects instant re-claim", SFB.claimFreeChest("p1") === false);
+  check("quest reward kinds (cash/boost)", SFB.QUESTS[1].rewardKind === "boost10m" && SFB.QUESTS[0].rewardKind === "cash10m");
 }
 
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");

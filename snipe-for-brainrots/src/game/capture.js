@@ -57,14 +57,23 @@ SFB.doCapture = function (pid, beast) {
   const st = SFB.loadState(pid);
   const gun = SFB.gunById(st.gunId);
   const dice = SFB.rngCore.diceRoll(gun);
-  const luck = dice.product;
+  let luck = dice.product;
+  let luckyNote = "";
+  if ((st.luckySnipes || 0) > 0) {
+    st.luckySnipes--;
+    luck *= 10;
+    luckyNote = " LUCKY SNIPE x10";
+  }
   let species = SFB.speciesById[beast.speciesId] || SFB.pickWildSpecies(beast.zoneId);
 
-  // Mystery conversion: luck improves Mystery Egg odds (SFA).
+  // Mystery conversion (SFA): effective odds = base odds / sizeLuck +
+  // base odds / mutationLuck, combined.
   const mystery = SFB.mysteryOf(beast.zoneId);
   let isMystery = false;
   if (mystery && species.kind !== "mystery") {
-    const p = Math.min(1, SFB.rngCore.sizeLuckFactor(luck) / mystery.odds);
+    const fS = SFB.rngCore.sizeLuckFactor(luck);
+    const fM = SFB.rngCore.mutationLuckFactor(luck);
+    const p = 1 - (1 - Math.min(1, fS / mystery.odds)) * (1 - Math.min(1, fM / mystery.odds));
     if (SFB.rng() < p) { species = mystery; isMystery = true; }
   }
 
@@ -95,14 +104,15 @@ SFB.doCapture = function (pid, beast) {
     }
   }
 
-  let placedNow = false;
+  // SFA: catches land in the BACKPACK; Equip Best (or PICK UP) places them.
+  let stored = true;
   if (st.instances.length >= SFB.cfg.backpackCap) {
+    stored = false;
     const gained = SFB.rngCore.sellValue(inst);
     SFB.addCoins(st, gained);
     SFB.send(pid, "Backpack full (1,000) — sold " + species.name + " for $" + SFB.fmt$(gained) + ".", "#FACC15");
   } else {
-    inst.placed = SFB.placedCount(st) < SFB.penSlotsOf(st);
-    placedNow = inst.placed;
+    inst.placed = false;
     st.instances.push(inst);
   }
 
@@ -110,8 +120,8 @@ SFB.doCapture = function (pid, beast) {
   const mutTxt = mutation.id !== "NONE" ? mutation.label + " " : "";
   SFB.send(pid, "Luck x" + SFB.fmt(luck) + " → " + mutTxt + sizeTxt + species.name +
     " [" + SFB.fmtChance(species.odds) + "] — $" + SFB.fmt$(inc) + "/s" +
-    (isMystery ? " MYSTERY!" : "") +
-    (placedNow ? " (plot)" : st.instances.indexOf(inst) >= 0 ? " (backpack)" : ""), SFB.rarityColor(species.rarity));
+    (isMystery ? " MYSTERY!" : "") + (luckyNote ? " [LUCKY SNIPE]" : "") +
+    (stored ? " (backpack — Equip Best places it)" : ""), SFB.rarityColor(species.rarity));
   const rareTier = ["Secret", "Ancient", "Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
   SFB.sound(pid, rareTier ? "magicAccent1" : "exp_collect", 1);
   if (isMystery) {
@@ -120,7 +130,7 @@ SFB.doCapture = function (pid, beast) {
   }
   SFB.checkQuests(pid, st);
   SFB.saveState(pid);
-  if (placedNow && SFB.refreshPenClones) SFB.refreshPenClones(pid);
+  if (SFB.refreshPenClones) SFB.refreshPenClones(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
   if (SFB.updateHud) SFB.updateHud(pid);
   return { species, size, mutation, dice, inst };
@@ -157,6 +167,20 @@ SFB.handleDamagingMob = function (pid, mobId, damageDealt, withItem) {
 /* Death cleanup: uncaught beasts and shot pen-clones just disappear;
  * clones are reconciled back on the next refresh pass. */
 SFB.handleKilledMob = function (pid, mobId) {
+  if (SFB.moths && SFB.moths.has(mobId)) {
+    const moth = SFB.moths.get(mobId);
+    SFB.moths.delete(mobId);
+    const st = SFB.loadState(pid);
+    const drop = SFB.mothDrop(moth.variant);
+    st.frostShards = (st.frostShards || 0) + drop;
+    const v = SFB.MOTH_VARIANTS[moth.variant] || SFB.MOTH_VARIANTS.NORMAL;
+    SFB.send(pid, "+" + drop.toLocaleString() + " Frost Shards (" + v.label + "Frost Moth) - total " + st.frostShards.toLocaleString() + ".", "#BFEFFF");
+    SFB.sound(pid, "exp_collect", 1);
+    SFB.saveState(pid);
+    if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+    if (SFB.updateHud) SFB.updateHud(pid);
+    return;
+  }
   if (SFB.beasts.has(mobId) && !SFB.beasts.get(mobId).captured) {
     SFB.despawnBeast(mobId);
   }

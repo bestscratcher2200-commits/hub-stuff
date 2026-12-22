@@ -6,7 +6,10 @@ SFB.updateHud = function (pid) {
   const text = "$" + SFB.fmt$(st.coins) + " | Range " + SFB.fmt(eff) +
     " | $" + SFB.fmt$(SFB.penIncome(st)) + "/s" +
     (nz ? " | Next: " + nz.name + " " + SFB.fmt(nz.gate) : " | All biomes open") +
-    (SFB.goldenSunActive() ? " | GOLDEN SUN!" : "");
+    ((st.frostShards || 0) > 0 ? " | " + st.frostShards.toLocaleString() + " shards" : "") +
+    ((st.luckySnipes || 0) > 0 ? " | LUCKY x" + st.luckySnipes : "") +
+    (SFB.goldenSunActive() ? " | GOLDEN SUN!" : "") +
+    (SFB.blizzardActive && SFB.blizzardActive() ? " | BLIZZARD!" : "");
   SFB.safe("middleTextLower", () => {
     if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "middleTextLower", text);
   });
@@ -18,9 +21,10 @@ SFB.sendTutorial = function (pid, st) {
   st.tutorialStep = 1;
   const lines = [
     "Welcome to Snipe For Brainrots! 1) Shoot a beast in the lane — gun dice roll Luck.",
-    "2) Caught brainrots land in your pen and print $/s. 3) Buy the $1 Wood Dummy in the Shop.",
-    "4) Stand on your dummy circle to auto-train Range. 5) Range unlocks farther biomes.",
-    "6) Buy better guns (more dice = bigger sizes/mutations). 7) Fill the Index for trails!",
+    "2) Catches land in your BACKPACK — use EQUIP BEST in the Shop to place your best lineup in the pen.",
+    "3) Right-click/E a pen animal to PICK IT UP back into the backpack. 4) Buy the $1 Wood Dummy; stand on its circle to auto-train.",
+    "5) Range unlocks farther biomes. 6) Better guns = more dice = bigger sizes/mutations. 7) Fill the Index for trails!",
+    "During a BLIZZARD, hunt Frost Moths in frozen zones for Frost Shards (Frost Machine at Snow).",
     "Open the Shop for Guns / Dummies / Plot / Sell / Index. Type !help for commands.",
   ];
   for (const line of lines) SFB.send(pid, line, "#FFFFFF");
@@ -30,8 +34,11 @@ SFB.sendHelp = function (pid) {
   const lines = [
     "SNIPE FOR BRAINROTS — snipe brainrots down the lane, roll dice, fill your pen!",
     "Shoot beasts within your Range gates. Dice multiply Luck -> sizes + mutations.",
-    "Stand on your dummy circle to auto-train Range every 0.5s.",
-    "Commands: !help !stats !board !equipbest !selldup !sellall !farm !frost !egg",
+    "Catches go to the BACKPACK. EQUIP BEST (Shop) fills the pen; E/right-click a pen animal to PICK UP.",
+    "Stand on your dummy circle to auto-train Range every 0.5s. Sell price = 60s of pen income.",
+    "Blizzards freeze 3 zones - Frost Moths drop Frost Shards for the Frost Machine (Snow biome).",
+    "Commands: !help !stats !board !equipbest !selldup !sellall !farm !egg !chest",
+    "!frost 1k|2k|5k (spend shards to freeze your best backpack brainrot)",
     "!buy <sidekick|bandit|thumper|prairie|talon|bushwhacker|ridgeback|longhorn|riptide|glacier|stormcaller|venomfang|hexblade|overdrive|magmacore|sunspear|phoenix|dragonborne|voidreaper|celestial|abductor>",
     "!dummy (buy next dummy) · !code <code>",
   ];
@@ -46,7 +53,9 @@ SFB.sendStats = function (pid) {
   SFB.send(pid, "Cash $" + SFB.fmt$(st.coins) + " | Range " + SFB.fmt(SFB.effectiveRange(st)) +
     " (" + SFB.fmt(st.range) + " base) | Gun " + gun.name + " (" + SFB.rngCore.diceLabel(gun) + ")" +
     " | Pen $" + SFB.fmt$(SFB.penIncome(st)) + "/s (" + SFB.placedCount(st) + "/" + SFB.penSlotsOf(st) + " slots, Farm Lv " + st.farmLevel + ")" +
-    " | Backpack " + st.instances.length + " | Index " + seenCount + "/168" +
+    " | Backpack " + st.instances.length + " | Shards " + (st.frostShards || 0).toLocaleString() +
+    " (tries " + (st.frostTries || 0) + ", boost tokens " + (st.frostBoostTokens || 0) + ") | Lucky Snipes " + (st.luckySnipes || 0) +
+    " | Index " + seenCount + "/168" +
     " | Trails +" + b.cashPct + "% cash +" + b.rangePct + "% Range" +
     " | Captures " + st.stats.captures, "#FFFFFF");
 };

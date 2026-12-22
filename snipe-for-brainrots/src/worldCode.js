@@ -6,6 +6,9 @@ SFB.safe("setMaxPlayers", () => {
 });
 SFB._nextGoldenSunTick = SFB.cfg.goldenSunEveryTicks;
 SFB._goldenSunWasActive = false;
+SFB._nextBlizzardTick = SFB.cfg.blizzardOffsetTicks;
+SFB._blizzardWasActive = false;
+SFB._pickUpAt = new Map(); // pid -> tickCount (AltAction repeats while held)
 
 onPlayerJoin = (pid) => {
   try {
@@ -69,6 +72,33 @@ onPlayerKilledMob = (pid, mobId, damageDealt, withItem) => {
   catch (e) { SFB.lastError = "onPlayerKilledMob:" + e.message; }
 };
 
+/* PICK UP (SFA): E/right-click a placed pen animal to send it back to the
+ * backpack. AltAction repeats every ~50-150ms while held, so debounce. */
+onPlayerAltAction = (pid, _x, _y, _z, _block, targetEId) => {
+  try {
+    if (!targetEId) return;
+    const last = SFB._pickUpAt.get(pid) || -9999;
+    if (SFB.tickCount - last < 10) return;
+    SFB._pickUpAt.set(pid, SFB.tickCount);
+    if (!SFB.cloneOwner || SFB.cloneOwner.get(targetEId) !== pid) return;
+    const mine = SFB.clones.get(pid);
+    if (!mine) return;
+    let uid = null;
+    for (const [u, mid] of mine.entries()) if (mid === targetEId) { uid = u; break; }
+    if (!uid) return;
+    const st = SFB.loadState(pid);
+    const inst = st.instances.find((i) => i.uid === uid);
+    if (!inst || !inst.placed) return;
+    inst.placed = false;
+    const sp = SFB.speciesById[inst.speciesId];
+    SFB.send(pid, "Picked up " + (sp ? sp.name : "animal") + " (backpack). Equip Best places your best lineup.", "#FFFFFF");
+    SFB.saveState(pid);
+    if (SFB.refreshPenClones) SFB.refreshPenClones(pid);
+    if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+    if (SFB.updateHud) SFB.updateHud(pid);
+  } catch (e) { SFB.lastError = "onPlayerAltAction:" + e.message; }
+};
+
 onPlayerBoughtShopItem = (pid, categoryKey, itemKey, item, userInput) => {
   try { return SFB.handleShopBought(pid, categoryKey, itemKey) ? true : false; }
   catch (e) { SFB.lastError = "onPlayerBoughtShopItem:" + e.message; return false; }
@@ -90,7 +120,8 @@ onPlayerChat = (pid, message) => {
     else if (cmd === "buy") SFB.buyGun(pid, arg.toLowerCase());
     else if (cmd === "dummy") SFB.buyNextDummy(pid);
     else if (cmd === "farm" || cmd === "buyslot") SFB.buyFarmLevel(pid);
-    else if (cmd === "frost") SFB.frostAttempt(pid);
+    else if (cmd === "frost") SFB.frostAttempt(pid, arg || "1k");
+    else if (cmd === "chest") SFB.claimFreeChest(pid);
     else if (cmd === "egg") SFB.buyScaledEgg(pid);
     else if (cmd === "code") {
       const st = SFB.loadState(pid);
@@ -170,6 +201,18 @@ tick = () => {
       if (!active && SFB.tickCount >= SFB._nextGoldenSunTick) {
         SFB._goldenSunUntilTick = SFB.tickCount + SFB.cfg.goldenSunDurationTicks;
         SFB._nextGoldenSunTick = SFB._goldenSunUntilTick + SFB.cfg.goldenSunEveryTicks;
+      }
+      // Blizzard schedule (SFA: 30 min cycle offset from Golden Sun, 5 min).
+      if (SFB.blizzardActive) {
+        const bliz = SFB.blizzardActive();
+        if (bliz && !SFB._blizzardWasActive) SFB.startBlizzard();
+        else if (!bliz && SFB._blizzardWasActive) SFB.endBlizzard();
+        SFB._blizzardWasActive = bliz;
+        if (!bliz && SFB.tickCount >= SFB._nextBlizzardTick) {
+          SFB._blizzardUntilTick = SFB.tickCount + SFB.cfg.blizzardDurationTicks;
+          SFB._nextBlizzardTick = SFB._blizzardUntilTick + SFB.cfg.blizzardEveryTicks;
+        }
+        if (SFB.maintainMoths) SFB.maintainMoths(false);
       }
     }
     if (SFB.tickCount % 200 === 0) {

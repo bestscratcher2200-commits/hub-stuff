@@ -16,18 +16,24 @@ const SFB = {
 };
 
 SFB.cfg = {
-  maxPlayersSoft: 12,
-  maxPlayersHard: 16,
+  maxPlayersSoft: 6, // SFA servers hold six players
+  maxPlayersHard: 6,
   floorY: 81, // entities stand at y ~= 81.5 on blocks placed at y=80
   entY: 81.5,
   startCoins: 0,
   startRange: 0,
   // --- economy (SFA literals) ---
   backpackCap: 1000,
-  sellSecondsWorth: 60, // sell price = 60s of that animal's pen income (SFA formula unpublished; tuned)
+  sellSecondsWorth: 60, // sell price = 60s of pen income (SFA-verified)
   scaledEggCost: 10000000, // Bloxd adaptation: SFA sells Scaled Eggs for Robux
-  frostCostMult: 25, // Frost Machine attempt costs 25x the animal's base income
-  frostChance: 0.25,
+  // Frost Machine shard tiers (SFA): spend 1K/2K/5K shards for x1/x2/x5 chance.
+  frostTiers: [
+    { key: "1k", shards: 1000, mult: 1 },
+    { key: "2k", shards: 2000, mult: 2 },
+    { key: "5k", shards: 5000, mult: 5 },
+  ],
+  freeChestCooldownSec: 600, // Gun Shop free chest: 2x Training 10 min (SFA)
+  freeChestBoostSec: 600,
   offlineRate: 0.0334, // 3.34% of active pen rate (SFA)
   offlineDelaySec: 60, // accrual starts after 60s away (SFA)
   offlineCapSec: 86400, // 24h cap (SFA)
@@ -42,9 +48,18 @@ SFB.cfg = {
   beastsPerZone: 2,
   beastMaxAgeTicks: 18000,
   penDisplayCap: 12,
-  farmBaseCost: 5000,
-  farmCostGrowth: 6,
+  // Pen capacity costs (SFA paw-sign ladder): 8->10 $20K, 10->12 $40M,
+  // 12->14 $50B, 14->16 $30T, 16->18 $10Qa; extrapolated x300 beyond.
+  farmCosts: [20000, 40000000, 50000000000, 30000000000000, 10000000000000000],
+  farmCostGrowthBeyond: 300,
   farmMaxLevel: 20,
+  // Blizzard weather (SFA): every 30 min for 5 min, 3 zones frozen, Frost
+  // Moths drop Frost Shards. Offset half a cycle from Golden Sun.
+  blizzardEveryTicks: 36000,
+  blizzardDurationTicks: 6000,
+  blizzardOffsetTicks: 18000,
+  blizzardFrozenZones: 3,
+  mothsPerFrozenZone: 2,
   lanes: [-8, 0, 8], // 3 hunting lanes (SFA)
   laneHalfWidth: 13,
   // --- sizes: base odds are "1 in X" at luck 1; effective odds divide by luck^0.3 ---
