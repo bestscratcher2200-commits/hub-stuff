@@ -1532,8 +1532,15 @@ SFB.ensureWorldBuilt = function () {
   const R = SFB._rect;
   const Y = 80; // floor block layer (entities stand at entY 81.5)
   const plank = ["Jungle Wood Planks", "Oak Planks", "Stone Bricks"];
-  // Safety net + underlayer across the whole footprint (no void edges).
-  R(-34, 60, -70, 268, 60, 70, ["Bedrock"]);
+  // Grounded foundation: bedrock cap + stone skirt walls down to y=2 +
+  // underlayer. In a superflat world the terrain sits far below y=80; the
+  // skirt makes the slab a solid mesa instead of a floating island (any
+  // buried portion is simply underground). Sealed box: no void edges.
+  R(-34, 1, -70, 268, 1, 70, ["Bedrock"]);
+  R(-34, 2, -70, -34, Y - 2, 70, ["Stone"]);
+  R(268, 2, -70, 268, Y - 2, 70, ["Stone"]);
+  R(-34, 2, -70, 268, Y - 2, -70, ["Stone"]);
+  R(-34, 2, 70, 268, Y - 2, 70, ["Stone"]);
   R(-34, Y - 1, -70, 268, Y - 1, 70, ["Stone"]);
   // Zone floors, lane strips, divider accent strips.
   for (const z of SFB.cfg.zones) {

@@ -544,7 +544,8 @@ console.log("[texture pack force + HUD compass/rightinfo]");
   const has = (x1, y, z1, x2, z2, name) => rects.some((r) =>
     r.a[0] === x1 && r.a[1] === y && r.a[2] === z1 && r.b[0] === x2 && r.b[2] === z2 &&
     (name === undefined || r.name === name));
-  check("bedrock safety net at y=60", has(-34, 60, -70, 268, 70));
+  check("bedrock cap at y=1", has(-34, 1, -70, 268, 70));
+  check("grounded skirt walls y2..78 (superflat-proof)", has(-34, 2, -70, -34, 70, "Stone") && has(268, 2, -70, 268, 70, "Stone"));
   check("underlayer at y=79 Stone", has(-34, 79, -70, 268, 70, "Stone"));
   check("farm floor Grass Block x6..19", has(6, 80, -24, 19, 24, "Grass Block"));
   check("snow floor Snow x76..89", has(76, 80, -24, 89, 24, "Snow"));
