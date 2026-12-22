@@ -42,8 +42,8 @@ SFB.equipGunSilent = function (pid, st) {
   SFB.safe("giveGunJoin", () => {
     if (SFB.hasApi("giveItem")) api.giveItem(pid, gun.item, 1, { customDisplayName: gun.name });
   });
-  SFB.safe("starterArrows", () => {
-    if (SFB.hasApi("setItemSlot")) api.setItemSlot(pid, 45, "Arrow", 999);
+  SFB.safe("starterAmmo", () => {
+    if (SFB.hasApi("giveItem") && gun.ammoItem) api.giveItem(pid, gun.ammoItem, gun.ammoCount || 300);
   });
 };
 

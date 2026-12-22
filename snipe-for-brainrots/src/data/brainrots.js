@@ -1,8 +1,8 @@
 /* Brainrot roster — 40 ORIGINAL creatures (8 per zone, like the Roblox
  * Animal Index) invented for this game. No canonical brainrot characters,
- * names or artwork are used. `mob` is a Bloxd mob type string of the kind
- * accepted by Eldoria's spawn service (src/data/mobs.js in this repo);
- * verify each string in your draft world (Phase 0 checklist in README).
+ * names or artwork are used. `mob` is a Bloxd mob type verified against
+ * the official MOB_SETTINGS list (Bloxdy/code-api, 2026-12-22); zone
+ * variations below are also from that list (attemptSpawnMob opts.variation).
  * `chance` is the base 1-in-X rarity of a capture (Aura RNG model). */
 const SFB_ROSTER_RAW = [
   // zone, id, name, mob type, chance
@@ -18,7 +18,7 @@ const SFB_ROSTER_RAW = [
   ["desert", "cammello_cannone", "Cammello Cannone", "Cave Golem", 20],
   ["desert", "scorpione_dj", "Scorpione DJ", "Scorpion", 50],
   ["desert", "serpente_spaghetti", "Serpente Spaghetti", "Stalker", 120],
-  ["desert", "fennec_fotografo", "Fennec Fotografo", "Wolf", 300],
+  ["desert", "fennec_fotografo", "Fennec Fotografo", "Desert Fennec", 300],
   ["desert", "avvoltoio_vip", "Avvoltoio VIP", "Skeleton", 800],
   ["desert", "geco_granata", "Geco Granata", "Slime", 2000],
   ["desert", "tartaruga_tank", "Tartaruga Tank", "Cave Golem", 5000],
@@ -27,7 +27,7 @@ const SFB_ROSTER_RAW = [
   ["snow", "pinguino_chef", "Pinguino Chef", "Lil Knight", 200],
   ["snow", "orso_pancake", "Orso Pancake", "Bear", 500],
   ["snow", "foca_fisarmonica", "Foca Fisarmonica", "Slime", 1200],
-  ["snow", "mammut_moto", "Mammut Moto", "Cave Golem", 3000],
+  ["snow", "mammut_moto", "Mammut Moto", "Frost Golem", 3000],
   ["snow", "gufo_ghiacciolo", "Gufo Ghiacciolo", "Skeleton", 8000],
   ["snow", "renna_razzo", "Renna Razzo", "Wolf", 20000],
   ["snow", "yeti_yogurt", "Yeti Yogurt", "Bear", 50000],
@@ -35,7 +35,7 @@ const SFB_ROSTER_RAW = [
 
   ["volcano", "draghetto_damasco", "Draghetto Damasco", "Stalker", 2000],
   ["volcano", "fenice_frittata", "Fenice Frittata", "Skeleton", 5000],
-  ["volcano", "golem_gelato", "Golem Gelato", "Cave Golem", 12000],
+  ["volcano", "golem_gelato", "Golem Gelato", "Magma Golem", 12000],
   ["volcano", "salamandra_sax", "Salamandra Sax", "Scorpion", 30000],
   ["volcano", "vulcano_violino", "Vulcano Violino", "Slime", 80000],
   ["volcano", "basalto_ballerino", "Basalto Ballerino", "Zombie", 200000],
@@ -43,12 +43,12 @@ const SFB_ROSTER_RAW = [
   ["volcano", "fenomeno_fiammifero", "Fenomeno Fiammifero", "Bear", 1000000],
 
   ["cosmic", "astronave_anatra", "Astronave Anatra", "Wolf", 20000],
-  ["cosmic", "galassia_gatto", "Galassia Gatto", "Stalker", 50000],
+  ["cosmic", "galassia_gatto", "Galassia Gatto", "Wildcat", 50000],
   ["cosmic", "nebulosa_nocciola", "Nebulosa Nocciola", "Slime", 120000],
   ["cosmic", "quasar_quokka", "Quasar Quokka", "Lil Knight", 300000],
   ["cosmic", "pulsar_pollo", "Pulsar Pollo", "Skeleton", 800000],
   ["cosmic", "supernova_salmone", "Supernova Salmone", "Zombie", 2000000],
-  ["cosmic", "buco_nero_bisonte", "Buco Nero Bisonte", "Cave Golem", 10000000],
+  ["cosmic", "buco_nero_bisonte", "Buco Nero Bisonte", "Spirit Golem", 10000000],
   ["cosmic", "vacca_void_galattica", "Vacca Void Galattica", "Bear", 100000000],
 ];
 
@@ -61,6 +61,20 @@ for (const sp of SFB.species) SFB.speciesById[sp.id] = sp;
 SFB.zonePool = function (zoneId) {
   return SFB.species.filter((s) => s.zone === zoneId);
 };
+
+/* Zone-flavored mob variations (verified in MOB_SETTINGS.md):
+ * desert wolves go brown, snow wolves white, cosmic stalkers void... */
+SFB.variationFor = function (zoneId, mobType) {
+  const table = {
+    desert: { Wolf: "brown", "Cave Golem": "iron" },
+    snow: { Wolf: "white", Stalker: "frost" },
+    volcano: { Stalker: "crimson", "Cave Golem": "corrupted" },
+    cosmic: { Stalker: "void", Wolf: "spectral", Wildcat: "black" },
+  };
+  const byMob = table[zoneId];
+  return byMob && byMob[mobType] ? byMob[mobType] : null;
+};
+
 SFB.gunById = function (id) {
   return SFB.cfg.guns.find((g) => g.id === id) || SFB.cfg.guns[0];
 };

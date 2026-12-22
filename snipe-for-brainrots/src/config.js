@@ -82,24 +82,29 @@ for (const zn of SFB.cfg.zones) {
 }
 
 // Training dummies (Roblox: Wood +1 -> Pirate +25 -> Gold...). gain = Range/shot.
+// Shop icons use verified ITEM_NAMES entries ("Stone"/"Block of Diamond"
+// are blocks, not items — swapped 2026-12-22 during docs verification).
 SFB.cfg.dummies = [
   { id: "wood", name: "Wood Dummy", gain: 1, cost: 0, image: "Stick" },
-  { id: "stone", name: "Stone Dummy", gain: 3, cost: 150, image: "Stone" },
+  { id: "stone", name: "Stone Dummy", gain: 3, cost: 150, image: "Stone Pickaxe" },
   { id: "iron", name: "Iron Dummy", gain: 6, cost: 1200, image: "Iron Bar" },
   { id: "gold", name: "Gold Dummy", gain: 12, cost: 8000, image: "Gold Bar" },
   { id: "crystal", name: "Crystal Dummy", gain: 25, cost: 60000, image: "Diamond" },
-  { id: "void", name: "Void Dummy", gain: 50, cost: 400000, image: "Block of Diamond" },
+  { id: "void", name: "Void Dummy", gain: 50, cost: 400000, image: "Diamond Sword" },
 ];
 
 // Guns: dice drive the capture Luck roll. dice entries: "normal" | "golden" | "rainbow".
+// Item names verified against the official ITEM_NAMES list (Bloxdy/code-api,
+// 2026-12-22): bows/crossbows are material-prefixed; firearms marked
+// |RequiresAmmo consume the "Ammo" item, bows/crossbows consume "Arrow".
 SFB.cfg.guns = [
-  { id: "bow", name: "Starter Bow", item: "Bow", cost: 0, damage: 1, dice: ["normal"] },
-  { id: "crossbow", name: "Crossbow", item: "Crossbow", cost: 1500, damage: 2, dice: ["golden"] },
-  { id: "m1911", name: "M1911", item: "M1911", cost: 8000, damage: 3, dice: ["normal", "golden"] },
-  { id: "mp40", name: "MP40", item: "MP40", cost: 40000, damage: 2, dice: ["golden", "golden"] },
-  { id: "m16", name: "M16", item: "M16", cost: 200000, damage: 4, dice: ["golden", "golden", "rainbow"] },
-  { id: "ak47", name: "AK-47", item: "AK-47", cost: 1000000, damage: 5, dice: ["golden", "rainbow", "rainbow"] },
-  { id: "voidlance", name: "Void Lance", item: "Crossbow", cost: 6000000, damage: 8, dice: ["rainbow", "rainbow", "rainbow"] },
+  { id: "bow", name: "Starter Bow", item: "Wood Bow", cost: 0, damage: 1, dice: ["normal"], ammoItem: "Arrow", ammoCount: 999 },
+  { id: "crossbow", name: "Crossbow", item: "Iron Crossbow", cost: 1500, damage: 2, dice: ["golden"], ammoItem: "Arrow", ammoCount: 999 },
+  { id: "m1911", name: "M1911", item: "M1911", cost: 8000, damage: 3, dice: ["normal", "golden"], ammoItem: "Ammo", ammoCount: 300 },
+  { id: "mp40", name: "MP40", item: "MP40", cost: 40000, damage: 2, dice: ["golden", "golden"], ammoItem: "Ammo", ammoCount: 300 },
+  { id: "m16", name: "M16", item: "M16", cost: 200000, damage: 4, dice: ["golden", "golden", "rainbow"], ammoItem: "Ammo", ammoCount: 300 },
+  { id: "ak47", name: "AK-47", item: "AK-47", cost: 1000000, damage: 5, dice: ["golden", "rainbow", "rainbow"], ammoItem: "Ammo", ammoCount: 300 },
+  { id: "voidlance", name: "Void Lance", item: "Astral Crossbow", cost: 6000000, damage: 8, dice: ["rainbow", "rainbow", "rainbow"], ammoItem: "Arrow", ammoCount: 999 },
 ];
 SFB.cfg.penSlotCosts = [5000, 25000, 100000, 400000, 2000000]; // slots 4..8
 SFB.cfg.startPenSlots = 3;

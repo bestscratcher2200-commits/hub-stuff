@@ -75,7 +75,7 @@ SFB.renderShopForPlayer = function (pid) {
   // --- Pen & Stats ---
   const nz = SFB.nextZone(st);
   SFB.shopTile(pid, SFB.CAT.pen, "pen_info", {
-    image: "Block of Emerald", canBuy: false, sortPriority: 1000,
+    image: "Diamond", canBuy: false, sortPriority: 1000,
     customTitle: "Pen income: " + SFB.fmt(SFB.penIncome(st)) + " coins/s",
     description: "Slots " + st.penSlots + " | Captures " + st.stats.captures +
       " | Best longshot " + st.stats.bestLongshot + " blocks" +
@@ -91,7 +91,7 @@ SFB.renderShopForPlayer = function (pid) {
   const slotCost = SFB.cfg.penSlotCosts[st.penSlots - SFB.cfg.startPenSlots];
   if (slotCost !== undefined) {
     SFB.shopTile(pid, SFB.CAT.pen, "buy_slot", {
-      image: "Chest", canBuy: coins >= slotCost, sortPriority: 890,
+      image: "Gold Coin", canBuy: coins >= slotCost, sortPriority: 890,
       customTitle: "Buy Pen Slot (" + (st.penSlots + 1) + ")",
       description: "Each placed brainrot prints coins every second.",
       buyButtonText: "Buy " + SFB.fmt(slotCost),
@@ -120,7 +120,7 @@ SFB.renderShopForPlayer = function (pid) {
     buyButtonText: "Sell " + SFB.fmt(backpackValue),
   });
   SFB.shopTile(pid, SFB.CAT.sell, "sell_all", {
-    image: "Block of Gold", canBuy: backpackCount > 0, sortPriority: 890,
+    image: "Diamond", canBuy: backpackCount > 0, sortPriority: 890,
     customTitle: "Sell All Backpack",
     description: "Clears the backpack for coins.",
     buyButtonText: "Sell All",
@@ -134,6 +134,9 @@ SFB.equipGun = function (pid, gunId) {
   if (st.ownedGuns.indexOf(gun.id) < 0) return false;
   st.gunId = gun.id;
   SFB.safe("giveGun", () => { if (SFB.hasApi("giveItem")) api.giveItem(pid, gun.item, 1, { customDisplayName: gun.name }); });
+  // Firearms are tagged |RequiresAmmo in ITEM_NAMES — a gun with no Ammo
+  // can't fire. Top up the gun's ammo item (Arrow for bows/crossbows).
+  SFB.safe("giveAmmo", () => { if (SFB.hasApi("giveItem") && gun.ammoItem) api.giveItem(pid, gun.ammoItem, gun.ammoCount || 300); });
   SFB.send(pid, gun.name + " equipped (" + SFB.diceLabel(gun) + ")", "#FACC15");
   SFB.saveState(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);

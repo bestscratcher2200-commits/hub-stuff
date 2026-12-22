@@ -42,19 +42,25 @@ Sell Brainrots) mirrors the same actions.
 
 ## Phase 0 validation (do these in your draft world first)
 
-1. **Too-Far return-0**: shoot a beast beyond your Range with `!debugbeastfar`.
-   Expect the TOO FAR message and no capture. If Bloxd still applies damage
-   weirdly, apply the beast's `invulnerableTo` — see failed attempts log.
-2. **Mob type strings**: `attemptSpawnMob` types come from Eldoria's roster
-   (`Slime`, `Cow`, `Wolf`, `Zombie`, `Skeleton`, `Stalker`, `Lil Knight`,
-   `Scorpion`, `Cave Golem`, `Bear`). If a type is rejected, swap it in
-   `src/data/brainrots.js` for a valid one — spawn failure logs to `SFB.lastError`.
-3. **Waypoint walking**: beasts should patrol their zone rectangle
-   (`walkingToPosition` + sampling). If AI state differs, that's the first bug to fix.
-4. **Gun projectile range**: bow/arrows and the M1911/MP40/M16/AK-47 items
-   (Peekaboo/Lucky's World sets) — confirm shots resolve at 80–200 blocks.
-5. **Shop tiles**: open the shop; categories Guns/Dummies/Pen/Sell should list
-   with buy buttons. Purchases route through `onPlayerBoughtShopItem`.
+Verified against the official Code API source (Bloxdy/code-api) on
+2026-12-22 — see [TOOLING.md](TOOLING.md) for the full audit:
+
+1. **Too-Far gate**: ✅ docs-verified. `onPlayerDamagingMob` returning
+   `"preventDamage"` blocks the hit (CALLBACKS.md). Live-check anyway with
+   `!debugbeastfar`: expect the TOO FAR message and no capture.
+2. **Mob types + variations**: ✅ verified — every roster type is in
+   MOB_SETTINGS (`Slime`, `Desert Fennec`, `Frost Golem`, `Magma Golem`,
+   `Spirit Golem`, `Wildcat`, …) and zone variations are applied at spawn.
+   Still live-check that spawns succeed (spawn protection can null them).
+3. **Gun item names + ammo**: ✅ verified in ITEM_NAMES (`Wood Bow`,
+   `Iron Crossbow`, `Astral Crossbow`, `M1911`, `MP40`, `M16`, `AK-47`;
+   firearms consume `Ammo`, bows/crossbows `Arrow` — auto-topped-up).
+4. **Shop spec**: ✅ field names verified (`customTitle`, `buyButtonText`,
+   `canBuy`, … in the ShopItem type). Live-check tile rendering + purchases.
+5. **Still live-only**: waypoint walking feel (`walkingToPosition` +
+   sampling), projectile resolution at 80–280 blocks, nametag rendering on
+   mobs, dummy respawn distance vs Spawn Protection. Check `!err` after
+   anything odd — failures log to `SFB.lastError`.
 
 ## Publish checklist
 
@@ -89,6 +95,7 @@ src/worldCode.js         entry callbacks only
 tools/build.mjs          bundle src/ -> world-code.js
 tools/test.mjs           mock-Bloxd logic tests (join, train, capture, economy)
 MAP-BUILD.md             exact block layout the code expects
+TOOLING.md               how each Bloxd tool/link applies to this project (+ API audit)
 ```
 
 Dependencies/reuse: Aura RNG pricing+RNG (`aura-RNG/src/core`), C0NVICT

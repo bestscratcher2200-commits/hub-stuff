@@ -1,7 +1,7 @@
 /* Capture flow: dummy training + beast sniping.
  * Hook mirrors C0NVICT: onPlayerDamagingMob(playerId, mobId, damageDealt,
- * withItem, damagerDbId) may return a modified damage number. Returning 0
- * is our Too-Far gate (validate live in Phase 0 — see README). */
+ * withItem, damagerDbId) may return "preventDamage" or a damage number.
+ * "preventDamage" is our Too-Far gate (docs-verified in CALLBACKS.md). */
 SFB.lastTooFarAt = new Map(); // pid -> tickCount (chat throttle)
 
 SFB.trainDummy = function (pid, slot) {
@@ -93,7 +93,9 @@ SFB.handleDamagingMob = function (pid, mobId, damageDealt, withItem) {
       const nz = SFB.nextZone(st);
       SFB.send(pid, "TOO FAR — Range " + SFB.fmt(st.range) + (nz ? " (next: " + nz.name + " at " + nz.gate + ")" : ""), "#F87171");
     }
-    return 0;
+    // Docs-verified (CALLBACKS.md): "preventDamage" stops the hit entirely;
+    // a numeric 0 would deal 0 damage but could still knock/aggro the beast.
+    return "preventDamage";
   }
 
   beast.captured = true;

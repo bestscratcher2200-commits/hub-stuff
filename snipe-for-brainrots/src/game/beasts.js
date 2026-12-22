@@ -46,10 +46,13 @@ SFB.spawnBeast = function (zoneId, opts) {
   if (!pool.length) return null;
   const species = opts.species || pool[Math.floor(SFB.rng() * pool.length)];
   const start = zone.waypoints[0];
-  const mobId = SFB.safe("spawnBeast", () => api.attemptSpawnMob(species.mob, start[0], start[1], start[2], {
+  const spawnOpts = {
     playSoundOnSpawn: false,
     physicsOpts: { width: 1, height: 1, collidesEntities: false },
-  }), null);
+  };
+  const variation = SFB.variationFor ? SFB.variationFor(zone.id, species.mob) : null;
+  if (variation) spawnOpts.variation = variation;
+  const mobId = SFB.safe("spawnBeast", () => api.attemptSpawnMob(species.mob, start[0], start[1], start[2], spawnOpts), null);
   if (mobId === null || mobId === undefined) return null;
   const beast = {
     mobId, zoneId: zone.id, speciesId: species.id,

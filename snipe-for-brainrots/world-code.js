@@ -85,24 +85,29 @@ for (const zn of SFB.cfg.zones) {
 }
 
 // Training dummies (Roblox: Wood +1 -> Pirate +25 -> Gold...). gain = Range/shot.
+// Shop icons use verified ITEM_NAMES entries ("Stone"/"Block of Diamond"
+// are blocks, not items — swapped 2026-12-22 during docs verification).
 SFB.cfg.dummies = [
   { id: "wood", name: "Wood Dummy", gain: 1, cost: 0, image: "Stick" },
-  { id: "stone", name: "Stone Dummy", gain: 3, cost: 150, image: "Stone" },
+  { id: "stone", name: "Stone Dummy", gain: 3, cost: 150, image: "Stone Pickaxe" },
   { id: "iron", name: "Iron Dummy", gain: 6, cost: 1200, image: "Iron Bar" },
   { id: "gold", name: "Gold Dummy", gain: 12, cost: 8000, image: "Gold Bar" },
   { id: "crystal", name: "Crystal Dummy", gain: 25, cost: 60000, image: "Diamond" },
-  { id: "void", name: "Void Dummy", gain: 50, cost: 400000, image: "Block of Diamond" },
+  { id: "void", name: "Void Dummy", gain: 50, cost: 400000, image: "Diamond Sword" },
 ];
 
 // Guns: dice drive the capture Luck roll. dice entries: "normal" | "golden" | "rainbow".
+// Item names verified against the official ITEM_NAMES list (Bloxdy/code-api,
+// 2026-12-22): bows/crossbows are material-prefixed; firearms marked
+// |RequiresAmmo consume the "Ammo" item, bows/crossbows consume "Arrow".
 SFB.cfg.guns = [
-  { id: "bow", name: "Starter Bow", item: "Bow", cost: 0, damage: 1, dice: ["normal"] },
-  { id: "crossbow", name: "Crossbow", item: "Crossbow", cost: 1500, damage: 2, dice: ["golden"] },
-  { id: "m1911", name: "M1911", item: "M1911", cost: 8000, damage: 3, dice: ["normal", "golden"] },
-  { id: "mp40", name: "MP40", item: "MP40", cost: 40000, damage: 2, dice: ["golden", "golden"] },
-  { id: "m16", name: "M16", item: "M16", cost: 200000, damage: 4, dice: ["golden", "golden", "rainbow"] },
-  { id: "ak47", name: "AK-47", item: "AK-47", cost: 1000000, damage: 5, dice: ["golden", "rainbow", "rainbow"] },
-  { id: "voidlance", name: "Void Lance", item: "Crossbow", cost: 6000000, damage: 8, dice: ["rainbow", "rainbow", "rainbow"] },
+  { id: "bow", name: "Starter Bow", item: "Wood Bow", cost: 0, damage: 1, dice: ["normal"], ammoItem: "Arrow", ammoCount: 999 },
+  { id: "crossbow", name: "Crossbow", item: "Iron Crossbow", cost: 1500, damage: 2, dice: ["golden"], ammoItem: "Arrow", ammoCount: 999 },
+  { id: "m1911", name: "M1911", item: "M1911", cost: 8000, damage: 3, dice: ["normal", "golden"], ammoItem: "Ammo", ammoCount: 300 },
+  { id: "mp40", name: "MP40", item: "MP40", cost: 40000, damage: 2, dice: ["golden", "golden"], ammoItem: "Ammo", ammoCount: 300 },
+  { id: "m16", name: "M16", item: "M16", cost: 200000, damage: 4, dice: ["golden", "golden", "rainbow"], ammoItem: "Ammo", ammoCount: 300 },
+  { id: "ak47", name: "AK-47", item: "AK-47", cost: 1000000, damage: 5, dice: ["golden", "rainbow", "rainbow"], ammoItem: "Ammo", ammoCount: 300 },
+  { id: "voidlance", name: "Void Lance", item: "Astral Crossbow", cost: 6000000, damage: 8, dice: ["rainbow", "rainbow", "rainbow"], ammoItem: "Arrow", ammoCount: 999 },
 ];
 SFB.cfg.penSlotCosts = [5000, 25000, 100000, 400000, 2000000]; // slots 4..8
 SFB.cfg.startPenSlots = 3;
@@ -166,9 +171,9 @@ SFB.tierOf = function (chance) {
 // ===== src/data/brainrots.js =====
 /* Brainrot roster — 40 ORIGINAL creatures (8 per zone, like the Roblox
  * Animal Index) invented for this game. No canonical brainrot characters,
- * names or artwork are used. `mob` is a Bloxd mob type string of the kind
- * accepted by Eldoria's spawn service (src/data/mobs.js in this repo);
- * verify each string in your draft world (Phase 0 checklist in README).
+ * names or artwork are used. `mob` is a Bloxd mob type verified against
+ * the official MOB_SETTINGS list (Bloxdy/code-api, 2026-12-22); zone
+ * variations below are also from that list (attemptSpawnMob opts.variation).
  * `chance` is the base 1-in-X rarity of a capture (Aura RNG model). */
 const SFB_ROSTER_RAW = [
   // zone, id, name, mob type, chance
@@ -184,7 +189,7 @@ const SFB_ROSTER_RAW = [
   ["desert", "cammello_cannone", "Cammello Cannone", "Cave Golem", 20],
   ["desert", "scorpione_dj", "Scorpione DJ", "Scorpion", 50],
   ["desert", "serpente_spaghetti", "Serpente Spaghetti", "Stalker", 120],
-  ["desert", "fennec_fotografo", "Fennec Fotografo", "Wolf", 300],
+  ["desert", "fennec_fotografo", "Fennec Fotografo", "Desert Fennec", 300],
   ["desert", "avvoltoio_vip", "Avvoltoio VIP", "Skeleton", 800],
   ["desert", "geco_granata", "Geco Granata", "Slime", 2000],
   ["desert", "tartaruga_tank", "Tartaruga Tank", "Cave Golem", 5000],
@@ -193,7 +198,7 @@ const SFB_ROSTER_RAW = [
   ["snow", "pinguino_chef", "Pinguino Chef", "Lil Knight", 200],
   ["snow", "orso_pancake", "Orso Pancake", "Bear", 500],
   ["snow", "foca_fisarmonica", "Foca Fisarmonica", "Slime", 1200],
-  ["snow", "mammut_moto", "Mammut Moto", "Cave Golem", 3000],
+  ["snow", "mammut_moto", "Mammut Moto", "Frost Golem", 3000],
   ["snow", "gufo_ghiacciolo", "Gufo Ghiacciolo", "Skeleton", 8000],
   ["snow", "renna_razzo", "Renna Razzo", "Wolf", 20000],
   ["snow", "yeti_yogurt", "Yeti Yogurt", "Bear", 50000],
@@ -201,7 +206,7 @@ const SFB_ROSTER_RAW = [
 
   ["volcano", "draghetto_damasco", "Draghetto Damasco", "Stalker", 2000],
   ["volcano", "fenice_frittata", "Fenice Frittata", "Skeleton", 5000],
-  ["volcano", "golem_gelato", "Golem Gelato", "Cave Golem", 12000],
+  ["volcano", "golem_gelato", "Golem Gelato", "Magma Golem", 12000],
   ["volcano", "salamandra_sax", "Salamandra Sax", "Scorpion", 30000],
   ["volcano", "vulcano_violino", "Vulcano Violino", "Slime", 80000],
   ["volcano", "basalto_ballerino", "Basalto Ballerino", "Zombie", 200000],
@@ -209,12 +214,12 @@ const SFB_ROSTER_RAW = [
   ["volcano", "fenomeno_fiammifero", "Fenomeno Fiammifero", "Bear", 1000000],
 
   ["cosmic", "astronave_anatra", "Astronave Anatra", "Wolf", 20000],
-  ["cosmic", "galassia_gatto", "Galassia Gatto", "Stalker", 50000],
+  ["cosmic", "galassia_gatto", "Galassia Gatto", "Wildcat", 50000],
   ["cosmic", "nebulosa_nocciola", "Nebulosa Nocciola", "Slime", 120000],
   ["cosmic", "quasar_quokka", "Quasar Quokka", "Lil Knight", 300000],
   ["cosmic", "pulsar_pollo", "Pulsar Pollo", "Skeleton", 800000],
   ["cosmic", "supernova_salmone", "Supernova Salmone", "Zombie", 2000000],
-  ["cosmic", "buco_nero_bisonte", "Buco Nero Bisonte", "Cave Golem", 10000000],
+  ["cosmic", "buco_nero_bisonte", "Buco Nero Bisonte", "Spirit Golem", 10000000],
   ["cosmic", "vacca_void_galattica", "Vacca Void Galattica", "Bear", 100000000],
 ];
 
@@ -227,6 +232,20 @@ for (const sp of SFB.species) SFB.speciesById[sp.id] = sp;
 SFB.zonePool = function (zoneId) {
   return SFB.species.filter((s) => s.zone === zoneId);
 };
+
+/* Zone-flavored mob variations (verified in MOB_SETTINGS.md):
+ * desert wolves go brown, snow wolves white, cosmic stalkers void... */
+SFB.variationFor = function (zoneId, mobType) {
+  const table = {
+    desert: { Wolf: "brown", "Cave Golem": "iron" },
+    snow: { Wolf: "white", Stalker: "frost" },
+    volcano: { Stalker: "crimson", "Cave Golem": "corrupted" },
+    cosmic: { Stalker: "void", Wolf: "spectral", Wildcat: "black" },
+  };
+  const byMob = table[zoneId];
+  return byMob && byMob[mobType] ? byMob[mobType] : null;
+};
+
 SFB.gunById = function (id) {
   return SFB.cfg.guns.find((g) => g.id === id) || SFB.cfg.guns[0];
 };
@@ -549,10 +568,13 @@ SFB.spawnBeast = function (zoneId, opts) {
   if (!pool.length) return null;
   const species = opts.species || pool[Math.floor(SFB.rng() * pool.length)];
   const start = zone.waypoints[0];
-  const mobId = SFB.safe("spawnBeast", () => api.attemptSpawnMob(species.mob, start[0], start[1], start[2], {
+  const spawnOpts = {
     playSoundOnSpawn: false,
     physicsOpts: { width: 1, height: 1, collidesEntities: false },
-  }), null);
+  };
+  const variation = SFB.variationFor ? SFB.variationFor(zone.id, species.mob) : null;
+  if (variation) spawnOpts.variation = variation;
+  const mobId = SFB.safe("spawnBeast", () => api.attemptSpawnMob(species.mob, start[0], start[1], start[2], spawnOpts), null);
   if (mobId === null || mobId === undefined) return null;
   const beast = {
     mobId, zoneId: zone.id, speciesId: species.id,
@@ -668,8 +690,8 @@ SFB.debugSpawnBeastNear = function (playerId, extraX) {
 // ===== src/game/capture.js =====
 /* Capture flow: dummy training + beast sniping.
  * Hook mirrors C0NVICT: onPlayerDamagingMob(playerId, mobId, damageDealt,
- * withItem, damagerDbId) may return a modified damage number. Returning 0
- * is our Too-Far gate (validate live in Phase 0 — see README). */
+ * withItem, damagerDbId) may return "preventDamage" or a damage number.
+ * "preventDamage" is our Too-Far gate (docs-verified in CALLBACKS.md). */
 SFB.lastTooFarAt = new Map(); // pid -> tickCount (chat throttle)
 
 SFB.trainDummy = function (pid, slot) {
@@ -761,7 +783,9 @@ SFB.handleDamagingMob = function (pid, mobId, damageDealt, withItem) {
       const nz = SFB.nextZone(st);
       SFB.send(pid, "TOO FAR — Range " + SFB.fmt(st.range) + (nz ? " (next: " + nz.name + " at " + nz.gate + ")" : ""), "#F87171");
     }
-    return 0;
+    // Docs-verified (CALLBACKS.md): "preventDamage" stops the hit entirely;
+    // a numeric 0 would deal 0 damage but could still knock/aggro the beast.
+    return "preventDamage";
   }
 
   beast.captured = true;
@@ -864,7 +888,7 @@ SFB.renderShopForPlayer = function (pid) {
   // --- Pen & Stats ---
   const nz = SFB.nextZone(st);
   SFB.shopTile(pid, SFB.CAT.pen, "pen_info", {
-    image: "Block of Emerald", canBuy: false, sortPriority: 1000,
+    image: "Diamond", canBuy: false, sortPriority: 1000,
     customTitle: "Pen income: " + SFB.fmt(SFB.penIncome(st)) + " coins/s",
     description: "Slots " + st.penSlots + " | Captures " + st.stats.captures +
       " | Best longshot " + st.stats.bestLongshot + " blocks" +
@@ -880,7 +904,7 @@ SFB.renderShopForPlayer = function (pid) {
   const slotCost = SFB.cfg.penSlotCosts[st.penSlots - SFB.cfg.startPenSlots];
   if (slotCost !== undefined) {
     SFB.shopTile(pid, SFB.CAT.pen, "buy_slot", {
-      image: "Chest", canBuy: coins >= slotCost, sortPriority: 890,
+      image: "Gold Coin", canBuy: coins >= slotCost, sortPriority: 890,
       customTitle: "Buy Pen Slot (" + (st.penSlots + 1) + ")",
       description: "Each placed brainrot prints coins every second.",
       buyButtonText: "Buy " + SFB.fmt(slotCost),
@@ -909,7 +933,7 @@ SFB.renderShopForPlayer = function (pid) {
     buyButtonText: "Sell " + SFB.fmt(backpackValue),
   });
   SFB.shopTile(pid, SFB.CAT.sell, "sell_all", {
-    image: "Block of Gold", canBuy: backpackCount > 0, sortPriority: 890,
+    image: "Diamond", canBuy: backpackCount > 0, sortPriority: 890,
     customTitle: "Sell All Backpack",
     description: "Clears the backpack for coins.",
     buyButtonText: "Sell All",
@@ -923,6 +947,9 @@ SFB.equipGun = function (pid, gunId) {
   if (st.ownedGuns.indexOf(gun.id) < 0) return false;
   st.gunId = gun.id;
   SFB.safe("giveGun", () => { if (SFB.hasApi("giveItem")) api.giveItem(pid, gun.item, 1, { customDisplayName: gun.name }); });
+  // Firearms are tagged |RequiresAmmo in ITEM_NAMES — a gun with no Ammo
+  // can't fire. Top up the gun's ammo item (Arrow for bows/crossbows).
+  SFB.safe("giveAmmo", () => { if (SFB.hasApi("giveItem") && gun.ammoItem) api.giveItem(pid, gun.ammoItem, gun.ammoCount || 300); });
   SFB.send(pid, gun.name + " equipped (" + SFB.diceLabel(gun) + ")", "#FACC15");
   SFB.saveState(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
@@ -1124,8 +1151,8 @@ SFB.equipGunSilent = function (pid, st) {
   SFB.safe("giveGunJoin", () => {
     if (SFB.hasApi("giveItem")) api.giveItem(pid, gun.item, 1, { customDisplayName: gun.name });
   });
-  SFB.safe("starterArrows", () => {
-    if (SFB.hasApi("setItemSlot")) api.setItemSlot(pid, 45, "Arrow", 999);
+  SFB.safe("starterAmmo", () => {
+    if (SFB.hasApi("giveItem") && gun.ammoItem) api.giveItem(pid, gun.ammoItem, gun.ammoCount || 300);
   });
 };
 

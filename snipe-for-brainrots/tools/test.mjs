@@ -80,6 +80,9 @@ check("40 species defined", SFB.species.length === 40);
 check("5 zones defined", SFB.cfg.zones.length === 5);
 check("7 guns defined", SFB.cfg.guns.length === 7);
 check("6 dummies defined", SFB.cfg.dummies.length === 6);
+check("gun items use verified names", SFB.cfg.guns[0].item === "Wood Bow" && SFB.cfg.guns[1].item === "Iron Crossbow" && SFB.cfg.guns[6].item === "Astral Crossbow");
+check("firearms carry Ammo, bows carry Arrow", SFB.cfg.guns[2].ammoItem === "Ammo" && SFB.cfg.guns[0].ammoItem === "Arrow");
+check("zone variations resolve", SFB.variationFor("snow", "Wolf") === "white" && SFB.variationFor("cosmic", "Stalker") === "void" && SFB.variationFor("meadow", "Wolf") === null);
 
 console.log("[pure math]");
 check("d6 range", [0, 0.2, 0.4, 0.6, 0.8, 0.99].every((v) => SFB.rngCore.rollDie("normal", () => v) >= 1 && SFB.rngCore.rollDie("normal", () => v) <= 6));
@@ -147,7 +150,7 @@ console.log("[too far gate]");
   positions.set(beast.mobId, [positions.get("p1")[0] + 310, 81.5, positions.get("p1")[2]]);
   const before = st.instances.length;
   const ret = SFB.handleDamagingMob("p1", beast.mobId, 1);
-  check("too-far blocks capture (returns 0)", ret === 0);
+  check("too-far blocks capture (preventDamage)", ret === "preventDamage");
   check("no instance added", st.instances.length === before);
   check("TOO FAR message shown", lastMsgContaining("TOO FAR") !== "");
   check("beast still alive", SFB.beasts.has(beast.mobId));

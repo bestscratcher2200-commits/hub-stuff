@@ -20,9 +20,13 @@ Fill the whole plot so nothing falls through:
 |---|---|---|---|
 | Meadow (start) | −34 … 60 | Grass Block | #A2DB76 |
 | Desert | 65 … 115 | Sand / Sandstone | #E9B985 |
-| Snow | 120 … 170 | Snow Block / Powder Snow rim | #BFEFFF |
-| Volcano | 175 … 225 | Netherrack / Basalt | #F1747D |
-| Cosmic | 230 … 290 | Obsidian / Purple blocks | #C09BF1 |
+| Snow | 120 … 170 | Snow (top) / Packed Snow, Ice accents | #BFEFFF |
+| Volcano | 175 … 225 | Magma / Obsidian / Stone Bricks | #F1747D |
+| Cosmic | 230 … 290 | Obsidian pillars (verify accents in-editor) | #C09BF1 |
+
+All block names above verified against the official BLOCK_NAMES list
+(Bloxdy/code-api) on 2026-12-22 — note there is **no** Netherrack, Basalt,
+or Glowstone in Bloxd; Magma and Obsidian carry the volcano look instead.
 
 Divider walls with signs at each gate boundary (x = 60, 115, 170, 225) so
 players read progress. Signs: "DESERT — 85 Range", "SNOW — 140 Range",
@@ -33,7 +37,8 @@ players read progress. Signs: "DESERT — 85 Range", "SNOW — 140 Range",
   gaps only at the far end so beasts visually stay in the lane.
 - Decorative blocks: fences, cacti (desert), ice spikes (snow), lava pools
   beside the rails (volcano — keep the lane itself safe), stars are hard in
-  Bloxd; use Glowstone accents for cosmic.
+  Bloxd; cosmic gets Obsidian pillars (no Glowstone in Bloxd — check
+  BLOCK_NAMES for accents, e.g. Ice).
 
 ## 4. Firing pens (8 pens, slots 0–7)
 For `i` in 0..7, pen center z = −56 + i·16 (−56, −40, −24, −8, 8, 24, 40, 56):
