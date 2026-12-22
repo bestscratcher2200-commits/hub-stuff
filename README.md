@@ -9,6 +9,7 @@ A starting point for a Bloxdhub workshop and tools collection. **This is not a c
 - [Supplied AI Trainer and scoped analysis](references/README.md)
 - [User-supplied catalog and tool links](references/user-supplied/README.md)
 - [User's own games and projects](user-projects/README.md)
+- [Bloxd.io + Roblox game ideas (2026-12-22)](game-ideas/2026-12-22-bloxd-roblox-ideas.md)
 
 ## Current limitations
 
