@@ -1,0 +1,1122 @@
+{
+  "generated_at_utc": "2026-12-19T12:59:14.458488+00:00",
+  "note": "Candidate matches based on names/context; identity not established. All public repositories from each account, not all are Bloxd related.",
+  "accounts": [
+    {
+      "candidate": "owcer",
+      "status": "retrieved",
+      "repositories": [
+        {
+          "full_name": "owcer/awesome-bloxd",
+          "url": "https://github.com/owcer/awesome-bloxd",
+          "description": "a handcrafted list of almost all bloxd tools, resources and links",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 14,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/bbs---bloxd-build-slop",
+          "url": "https://github.com/owcer/bbs---bloxd-build-slop",
+          "description": "generate bloxd builds with ai???",
+          "license_spdx": "CC0-1.0",
+          "size_kib_reported_by_github": 51,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/bif",
+          "url": "https://github.com/owcer/bif",
+          "description": "Easily render any image into bloxd",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 440,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/bloxd-chat-faker",
+          "url": "https://github.com/owcer/bloxd-chat-faker",
+          "description": "Objective: to show the triviality and give everyone the power to easily create fake bloxd chat screenshots.",
+          "license_spdx": "CC0-1.0",
+          "size_kib_reported_by_github": 20,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/Bloxd-miscellaneous-docs",
+          "url": "https://github.com/owcer/Bloxd-miscellaneous-docs",
+          "description": null,
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 11,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/Bloxd-Shop-API-Docs",
+          "url": "https://github.com/owcer/Bloxd-Shop-API-Docs",
+          "description": "An unofficial documentation for Bloxd Shop API that aims to provide more information",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 11,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/buf",
+          "url": "https://github.com/owcer/buf",
+          "description": "bloxd utilities for free",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 201,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/charmap",
+          "url": "https://github.com/owcer/charmap",
+          "description": "A tiny js library to reverse unicode characters, and swap them with other characters. Useful for fancy text generation.",
+          "license_spdx": "CC0-1.0",
+          "size_kib_reported_by_github": 7,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/code-api",
+          "url": "https://github.com/owcer/code-api",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 225,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/encrypt",
+          "url": "https://github.com/owcer/encrypt",
+          "description": "encryption utilities",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 4,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/nickOS",
+          "url": "https://github.com/owcer/nickOS",
+          "description": "Bloxd.io Operating System",
+          "license_spdx": "GPL-3.0",
+          "size_kib_reported_by_github": 948,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/obf",
+          "url": "https://github.com/owcer/obf",
+          "description": "Free Obfusliteration Service",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 2,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/Ocelote-Bloxd-Assistant",
+          "url": "https://github.com/owcer/Ocelote-Bloxd-Assistant",
+          "description": "A prompt for AI models to make them a bloxd expert, especially at coding.",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 50,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/Ocelote-Essays",
+          "url": "https://github.com/owcer/Ocelote-Essays",
+          "description": "essays by Ocelote",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 6,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/simple-code-editor",
+          "url": "https://github.com/owcer/simple-code-editor",
+          "description": "simple code editor",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 15,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/simple-utils",
+          "url": "https://github.com/owcer/simple-utils",
+          "description": "simple utilities",
+          "license_spdx": "CC0-1.0",
+          "size_kib_reported_by_github": 52,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/Spatium",
+          "url": "https://github.com/owcer/Spatium",
+          "description": "3d engine written in js",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 10,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/spy---see-players-yawn",
+          "url": "https://github.com/owcer/spy---see-players-yawn",
+          "description": "see players yawn in your own custom games!",
+          "license_spdx": "CC0-1.0",
+          "size_kib_reported_by_github": 9,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "owcer/test-text",
+          "url": "https://github.com/owcer/test-text",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 4,
+          "fork": false,
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "candidate": "EPICOO00000",
+      "status": "retrieved",
+      "repositories": [
+        {
+          "full_name": "EPICOO00000/Arena-adapted-MCP",
+          "url": "https://github.com/EPICOO00000/Arena-adapted-MCP",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 2712,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/B-Thumbnail-maker",
+          "url": "https://github.com/EPICOO00000/B-Thumbnail-maker",
+          "description": "A webiste for bloxd.io thumbnail making",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 19770,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/B-World-Making-studio",
+          "url": "https://github.com/EPICOO00000/B-World-Making-studio",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 5315,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/Bloxd-anim-studio",
+          "url": "https://github.com/EPICOO00000/Bloxd-anim-studio",
+          "description": "A website made for easy and rapid bloxd animating",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 33137,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/Bloxd-Animations",
+          "url": "https://github.com/EPICOO00000/Bloxd-Animations",
+          "description": "a website for easy and adapted Bloxd.io in animations !",
+          "license_spdx": "NOASSERTION",
+          "size_kib_reported_by_github": 263,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/bloxd-MCP",
+          "url": "https://github.com/EPICOO00000/bloxd-MCP",
+          "description": "An mcp for AI bloxd building , mesh creating and other ",
+          "license_spdx": "GPL-2.0",
+          "size_kib_reported_by_github": 1891,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/Bloxd-Mesh-Animating",
+          "url": "https://github.com/EPICOO00000/Bloxd-Mesh-Animating",
+          "description": "A website foir blox mesh animating",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 354,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/Bloxd-music-studio",
+          "url": "https://github.com/EPICOO00000/Bloxd-music-studio",
+          "description": "A site made for easy bloxd music making",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 34,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/Bloxd-Particle-studio",
+          "url": "https://github.com/EPICOO00000/Bloxd-Particle-studio",
+          "description": "a website for particle making ",
+          "license_spdx": "NOASSERTION",
+          "size_kib_reported_by_github": 18413,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/Bloxd-Tool-Jam-2026",
+          "url": "https://github.com/EPICOO00000/Bloxd-Tool-Jam-2026",
+          "description": "A bloxd tool Jam to promote and make the small community of bloxd tool creators create new tools ",
+          "license_spdx": "NOASSERTION",
+          "size_kib_reported_by_github": 301,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/Bmusic-V2",
+          "url": "https://github.com/EPICOO00000/Bmusic-V2",
+          "description": "A website made for interactive bloxd.io music making",
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 20,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/Cellular-Automaton-",
+          "url": "https://github.com/EPICOO00000/Cellular-Automaton-",
+          "description": "My trial to make an advanced cellular automaton",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 73,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/Code-for-proc-gen-islands",
+          "url": "https://github.com/EPICOO00000/Code-for-proc-gen-islands",
+          "description": null,
+          "license_spdx": "GPL-3.0",
+          "size_kib_reported_by_github": 14,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/repo-for-arena-because",
+          "url": "https://github.com/EPICOO00000/repo-for-arena-because",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 232,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "EPICOO00000/VoxelForge",
+          "url": "https://github.com/EPICOO00000/VoxelForge",
+          "description": "Professional voxel editor for Blender with Minecraft (.schem) and Bloxd (.bloxdschem) support.",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 1517,
+          "fork": false,
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "candidate": "GlitchHunterCoder",
+      "status": "retrieved",
+      "repositories": [
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-AetherScript",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-AetherScript",
+          "description": "Where JSDocs creates the doorway between JavaScript and TypeScript",
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 29,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-Async",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-Async",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 159,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-AutoDoc",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-AutoDoc",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 34,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-BatchTester",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-BatchTester",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 26,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-BCOP",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-BCOP",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 5,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-BetterError",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-BetterError",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 53,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-Bundles",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-Bundles",
+          "description": "A Repo which i use to fetch packages for any needed code, already pre bundled",
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 10898,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-Codes",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-Codes",
+          "description": "A collection of codes for bloxd",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 2061,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-DataStructure",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-DataStructure",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 38,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-DevRef",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-DevRef",
+          "description": "A Reference of all Bloxd Runtime Environment Information ",
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 272,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-Essay",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-Essay",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 288,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-GameEngine",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-GameEngine",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 309,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-InfiniteMemory",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-InfiniteMemory",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 55,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-NativeKit",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-NativeKit",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 23,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-OpenSource",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-OpenSource",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 65,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-ProtoTree",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-ProtoTree",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 76,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-ProxyLogger",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-ProxyLogger",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 39,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-SearchEngine",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-SearchEngine",
+          "description": "A Search Engine for Custom Games",
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 3320,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-Transpiler",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-Transpiler",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 108,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd-TSDocs",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd-TSDocs",
+          "description": "A Dynamic TypeScript Structure Explorer for Bloxd API",
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 914,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Bloxd.io-API-code",
+          "url": "https://github.com/GlitchHunterCoder/Bloxd.io-API-code",
+          "description": "Unofficial Documentation of the Bloxd.io API",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 2320,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/GlitchHunterCoder",
+          "url": "https://github.com/GlitchHunterCoder/GlitchHunterCoder",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 193,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "GlitchHunterCoder/Package-NextNdarray",
+          "url": "https://github.com/GlitchHunterCoder/Package-NextNdarray",
+          "description": null,
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 75,
+          "fork": false,
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "candidate": "Tridentify",
+      "status": "retrieved",
+      "repositories": [
+        {
+          "full_name": "Tridentify/animation-editor",
+          "url": "https://github.com/Tridentify/animation-editor",
+          "description": "Animate Bloxd.io player models with tools such as rotation and position configuration, and keyframes.",
+          "license_spdx": "GPL-3.0",
+          "size_kib_reported_by_github": 384,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "Tridentify/AutoExe",
+          "url": "https://github.com/Tridentify/AutoExe",
+          "description": "AutoExe is a helper function that can run code in Code Blocks through various means, i.e. World Code, and other Code Blocks, without having the need to click on the Code Block.",
+          "license_spdx": "AGPL-3.0",
+          "size_kib_reported_by_github": 40,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "Tridentify/plant-growing-system",
+          "url": "https://github.com/Tridentify/plant-growing-system",
+          "description": "A mini framework for creating custom-growing plants outside the regular crop system in Bloxd.",
+          "license_spdx": "GPL-3.0",
+          "size_kib_reported_by_github": 26,
+          "fork": false,
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "candidate": "KingCobraTheGreat",
+      "status": "retrieved",
+      "repositories": [
+        {
+          "full_name": "KingCobraTheGreat/bcop-bot",
+          "url": "https://github.com/KingCobraTheGreat/bcop-bot",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 3,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "KingCobraTheGreat/bloxd-waypoint",
+          "url": "https://github.com/KingCobraTheGreat/bloxd-waypoint",
+          "description": "Waypoint mod for bloxd.io follow the steps to install",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 11,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "KingCobraTheGreat/coding-help",
+          "url": "https://github.com/KingCobraTheGreat/coding-help",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 7,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "KingCobraTheGreat/cutscenes",
+          "url": "https://github.com/KingCobraTheGreat/cutscenes",
+          "description": "A system for cutscenes in bloxd.",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 9,
+          "fork": false,
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "candidate": "sulfrox",
+      "status": "retrieved",
+      "repositories": [
+        {
+          "full_name": "sulfrox/BCEM-framework",
+          "url": "https://github.com/sulfrox/BCEM-framework",
+          "description": "Bloxd.io Code Execution Management Framework, aims to provide performant and easy-to-use framework that assists interruption-safe code development in bloxd.io",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 0,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "sulfrox/Bloxd.io-API-code-reorganize-fork",
+          "url": "https://github.com/sulfrox/Bloxd.io-API-code-reorganize-fork",
+          "description": "A more fleshed out version of the original API documentation",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 1975,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "sulfrox/bloxd.io_schematics",
+          "url": "https://github.com/sulfrox/bloxd.io_schematics",
+          "description": "good bloxd.io schematics",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 19,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "sulfrox/BloxdStorage",
+          "url": "https://github.com/sulfrox/BloxdStorage",
+          "description": "A Key-Value pair data storage system for bloxd.io",
+          "license_spdx": "BSD-3-Clause",
+          "size_kib_reported_by_github": 35,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "sulfrox/BoardFormatter",
+          "url": "https://github.com/sulfrox/BoardFormatter",
+          "description": "automatically formats your code for press to code boards and code blocks in bloxd.io",
+          "license_spdx": "GPL-3.0",
+          "size_kib_reported_by_github": 86,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "sulfrox/quick-text-share",
+          "url": "https://github.com/sulfrox/quick-text-share",
+          "description": "generates a relatively long url for sharing code/text/etc over the internet",
+          "license_spdx": "AGPL-3.0",
+          "size_kib_reported_by_github": 16,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "sulfrox/simple-code-loader",
+          "url": "https://github.com/sulfrox/simple-code-loader",
+          "description": "simple code loader that allows you to seemlessly store your world code in code blocks",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 11,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "sulfrox/test-github-features",
+          "url": "https://github.com/sulfrox/test-github-features",
+          "description": "A small repo for testing basic github features. Nothing to see here.",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 0,
+          "fork": false,
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "candidate": "kentaki65",
+      "status": "retrieved",
+      "repositories": [
+        {
+          "full_name": "kentaki65/-",
+          "url": "https://github.com/kentaki65/-",
+          "description": "あ",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 0,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/bloxd-code-loader",
+          "url": "https://github.com/kentaki65/bloxd-code-loader",
+          "description": "Executes a code stored in a chest",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 50,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/bloxd-eventListener",
+          "url": "https://github.com/kentaki65/bloxd-eventListener",
+          "description": null,
+          "license_spdx": "Unlicense",
+          "size_kib_reported_by_github": 15,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/BLOXD-MODERATION-LOG",
+          "url": "https://github.com/kentaki65/BLOXD-MODERATION-LOG",
+          "description": "In addition to entry logs and chat records, we log the date and time alongside the DBID. We also save block change history.",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 185,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/Bloxd-Painter",
+          "url": "https://github.com/kentaki65/Bloxd-Painter",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 79454,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/Bloxd-Painter-Ver2.0",
+          "url": "https://github.com/kentaki65/Bloxd-Painter-Ver2.0",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 1461,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/bloxd_schem_loader",
+          "url": "https://github.com/kentaki65/bloxd_schem_loader",
+          "description": "not completed yet～",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 1465,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/CodeLoader_V2",
+          "url": "https://github.com/kentaki65/CodeLoader_V2",
+          "description": null,
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 16,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/Day-night-cycle-v3",
+          "url": "https://github.com/kentaki65/Day-night-cycle-v3",
+          "description": "bloxdに昼夜サイクルを追加するコードです",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 8,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/KOS",
+          "url": "https://github.com/kentaki65/KOS",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 1,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/PathSnap",
+          "url": "https://github.com/kentaki65/PathSnap",
+          "description": "MinecraftのNGTO Builderから着想を得たツールです。 選択した断面構造を、曲線に沿って綺麗に配置します。",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 100,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/TrainSpotterMod",
+          "url": "https://github.com/kentaki65/TrainSpotterMod",
+          "description": null,
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 203,
+          "fork": false,
+          "default_branch": "master"
+        },
+        {
+          "full_name": "kentaki65/WitchCraft_test",
+          "url": "https://github.com/kentaki65/WitchCraft_test",
+          "description": null,
+          "license_spdx": "NOASSERTION",
+          "size_kib_reported_by_github": 747,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/World-Builder-",
+          "url": "https://github.com/kentaki65/World-Builder-",
+          "description": "It provides some useful commands for world editing that are not available in bloxd.",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 48,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "kentaki65/WorldGenerator",
+          "url": "https://github.com/kentaki65/WorldGenerator",
+          "description": null,
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 2091,
+          "fork": false,
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "candidate": "BloxdioCannoli",
+      "status": "retrieved",
+      "repositories": [
+        {
+          "full_name": "BloxdioCannoli/AutoExe",
+          "url": "https://github.com/BloxdioCannoli/AutoExe",
+          "description": "AutoExe is a helper function that can run code in Code Blocks through various means, i.e. World Code, and other Code Blocks, without having the need to click on the Code Block.",
+          "license_spdx": "AGPL-3.0",
+          "size_kib_reported_by_github": 40,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/bif",
+          "url": "https://github.com/BloxdioCannoli/bif",
+          "description": "Easily render any image into bloxd",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 74,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/bloxd-automod",
+          "url": "https://github.com/BloxdioCannoli/bloxd-automod",
+          "description": "Backup for the automod of r/Bloxd.",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 12,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/bloxd-bot-discord",
+          "url": "https://github.com/BloxdioCannoli/bloxd-bot-discord",
+          "description": "Bloxd Bot for Discord.",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 26,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/Bloxd-InfiniteMemory",
+          "url": "https://github.com/BloxdioCannoli/Bloxd-InfiniteMemory",
+          "description": null,
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 38,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/bloxd-source-code-snippets",
+          "url": "https://github.com/BloxdioCannoli/bloxd-source-code-snippets",
+          "description": "Code snippets from the Bloxd Source code I find useful.",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 4,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/bloxd-texturepacks",
+          "url": "https://github.com/BloxdioCannoli/bloxd-texturepacks",
+          "description": "A repository containing texture packs for bloxd.io",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 15322,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/Bloxd-TSDocs",
+          "url": "https://github.com/BloxdioCannoli/Bloxd-TSDocs",
+          "description": "A Dynamic TypeScript Structure Explorer for Bloxd API",
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 459,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/Bloxdio-Pet-Info",
+          "url": "https://github.com/BloxdioCannoli/Bloxdio-Pet-Info",
+          "description": "Information for Bloxd.io pets.",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 137,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/BloxdioCannoli",
+          "url": "https://github.com/BloxdioCannoli/BloxdioCannoli",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 63,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/bloxdiocannoli.github.io",
+          "url": "https://github.com/BloxdioCannoli/bloxdiocannoli.github.io",
+          "description": "Bloxdio Cannoli official website. *View README.md for more info, like for bug reporting*",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 52730,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/bloxdy-schematics",
+          "url": "https://github.com/BloxdioCannoli/bloxdy-schematics",
+          "description": "just in case :)",
+          "license_spdx": "NOASSERTION",
+          "size_kib_reported_by_github": 3381,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/book-of-tom",
+          "url": "https://github.com/BloxdioCannoli/book-of-tom",
+          "description": "Praise Tom.",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 3,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/cannoli-christmas",
+          "url": "https://github.com/BloxdioCannoli/cannoli-christmas",
+          "description": null,
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 654,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/CannoliCodes",
+          "url": "https://github.com/BloxdioCannoli/CannoliCodes",
+          "description": "Includes codes from my vieos.",
+          "license_spdx": "NOASSERTION",
+          "size_kib_reported_by_github": 33,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/code-api",
+          "url": "https://github.com/BloxdioCannoli/code-api",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 2352,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/date.now",
+          "url": "https://github.com/BloxdioCannoli/date.now",
+          "description": "Powerful. Minimalist. Date.now.",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 6,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/developedCustomGames",
+          "url": "https://github.com/BloxdioCannoli/developedCustomGames",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 1195,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/discord-components-test",
+          "url": "https://github.com/BloxdioCannoli/discord-components-test",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 164,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/fake-bloxd-embed",
+          "url": "https://github.com/BloxdioCannoli/fake-bloxd-embed",
+          "description": "Funny Bloxd embed :)",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 78,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/fake-gift",
+          "url": "https://github.com/BloxdioCannoli/fake-gift",
+          "description": "[Deprecated] > EDUCATIONAL PURPOSES ONLY! Do not use to scam players. I am not responsible for any issues that may arise.",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 74,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/img",
+          "url": "https://github.com/BloxdioCannoli/img",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 122,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/Monocraft",
+          "url": "https://github.com/BloxdioCannoli/Monocraft",
+          "description": "A monospaced programming font inspired by the Minecraft typeface",
+          "license_spdx": "OFL-1.1",
+          "size_kib_reported_by_github": 26435,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/Ocelote-Bloxd-Assistant",
+          "url": "https://github.com/BloxdioCannoli/Ocelote-Bloxd-Assistant",
+          "description": "A prompt for AI models to make them a bloxd expert, especially at coding.",
+          "license_spdx": "MIT",
+          "size_kib_reported_by_github": 72,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/rage-at-devs",
+          "url": "https://github.com/BloxdioCannoli/rage-at-devs",
+          "description": "Rage at the Bloxd devs! Every message totally gets sent to them, totally.",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 0,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/rbloxd",
+          "url": "https://github.com/BloxdioCannoli/rbloxd",
+          "description": "A collection of pages for r/bloxd.",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 9,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/rbloxd-images",
+          "url": "https://github.com/BloxdioCannoli/rbloxd-images",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 327,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/replayutils-fork",
+          "url": "https://github.com/BloxdioCannoli/replayutils-fork",
+          "description": "An advaned tool that decodes .bloxdreplay files to do overpowered stuff.",
+          "license_spdx": "Apache-2.0",
+          "size_kib_reported_by_github": 350,
+          "fork": true,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/steal-a-brainrot",
+          "url": "https://github.com/BloxdioCannoli/steal-a-brainrot",
+          "description": null,
+          "license_spdx": null,
+          "size_kib_reported_by_github": 201,
+          "fork": false,
+          "default_branch": "main"
+        },
+        {
+          "full_name": "BloxdioCannoli/whoIsEllie",
+          "url": "https://github.com/BloxdioCannoli/whoIsEllie",
+          "description": "My personal swe portfolio, written with SvelteKit",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 34913,
+          "fork": true,
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "candidate": "XanderPlayzYT-bloxd",
+      "status": "retrieved",
+      "repositories": [
+        {
+          "full_name": "XanderPlayzYT-bloxd/Join-Message-BLOXD-",
+          "url": "https://github.com/XanderPlayzYT-bloxd/Join-Message-BLOXD-",
+          "description": "This will give you a join message in bloxd.",
+          "license_spdx": null,
+          "size_kib_reported_by_github": 0,
+          "fork": false,
+          "default_branch": "main"
+        }
+      ]
+    }
+  ]
+}

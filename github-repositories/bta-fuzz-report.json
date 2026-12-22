@@ -1,0 +1,13 @@
+{
+  "source": "owcer/simple-utils/utils/bta.md",
+  "mode": "deterministic randomized differential comparison with in-memory mock; no live game",
+  "started_at": "2026-12-19T13:42:46.840Z",
+  "deadline": "2026-12-19T14:22:46.840Z",
+  "updated_at": "2026-12-19T14:22:46.840Z",
+  "state": "completed",
+  "iterations": 9869013,
+  "voxels_checked": 423315491,
+  "error_count": 0,
+  "first_failures": [],
+  "seed": 3599195986
+}

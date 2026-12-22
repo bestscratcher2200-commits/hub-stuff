@@ -1,0 +1,53 @@
+{
+	"compilerOptions": {
+		"allowJs": true,
+		"checkJs": false,
+		"strict": false,
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"target": "ES2015",
+		"noEmit": true,
+		"noLib": true,
+		"skipLibCheck": true,
+		"baseUrl": ".",
+		"paths": {
+			"@bloxd": [
+				"./node_modules/@bloxd/index.d.ts"
+			],
+			"@plugins/debug": [
+				"./node_modules/@plugins/debug/index.d.ts"
+			],
+			"@plugins/dialogue": [
+				"./node_modules/@plugins/dialogue/index.d.ts"
+			],
+			"@plugins/helpers": [
+				"./node_modules/@plugins/helpers/index.d.ts"
+			],
+			"@plugins/sessionBasedGame": [
+				"./node_modules/@plugins/sessionBasedGame/index.d.ts"
+			]
+		}
+	},
+	"include": [
+		"./**/*.ts",
+		"./**/*.js",
+		"./**/*.d.ts"
+	],
+	"files": [
+		"node_modules/@bloxd/globals.d.ts",
+		"node_modules/@bloxd/lib.d.ts",
+		"node_modules/@plugins/debug/debugLog.ts",
+		"node_modules/@plugins/debug/index.ts",
+		"node_modules/@plugins/helpers/chunk.ts",
+		"node_modules/@plugins/helpers/index.ts",
+		"node_modules/@plugins/helpers/random.ts",
+		"node_modules/@plugins/helpers/timers.ts",
+		"node_modules/@plugins/dialogue/index.ts",
+		"node_modules/@plugins/sessionBasedGame/MapVoter.ts",
+		"node_modules/@plugins/sessionBasedGame/SessionBasedGame.ts",
+		"node_modules/@plugins/sessionBasedGame/SessionBasedPlayer.ts",
+		"node_modules/@plugins/sessionBasedGame/helpers.ts",
+		"node_modules/@plugins/sessionBasedGame/index.ts",
+		"node_modules/@plugins/sessionBasedGame/types.ts"
+	]
+}
