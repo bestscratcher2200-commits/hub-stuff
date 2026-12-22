@@ -2,11 +2,16 @@
 
 // ===== src/config.js =====
 /* SNIPE FOR BRAINROTS — config + layout. Original fan-made code for Bloxd.io.
- * Mechanics adapted from Snipe For Animals (Roblox) systems; all brainrot
- * characters, names and art direction here are original creations.
+ * Systems/numerics recreated 1:1 from Snipe For Animals (Marde Studios,
+ * Dec 2026 guides/wiki): 18 zones, stage-cash incomes, 21 guns, dice-luck
+ * size/mutation rolls, pen/farm economy. All creature names are original
+ * brainrot creations. Bloxd adaptations (documented in README): the lane
+ * geometry is compressed (Range stays a literal stat checked against zone
+ * gates), Robux purchases become coin purchases, shop UI replaces the
+ * physical gun counter/signs.
  * Bundle order matters: this file is first (namespace + config + helpers). */
 const SFB = {
-  version: "0.1.0",
+  version: "0.2.0",
   tickCount: 0,
   uid: 0,
   lastError: "",
@@ -18,99 +23,160 @@ SFB.cfg = {
   maxPlayersHard: 16,
   floorY: 81, // entities stand at y ~= 81.5 on blocks placed at y=80
   entY: 81.5,
-  startCoins: 25,
-  startRange: 45,
-  // --- economy (Aura RNG pricing.js formulas, retuned for lane play) ---
-  sellBaseFactor: 4,
-  sellExponent: 0.85,
-  minSellValue: 2,
-  incomeDivisor: 100, // placed aura prints sellValue/100 coins/s
-  offlineRate: 0.25, // 25% of online income while away
-  offlineCapSec: 7200, // 2 hours
-  // --- luck / pity (Aura RNG rng.js model) ---
-  pityThresholdChance: 50,
-  maxLuckStacks: 50,
-  luckPerStackBonus: 0.08,
-  diceLuckCap: 1000,
+  startCoins: 0,
+  startRange: 0,
+  // --- economy (SFA literals) ---
+  backpackCap: 1000,
+  sellSecondsWorth: 60, // sell price = 60s of that animal's pen income (SFA formula unpublished; tuned)
+  scaledEggCost: 10000000, // Bloxd adaptation: SFA sells Scaled Eggs for Robux
+  frostCostMult: 25, // Frost Machine attempt costs 25x the animal's base income
+  frostChance: 0.25,
+  offlineRate: 0.0334, // 3.34% of active pen rate (SFA)
+  offlineDelaySec: 60, // accrual starts after 60s away (SFA)
+  offlineCapSec: 86400, // 24h cap (SFA)
+  // --- training (SFA: standing on the dummy circle auto-fires every 0.5s) ---
+  autoTrainIntervalTicks: 10,
+  autoTrainRadius: 3.5,
+  // --- Golden Sun weather (SFA: every 30 min for 5 min, half of catches Gold+) ---
+  goldenSunEveryTicks: 36000,
+  goldenSunDurationTicks: 6000,
+  goldenSunMutationLuckMult: 50,
   // --- lane ---
   beastsPerZone: 2,
   beastMaxAgeTicks: 18000,
-  goldenEveryTicks: 12000,
-  // --- sizes (from effective luck, Roblox-style) ---
+  penDisplayCap: 12,
+  farmBaseCost: 5000,
+  farmCostGrowth: 6,
+  farmMaxLevel: 20,
+  lanes: [-8, 0, 8], // 3 hunting lanes (SFA)
+  laneHalfWidth: 13,
+  // --- sizes: base odds are "1 in X" at luck 1; effective odds divide by luck^0.3 ---
   sizes: [
-    { id: "NORMAL", minLuck: 0, mult: 1, scale: 1 },
-    { id: "BIG", minLuck: 10, mult: 1.5, scale: 1.25 },
-    { id: "HUGE", minLuck: 50, mult: 2, scale: 1.6 },
-    { id: "MASSIVE", minLuck: 200, mult: 3, scale: 2.1 },
-    { id: "COLOSSAL", minLuck: 1000, mult: 5, scale: 2.8 },
+    { id: "NORMAL", label: "Normal", mult: 1, baseOdds: Infinity, scale: 1 },
+    { id: "BIG", label: "Big", mult: 2, baseOdds: 4, scale: 1.2 },
+    { id: "LARGE", label: "Large", mult: 3, baseOdds: 10, scale: 1.45 },
+    { id: "HUGE", label: "Huge", mult: 5, baseOdds: 35, scale: 1.75 },
+    { id: "MASSIVE", label: "Massive", mult: 10, baseOdds: 180, scale: 2.1 },
+    { id: "GIGANTIC", label: "Gigantic", mult: 20, baseOdds: 950, scale: 2.45 },
+    { id: "COLOSSAL", label: "Colossal", mult: 30, baseOdds: 2900, scale: 2.8 },
+    { id: "TITANIC", label: "Titanic", mult: 40, baseOdds: 15000, scale: 3.2 },
   ],
+  // --- mutations: base odds at luck 1; effective odds divide by luck^0.07.
+  // Frost is Frost-Machine only (never dice-rolled), unlocked at Snow (50K). ---
   mutations: [
-    { id: "NONE", mult: 1, tint: null },
-    { id: "GOLD", mult: 3, tint: "#FFD34D" },
-    { id: "RAINBOW", mult: 10, tint: "#7DF9FF" },
+    { id: "NONE", label: "Normal", mult: 1, baseOdds: Infinity, tint: null },
+    { id: "SILVER", label: "Silver", mult: 1.5, baseOdds: 10, tint: "#C0C0C0" },
+    { id: "GOLD", label: "Gold", mult: 3, baseOdds: 20, tint: "#FFD34D" },
+    { id: "RUBY", label: "Ruby", mult: 5, baseOdds: 30, tint: "#FF4D6D" },
+    { id: "RAINBOW", label: "Rainbow", mult: 10, baseOdds: 40, tint: "#7DF9FF" },
+    { id: "FROST", label: "Frost", mult: 15, baseOdds: Infinity, tint: "#BFEFFF" },
   ],
-  mutationGoldChance: 0.025, // cumulative: <0.005 rainbow, <0.025 gold
-  mutationRainbowChance: 0.005,
 };
 
-// Firing pens on the west side, lane runs east (+X). Pens face the lane.
+// Player plots west of the lane (SFA plots hold pen + dummy + signs).
 SFB.cfg.pens = [];
 for (let i = 0; i < 8; i++) {
   const z = -56 + i * 16;
   SFB.cfg.pens.push({
     slot: i,
     spawn: [-20.5, SFB.cfg.entY, z + 0.5],
-    platform: [-14.5, SFB.cfg.entY, z + 0.5],
     dummy: [-16.5, SFB.cfg.entY, z + 0.5],
     z,
   });
 }
+// Pen display grid per plot: 4 cols x 3 rows (visual cap penDisplayCap).
+SFB.penDisplayPos = function (plotIdx, i) {
+  const pen = SFB.cfg.pens[plotIdx];
+  const col = i % 4, row = Math.floor(i / 4);
+  return [-17.5 - row * 2.2, SFB.cfg.entY, pen.z - 2.7 + col * 1.8];
+};
 
-// Zone bands down the lane. `gate` is the Range (blocks) at which the band's
-// near edge comes into reach; capture distance is always checked server-side.
+// 18 zones: [id, name, Range gate, stage cash (slot-1 base $/s), trail name,
+// trail kind (cash|range), trail %, tint]. Bands are 14 blocks wide from x=6
+// (Bloxd geometry compression; gates stay literal SFA numbers).
 SFB.cfg.zones = [
-  { id: "meadow", name: "Meadow", gate: 0, x0: 10, x1: 55, tint: "#A2DB76" },
-  { id: "desert", name: "Desert", gate: 85, x0: 65, x1: 110, tint: "#E9B985" },
-  { id: "snow", name: "Snow", gate: 140, x0: 120, x1: 165, tint: "#BFEFFF" },
-  { id: "volcano", name: "Volcano", gate: 200, x0: 175, x1: 220, tint: "#F1747D" },
-  { id: "cosmic", name: "Cosmic", gate: 255, x0: 230, x1: 280, tint: "#C09BF1" },
-];
-for (const zn of SFB.cfg.zones) {
-  zn.waypoints = [
-    [zn.x0 + 2, SFB.cfg.entY, -4],
-    [zn.x1 - 2, SFB.cfg.entY, -4],
-    [zn.x1 - 2, SFB.cfg.entY, 4],
-    [zn.x0 + 2, SFB.cfg.entY, 4],
-  ];
-}
+  ["farm", "Farm", 0, 1, "Hay Trail", "cash", 2, "#A2DB76"],
+  ["forest", "Forest", 25, 6.4, "Leaf Trail", "range", 2, "#5FA85F"],
+  ["savanna", "Savanna", 750, 41, "Stampede Trail", "cash", 4, "#E9C46A"],
+  ["jungle", "Jungle", 3000, 260, "Vine Trail", "range", 4, "#2E7D4F"],
+  ["desert", "Desert", 15000, 1700, "Sand Trail", "cash", 6, "#E9B985"],
+  ["snow", "Snow", 50000, 11000, "Blizzard Trail", "range", 6, "#BFEFFF"],
+  ["swamp", "Swamp", 200000, 69000, "Slime Trail", "cash", 8, "#7A9B5A"],
+  ["ocean", "Ocean", 750000, 440000, "Wave Trail", "range", 8, "#4FA8D8"],
+  ["deepsea", "Deep Sea", 2500000, 2800000, "Abyss Trail", "cash", 10, "#2B5EA7"],
+  ["dino", "Dino", 10000000, 18000000, "Fossil Trail", "range", 10, "#B08968"],
+  ["circus", "Circus", 40000000, 120000000, "Confetti Trail", "cash", 12, "#F28BB4"],
+  ["spooky", "Spooky", 200000000, 740000000, "Ghost Trail", "range", 12, "#7A6AA0"],
+  ["volcano", "Volcano", 750000000, 4800000000, "Lava Trail", "cash", 14, "#F1747D"],
+  ["sakura", "Sakura", 3000000000, 30000000000, "Blossom Trail", "range", 14, "#F7B7C8"],
+  ["robotcity", "Robot City", 15000000000, 190000000000, "Circuit Trail", "cash", 16, "#8ECAE6"],
+  ["kingdom", "Kingdom", 75000000000, 1200000000000, "Royal Trail", "range", 16, "#FFD34D"],
+  ["myth", "Myth", 300000000000, 8000000000000, "Legend Trail", "cash", 18, "#C09BF1"],
+  ["alien", "Alien Planet", 2000000000000, 51000000000000, "Plasma Trail", "range", 18, "#9B5DE5"],
+].map(function (r, i) {
+  return {
+    id: r[0], name: r[1], gate: r[2], stageCash: r[3],
+    trailName: r[4], trailKind: r[5], trailPct: r[6], tint: r[7],
+    idx: i, x0: 6 + i * 14, x1: 20 + i * 14,
+  };
+});
+// Slot base-income multipliers within a zone (SFA): slots 1..8.
+SFB.cfg.slotMults = [1, 1.5, 2.5, 4, 6, 10, 15, 25];
 
-// Training dummies (Roblox: Wood +1 -> Pirate +25 -> Gold...). gain = Range/shot.
-// Shop icons use verified ITEM_NAMES entries ("Stone"/"Block of Diamond"
-// are blocks, not items — swapped 2026-12-22 during docs verification).
+// Training dummies (SFA): [id, name, cost $, Range/shot, shop icon].
+// Wood..Electric are guide-documented; Plasma..Void reconstructed on the
+// same exponential curve to the documented Void anchor ($400Qi, +100M/hit).
 SFB.cfg.dummies = [
-  { id: "wood", name: "Wood Dummy", gain: 1, cost: 0, image: "Stick" },
-  { id: "stone", name: "Stone Dummy", gain: 3, cost: 150, image: "Stone Pickaxe" },
-  { id: "iron", name: "Iron Dummy", gain: 6, cost: 1200, image: "Iron Bar" },
-  { id: "gold", name: "Gold Dummy", gain: 12, cost: 8000, image: "Gold Bar" },
-  { id: "crystal", name: "Crystal Dummy", gain: 25, cost: 60000, image: "Diamond" },
-  { id: "void", name: "Void Dummy", gain: 50, cost: 400000, image: "Diamond Sword" },
-];
+  ["wood", "Wood Dummy", 1, 1, "Stick"],
+  ["straw", "Straw Dummy", 1500, 2, "Gold Coin"],
+  ["stone", "Stone Dummy", 5000, 5, "Stone Pickaxe"],
+  ["cactus", "Cactus Dummy", 15000, 10, "Iron Bar"],
+  ["knight", "Knight Dummy", 60000, 15, "Iron Crossbow"],
+  ["pirate", "Pirate Dummy", 250000, 25, "Diamond Sword"],
+  ["gold", "Gold Dummy", 1000000, 50, "Gold Bar"],
+  ["candy", "Candy Dummy", 4000000, 100, "Diamond"],
+  ["ice", "Ice Dummy", 15000000, 150, "Astral Crossbow"],
+  ["coral", "Coral Dummy", 60000000, 250, "M1911"],
+  ["electric", "Electric Dummy", 250000000, 500, "MP40"],
+  ["plasma", "Plasma Dummy", 2500000000, 2500, "M16"],
+  ["laser", "Laser Dummy", 25000000000, 12500, "AK-47"],
+  ["storm", "Storm Dummy", 250000000000, 62500, "Astral Crossbow"],
+  ["crystal", "Crystal Dummy", 2500000000000, 312500, "Diamond"],
+  ["diamond", "Diamond Dummy", 25000000000000, 1562500, "Diamond Sword"],
+  ["mythic", "Mythic Dummy", 250000000000000, 7812500, "M16"],
+  ["cosmic", "Cosmic Dummy", 20000000000000000, 39062500, "MP40"],
+  ["void", "Void Dummy", 400000000000000000, 100000000, "Astral Crossbow"],
+].map(function (r) {
+  return { id: r[0], name: r[1], cost: r[2], gain: r[3], image: r[4] };
+});
 
-// Guns: dice drive the capture Luck roll. dice entries: "normal" | "golden" | "rainbow".
-// Item names verified against the official ITEM_NAMES list (Bloxdy/code-api,
-// 2026-12-22): bows/crossbows are material-prefixed; firearms marked
-// |RequiresAmmo consume the "Ammo" item, bows/crossbows consume "Arrow".
+// Guns (SFA 21): dice letters n=Normal(1-6) g=Golden(2-6) r=Rainbow(3-6).
+// Bloxd item names verified in ITEM_NAMES (code-api audit); display name is
+// the SFA gun name. Firearms consume "Ammo", bows/crossbows "Arrow".
 SFB.cfg.guns = [
-  { id: "bow", name: "Starter Bow", item: "Wood Bow", cost: 0, damage: 1, dice: ["normal"], ammoItem: "Arrow", ammoCount: 999 },
-  { id: "crossbow", name: "Crossbow", item: "Iron Crossbow", cost: 1500, damage: 2, dice: ["golden"], ammoItem: "Arrow", ammoCount: 999 },
-  { id: "m1911", name: "M1911", item: "M1911", cost: 8000, damage: 3, dice: ["normal", "golden"], ammoItem: "Ammo", ammoCount: 300 },
-  { id: "mp40", name: "MP40", item: "MP40", cost: 40000, damage: 2, dice: ["golden", "golden"], ammoItem: "Ammo", ammoCount: 300 },
-  { id: "m16", name: "M16", item: "M16", cost: 200000, damage: 4, dice: ["golden", "golden", "rainbow"], ammoItem: "Ammo", ammoCount: 300 },
-  { id: "ak47", name: "AK-47", item: "AK-47", cost: 1000000, damage: 5, dice: ["golden", "rainbow", "rainbow"], ammoItem: "Ammo", ammoCount: 300 },
-  { id: "voidlance", name: "Void Lance", item: "Astral Crossbow", cost: 6000000, damage: 8, dice: ["rainbow", "rainbow", "rainbow"], ammoItem: "Arrow", ammoCount: 999 },
+  { id: "sidekick", name: "Sidekick", rarity: "Common", cost: 0, dice: ["n"], item: "Wood Bow", ammoItem: "Arrow", ammoCount: 999 },
+  { id: "bandit", name: "Bandit Six", rarity: "Common", cost: 30, dice: ["g"], item: "M1911", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "thumper", name: "Thumper", rarity: "Common", cost: 2000, dice: ["g", "n"], item: "MP40", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "prairie", name: "Prairie Lever", rarity: "Common", cost: 25000, dice: ["g", "g"], item: "Gold Crossbow", ammoItem: "Arrow", ammoCount: 999 },
+  { id: "talon", name: "Talon", rarity: "Uncommon", cost: 300000, dice: ["g", "g", "n"], item: "M16", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "bushwhacker", name: "Bushwhacker", rarity: "Uncommon", cost: 1500000, dice: ["g", "g", "g"], item: "Diamond Crossbow", ammoItem: "Arrow", ammoCount: 999 },
+  { id: "ridgeback", name: "Ridgeback", rarity: "Uncommon", cost: 20000000, dice: ["g", "g", "g", "n"], item: "AK-47", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "longhorn", name: "Longhorn", rarity: "Uncommon", cost: 300000000, dice: ["g", "g", "g", "g"], item: "TAR-21", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "riptide", name: "Riptide", rarity: "Rare", cost: 3000000000, dice: ["g", "g", "g", "g", "n"], item: "MP40", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "glacier", name: "Glacier", rarity: "Rare", cost: 40000000000, dice: ["g", "g", "g", "g", "g"], item: "Diamond Crossbow", ammoItem: "Arrow", ammoCount: 999 },
+  { id: "stormcaller", name: "Stormcaller", rarity: "Rare", cost: 500000000000, dice: ["g", "g", "g", "g", "g", "n"], item: "M16", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "venomfang", name: "Venomfang", rarity: "Epic", cost: 6000000000000, dice: ["g", "g", "g", "g", "g", "g"], item: "AK-47", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "hexblade", name: "Hexblade", rarity: "Epic", cost: 75000000000000, dice: ["g", "g", "g", "g", "g", "g", "n"], item: "TAR-21", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "overdrive", name: "Overdrive", rarity: "Epic", cost: 750000000000000, dice: ["g", "g", "g", "g", "g", "g", "g"], item: "M1911", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "magmacore", name: "Magma Core", rarity: "Legendary", cost: 6000000000000000, dice: ["g", "g", "g", "g", "g", "g", "g", "n"], item: "MP40", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "sunspear", name: "Sunspear", rarity: "Legendary", cost: 40000000000000000, dice: ["g", "g", "g", "g", "g", "g", "g", "g"], item: "Astral Crossbow", ammoItem: "Arrow", ammoCount: 999 },
+  { id: "phoenix", name: "Phoenix", rarity: "Legendary", cost: 300000000000000000, dice: ["g", "g", "g", "g", "g", "g", "g", "r"], item: "AK-47", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "dragonborne", name: "Dragonborne", rarity: "Mythic", cost: 1500000000000000000, dice: ["g", "g", "g", "g", "g", "g", "r", "r"], item: "M16", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "voidreaper", name: "Void Reaper", rarity: "Mythic", cost: 6000000000000000000, dice: ["g", "g", "g", "g", "g", "r", "r", "r"], item: "TAR-21", ammoItem: "Ammo", ammoCount: 300 },
+  { id: "celestial", name: "Celestial Eclipse", rarity: "Mythic", cost: 20000000000000000000, dice: ["g", "g", "g", "g", "r", "r", "r", "r"], item: "Astral Crossbow", ammoItem: "Arrow", ammoCount: 999 },
+  { id: "abductor", name: "Abductor", rarity: "Cosmic", cost: 300000000000000000000, dice: ["g", "g", "g", "r", "r", "r", "r", "r"], item: "AK-47", ammoItem: "Ammo", ammoCount: 300 },
 ];
-SFB.cfg.penSlotCosts = [5000, 25000, 100000, 400000, 2000000]; // slots 4..8
-SFB.cfg.startPenSlots = 3;
+SFB.cfg.codeRangeBoost = { code: "R4NG3", seconds: 300 }; // SFA code: 2x Training 5 min
 
 // ---------- small helpers (safe wrappers around optional api surface) ----------
 SFB.now = function () {
@@ -149,103 +215,132 @@ SFB.fmt = function (n) {
   while (s.length > 3) { out = "," + s.slice(-3) + out; s = s.slice(0, -3); }
   return (neg ? "-" : "") + s + out;
 };
+/* SFA shorthand money: 1.5K, 3.2M, 4.1B, 9.9T, 2.3Qa, 5.6Qi */
+SFB.fmt$ = function (n) {
+  n = Number(n) || 0;
+  if (n < 1000) return String(Math.floor(Math.abs(n)));
+  const units = [[1e18, "Qi"], [1e15, "Qa"], [1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]];
+  for (const u of units) {
+    if (Math.abs(n) >= u[0]) {
+      const v = n / u[0];
+      return (v >= 100 ? String(Math.floor(v)) : v.toFixed(1).replace(/\.0$/, "")) + u[1];
+    }
+  }
+  return String(Math.floor(n));
+};
 SFB.fmtChance = function (c) { return "1 in " + SFB.fmt(c); };
+SFB.fmtRange = function (n) { return SFB.fmt$(n); };
 SFB.dist = function (a, b) {
   if (!a || !b) return Infinity;
   const dx = a[0] - b[0], dy = (a[1] || 0) - (b[1] || 0), dz = a[2] - b[2];
   return Math.sqrt(dx * dx + dy * dy + dz * dz);
 };
-SFB.tierOf = function (chance) {
-  if (chance >= 10000000) return { id: "cosmic", label: "COSMIC", color: "#C09BF1" };
-  if (chance >= 1000000) return { id: "divine", label: "DIVINE", color: "#7DF9FF" };
-  if (chance >= 100000) return { id: "secret", label: "SECRET", color: "#F9A8D4" };
-  if (chance >= 10000) return { id: "mythic", label: "MYTHIC", color: "#F87171" };
-  if (chance >= 1000) return { id: "legendary", label: "LEGENDARY", color: "#FACC15" };
-  if (chance >= 200) return { id: "epic", label: "EPIC", color: "#C084FC" };
-  if (chance >= 50) return { id: "rare", label: "RARE", color: "#38BDF8" };
-  if (chance >= 15) return { id: "uncommon", label: "UNCOMMON", color: "#4ADE80" };
-  return { id: "common", label: "COMMON", color: "#CBD5E1" };
+// 12-tier SFA rarity ladder with nametag colors.
+SFB.rarityColor = function (rarity) {
+  const map = {
+    Common: "#CBD5E1", Uncommon: "#4ADE80", Rare: "#38BDF8", Epic: "#C084FC",
+    Legendary: "#FACC15", Mythic: "#F87171", Secret: "#F9A8D4", Ancient: "#2DD4BF",
+    Divine: "#7DF9FF", Ethereal: "#A78BFA", Cosmic: "#F472B6", Eternal: "#FFFFFF",
+    Mystery: "#FFE066", Scaled: "#94A3B8",
+  };
+  return map[rarity] || "#FFFFFF";
 };
 
 
 // ===== src/data/brainrots.js =====
-/* Brainrot roster — 40 ORIGINAL creatures (8 per zone, like the Roblox
- * Animal Index) invented for this game. No canonical brainrot characters,
- * names or artwork are used. `mob` is a Bloxd mob type verified against
- * the official MOB_SETTINGS list (Bloxdy/code-api, 2026-12-22); zone
- * variations below are also from that list (attemptSpawnMob opts.variation).
- * `chance` is the base 1-in-X rarity of a capture (Aura RNG model). */
-const SFB_ROSTER_RAW = [
-  // zone, id, name, mob type, chance
-  ["meadow", "pollo_razzo", "Pollo Razzo", "Slime", 2],
-  ["meadow", "mucca_moka", "Mucca Moka", "Cow", 4],
-  ["meadow", "rana_chitarra", "Rana Chitarra", "Slime", 8],
-  ["meadow", "topo_turbo", "Topo Turbo", "Wolf", 15],
-  ["meadow", "porco_pallone", "Porco Pallone", "Zombie", 30],
-  ["meadow", "cavallo_drago", "Cavallo Drago", "Skeleton", 60],
-  ["meadow", "lumaca_fulmine", "Lumaca Fulmine", "Stalker", 120],
-  ["meadow", "coniglio_astronauta", "Coniglio Astronauta", "Lil Knight", 250],
+/* Brainrot roster — 144 zone species (8 x 18 zones) + 18 Mystery + 6 Scaled,
+ * ALL original brainrot creations for this game (no canonical animals,
+ * names or artwork). Structure mirrors Snipe For Animals: per-zone stage
+ * cash x slot multipliers [1,1.5,2.5,4,6,10,15,25], per-slot catch odds
+ * ("1 in X" scan thresholds; Farm ladder guide-exact, Alien ladder
+ * guide-reported, mid zones log-interpolated), 12-tier rarity ladders per
+ * zone slot. Mob types verified against MOB_SETTINGS (Bloxdy/code-api). */
+const SFB_ROSTER = {
+  farm: [["pollo_razzo", "Pollo Razzo", "Slime"], ["coniglio_nube", "Coniglio Nube", "Wolf"], ["porco_pallone", "Porco Pallone", "Zombie"], ["pecora_piuma", "Pecora Piuma", "Sheep"], ["cavallo_calzino", "Cavallo Calzino", "Horse"], ["mucca_moka", "Mucca Moka", "Cow"], ["spaventapasseri", "Spaventapasseri", "Skeleton"], ["toro_tuono", "Toro Tuono", "Cave Golem"]],
+  forest: [["fungo_uomo", "Fungo Uomo", "Slime"], ["volpe_violino", "Volpe Violino", "Wolf"], ["gufo_giardino", "Gufo Giardino", "Lil Knight"], ["cervo_cervello", "Cervo Cervello", "Deer"], ["cinghiale_ciambella", "Cinghiale Ciambella", "Zombie"], ["orso_pancake", "Orso Pancake", "Bear"], ["alce_astronave", "Alce Astronave", "Stag"], ["re_cervino", "Re Cervino", "Gold Watermelon Stag"]],
+  savanna: [["suricato_dj", "Suricato DJ", "Wolf"], ["zebra_zeppola", "Zebra Zeppola", "Horse"], ["iena_yoyo", "Iena Yoyo", "Wolf"], ["rinoceronte_roller", "Rinoceronte Roller", "Cave Golem"], ["ippopotamo_hiphop", "Ippopotamo Hip-Hop", "Zombie"], ["giraffa_golfista", "Giraffa Golfista", "Stag"], ["leone_limo", "Leone Limousine", "Wildcat"], ["elefante_stereo", "Elefante Stereo", "Cave Golem"]],
+  jungle: [["scimmia_sax", "Scimmia Sax", "Gorilla"], ["bradipo_ballerino", "Bradipo Ballerino", "Slime"], ["tapiro_tromba", "Tapiro Tromba", "Stalker"], ["tiki_tamburino", "Tiki Tamburino", "Tiki Terror"], ["giaguaro_giocatore", "Giaguaro Giocatore", "Wildcat"], ["gorilla_golosone", "Gorilla Golosone", "Gorilla"], ["pavone_popstar", "Pavone Popstar", "Lil Knight"], ["serpente_piumato", "Serpente Piumato", "Stalker"]],
+  desert: [["cammello_cannone", "Cammello Cannone", "Camel"], ["scorpione_sax", "Scorpione Saxofono", "Scorpion"], ["serpente_spaghetti", "Serpente Spaghetti", "Stalker"], ["fennec_fotografo", "Fennec Fotografo", "Desert Fennec"], ["avvoltoio_vip", "Avvoltoio VIP", "Skeleton"], ["geco_granata", "Geco Granata", "Slime"], ["tartaruga_tank", "Tartaruga Tank", "Cave Golem"], ["cobra_calzino", "Cobra Calzino", "Scorpion"]],
+  snow: [["pinguino_chef", "Pinguino Chef", "Lil Knight"], ["orso_cannella", "Orso Cannella", "Bear"], ["foca_fisarmonica", "Foca Fisarmonica", "Slime"], ["mammut_moto", "Mammut Moto", "Frost Golem"], ["gufo_ghiacciolo", "Gufo Ghiacciolo", "Frost Wraith"], ["renna_razzo", "Renna Razzo", "Wolf"], ["yeti_yogurt", "Yeti Yogurt", "Bear"], ["balena_balaclava", "Balena Balaclava", "Zombie"]],
+  swamp: [["rana_chitarra", "Rana Chitarra", "Slime"], ["troll_tromba", "Troll Tromba", "Cave Golem"], ["anaconda_animata", "Anaconda Animata", "Stalker"], ["coccodrillo_cantante", "Coccodrillo Cantante", "Zombie"], ["dottor_peste", "Dottor Peste", "Draugr Knight"], ["strega_scopa", "Strega Scopa", "Crone"], ["mostro_paludoso", "Mostro Paludoso", "Draugr Reaver"], ["centopiedi_coccio", "Centopiedi Coccio", "Scorpion"]],
+  ocean: [["delfino_dondolo", "Delfino Dondolo", "Wolf"], ["orca_orchestra", "Orca Orchestra", "Wildcat"], ["balena_balcone", "Balena Balcone", "Zombie"], ["corallo_cantante", "Corallo Cantante", "Slime"], ["medusa_melodica", "Medusa Melodica", "Stalker"], ["stella_sirena", "Stella Sirena", "Lil Knight"], ["pirata_fantasma", "Pirata Fantasma", "Draugr Zombie"], ["serpente_mondo", "Serpente Mondo", "Draugr Warper"]],
+  deepsea: [["pesce_palla", "Pesce Pallone", "Slime"], ["pesce_lanterna", "Pesce Lanterna", "Stalker"], ["squalo_sciarpa", "Squalo Sciarpa", "Wolf"], ["narvalo_neon", "Narvalo Neon", "Stag"], ["re_pesce", "Re Pesce", "Lil Knight"], ["pescatore_vuoto", "Pescatore del Vuoto", "Frost Wraith"], ["kraken_kite", "Kraken Kite", "Cave Golem"], ["leviatano_lumi", "Leviatano Lumi", "Draugr Reaver"]],
+  dino: [["raptor_rapido", "Raptor Rapido", "Wolf"], ["triceratopo_tamburo", "Triceratopo Tamburo", "Cave Golem"], ["stegosauro_stereo", "Stegosauro Stereo", "Stalker"], ["fortezza_stegosauro", "Fortezza Stegosauro", "Cave Golem"], ["capo_ossa", "Capo delle Ossa", "Skeleton"], ["pterodattilo_palloncino", "Pterodattilo Palloncino", "Lil Knight"], ["tirannosauro_trombetta", "Tirannosauro Trombetta", "Draugr Reaver"], ["brachiosauro_balcone", "Brachiosauro Balcone", "Frost Golem"]],
+  circus: [["scatola_jolly", "Scatola Jolly", "Slime"], ["foca_festa", "Foca Festa", "Wolf"], ["canguro_pugile", "Canguro Pugile", "Zombie"], ["scimmia_giullare", "Scimmia Giullare", "Gorilla"], ["gorilla_forzuto", "Gorilla Forzuto", "Gorilla"], ["leone_clown", "Leone Clown", "Wildcat"], ["maestro_burattini", "Maestro Burattini", "Tiki Terror"], ["idra_palloncino", "Idra Palloncino", "Stalker"]],
+  spooky: [["cavallo_scheletro", "Cavallo Scheletro", "Skeleton"], ["lupo_mannarino", "Lupo Mannarino", "Wolf"], ["re_scheletro", "Re Scheletro", "Draugr Knight"], ["cavaliere_senza_testa", "Cavaliere Senza Testa", "Lil Knight"], ["ragno_regina", "Ragno Regina", "Scorpion"], ["drago_ossa", "Drago Ossa Rotte", "Draugr Reaver"], ["vampiro_violino", "Vampiro Violino", "Stalker"], ["incubo_insonne", "Incubo Insonne", "Frost Wraith"]],
+  volcano: [["bue_bollente", "Bue Bollente", "Cave Golem"], ["tartaruga_tostata", "Tartaruga Tostata", "Magma Golem"], ["titano_tonto", "Titano Tonto", "Vulcanite"], ["demone_damasco", "Demone Damasco", "Stalker"], ["minotauro_magma", "Minotauro Magma", "Lord Vulcan"], ["cane_cannone", "Cane Cannone", "Wolf"], ["drago_maccherone", "Drago Maccherone", "Draugr Reaver"], ["re_demoniaco", "Re Demoniaco", "Furnace Knight"]],
+  sakura: [["pecora_petalo", "Pecora Petalo", "Sheep"], ["tigre_carta", "Tigre di Carta", "Wildcat"], ["samurai_salame", "Samurai Salame", "Lil Knight"], ["gatto_fortunato", "Gatto Fortunato", "Wildcat"], ["drago_tesoriero", "Drago Tesoriero", "Draugr Warper"], ["cervo_kirin", "Cervo Kirin", "Deer"], ["volpe_kitsune", "Volpe Kitsune", "Wolf"], ["drago_nuvola", "Drago Nuvola", "Spirit Golem"]],
+  robotcity: [["talpa_trapano", "Talpa Trapano", "Cave Golem"], ["mucca_ufo", "Mucca UFO", "Cow"], ["mantide_motosega", "Mantide Motosega", "Stalker"], ["rinoceronte_razzo", "Rinoceronte Razzo", "Iron Guardian"], ["gorilla_meccanico", "Gorilla Meccanico", "Gorilla"], ["tirannosauro_transistor", "Tirannosauro Transistor", "Gold Guardian"], ["gufo_orologio", "Gufo Orologio", "Lil Knight"], ["squalo_laser", "Squalo Laser", "Diamond Guardian"]],
+  kingdom: [["cinghiale_reale", "Cinghiale Reale", "Zombie"], ["fenrir_fante", "Fenrir Fante", "Wolf"], ["unicorno_uovo", "Unicorno Uovo", "Deer"], ["viverna_violino", "Viverna Violino", "Stalker"], ["drago_damaschino", "Drago Damaschino", "Spirit Golem"], ["pollo_imperatore", "Pollo Imperatore", "Slime"], ["cavaliere_drago", "Cavaliere Drago", "Furnace Knight"], ["drago_ombra", "Drago Ombra", "Draugr Reaver"]],
+  myth: [["centauro_centimetro", "Centauro Centimetro", "Stag"], ["grifone_giramondo", "Grifone Giramondo", "Wildcat"], ["minotauro_minestrone", "Minotauro Minestrone", "Cave Golem"], ["cerbero_ceramica", "Cerbero Ceramica", "Wolf"], ["idra_idratante", "Idra Idratante", "Stalker"], ["pegaso_postino", "Pegaso Postino", "Horse"], ["tricefalo_tosato", "Tricefalo Tosato", "Draugr Knight"], ["drago_tuono", "Drago Tuono", "Spirit Golem"]],
+  alien: [["bestia_fluttuante", "Bestia Fluttuante", "Slime"], ["cane_antennato", "Cane Antennato", "Wolf"], ["raptor_martello", "Raptor Martello", "Stalker"], ["simia_stellare", "Simia Stellare", "Gorilla"], ["pastinaca_plasma", "Pastinaca Plasma", "Wildcat"], ["rex_acido", "Rex Acido", "Draugr Reaver"], ["drago_plasma", "Drago Plasma", "Spirit Golem"], ["alce_antenna", "Alce Antenna", "Gold Watermelon Stag"]],
+};
 
-  ["desert", "cammello_cannone", "Cammello Cannone", "Cave Golem", 20],
-  ["desert", "scorpione_dj", "Scorpione DJ", "Scorpion", 50],
-  ["desert", "serpente_spaghetti", "Serpente Spaghetti", "Stalker", 120],
-  ["desert", "fennec_fotografo", "Fennec Fotografo", "Desert Fennec", 300],
-  ["desert", "avvoltoio_vip", "Avvoltoio VIP", "Skeleton", 800],
-  ["desert", "geco_granata", "Geco Granata", "Slime", 2000],
-  ["desert", "tartaruga_tank", "Tartaruga Tank", "Cave Golem", 5000],
-  ["desert", "cobra_calzino", "Cobra Calzino", "Scorpion", 12000],
-
-  ["snow", "pinguino_chef", "Pinguino Chef", "Lil Knight", 200],
-  ["snow", "orso_pancake", "Orso Pancake", "Bear", 500],
-  ["snow", "foca_fisarmonica", "Foca Fisarmonica", "Slime", 1200],
-  ["snow", "mammut_moto", "Mammut Moto", "Frost Golem", 3000],
-  ["snow", "gufo_ghiacciolo", "Gufo Ghiacciolo", "Skeleton", 8000],
-  ["snow", "renna_razzo", "Renna Razzo", "Wolf", 20000],
-  ["snow", "yeti_yogurt", "Yeti Yogurt", "Bear", 50000],
-  ["snow", "balena_balaclava", "Balena Balaclava", "Zombie", 100000],
-
-  ["volcano", "draghetto_damasco", "Draghetto Damasco", "Stalker", 2000],
-  ["volcano", "fenice_frittata", "Fenice Frittata", "Skeleton", 5000],
-  ["volcano", "golem_gelato", "Golem Gelato", "Magma Golem", 12000],
-  ["volcano", "salamandra_sax", "Salamandra Sax", "Scorpion", 30000],
-  ["volcano", "vulcano_violino", "Vulcano Violino", "Slime", 80000],
-  ["volcano", "basalto_ballerino", "Basalto Ballerino", "Zombie", 200000],
-  ["volcano", "magma_mambo", "Magma Mambo", "Lil Knight", 500000],
-  ["volcano", "fenomeno_fiammifero", "Fenomeno Fiammifero", "Bear", 1000000],
-
-  ["cosmic", "astronave_anatra", "Astronave Anatra", "Wolf", 20000],
-  ["cosmic", "galassia_gatto", "Galassia Gatto", "Wildcat", 50000],
-  ["cosmic", "nebulosa_nocciola", "Nebulosa Nocciola", "Slime", 120000],
-  ["cosmic", "quasar_quokka", "Quasar Quokka", "Lil Knight", 300000],
-  ["cosmic", "pulsar_pollo", "Pulsar Pollo", "Skeleton", 800000],
-  ["cosmic", "supernova_salmone", "Supernova Salmone", "Zombie", 2000000],
-  ["cosmic", "buco_nero_bisonte", "Buco Nero Bisonte", "Spirit Golem", 10000000],
-  ["cosmic", "vacca_void_galattica", "Vacca Void Galattica", "Bear", 100000000],
+// Mystery animals: [zone, id, name, mob, odds] — odds guide-exact; base
+// income = 5x the zone's slot-8 base. Completing all 18: Mystic Trail +20%.
+SFB_MYSTERY = [
+  ["farm", "mucca_morta", "Mucca Morta", "Zombie", 50],
+  ["forest", "gufo_mago", "Gufo Mago", "Lil Knight", 60],
+  ["savanna", "struzzo_cavaliere", "Struzzo Cavaliere", "Horse", 65],
+  ["jungle", "flytrap_famelica", "Flytrap Famelica", "Slime", 75],
+  ["desert", "genio_gelato", "Genio Gelato", "Stalker", 90],
+  ["snow", "vichingo_nordico", "Vichingo Nordico", "Draugr Reaver", 100],
+  ["swamp", "ranocchio_reale", "Ranocchio Reale", "Slime", 120],
+  ["ocean", "sirena_sottaceto", "Sirena Sottaceto", "Lil Knight", 140],
+  ["deepsea", "calamaro_sub", "Calamaro in Muta", "Stalker", 160],
+  ["dino", "rex_fossile", "Rex Fossile Fresco", "Skeleton", 185],
+  ["circus", "elefante_confetto", "Elefante Confetto", "Cave Golem", 215],
+  ["spooky", "tristo_mietitore", "Tristo Mietitore", "Draugr Reaver", 250],
+  ["volcano", "fenice_frittata", "Fenice Frittata", "Stalker", 285],
+  ["sakura", "oni_omino", "Oni Omino", "Tiki Terror", 330],
+  ["robotcity", "drago_ologramma", "Drago Ologramma", "Spirit Golem", 380],
+  ["kingdom", "gargoyle_gargano", "Gargoyle Gargano", "Cave Golem", 440],
+  ["myth", "angelo_alato", "Angelo Alato", "Lil Knight", 500],
+  ["alien", "drago_cometa", "Drago Cometa", "Spirit Golem", 560],
 ];
 
-SFB.species = SFB_ROSTER_RAW.map(function (r) {
-  return { zone: r[0], id: r[1], name: r[2], mob: r[3], chance: r[4] };
-});
-SFB.speciesById = {};
-for (const sp of SFB.species) SFB.speciesById[sp.id] = sp;
+// Scaled animals: [id, name, mob, hatch chance, income % of best pen animal].
+// Normal size, no mutation, cannot be sold (SFA). All 6: Scaled Trail +18% Range.
+SFB_SCALED = [
+  ["geco_educato", "Geco Educato", "Slime", 0.40, 0.75],
+  ["pangolino_pannolino", "Pangolino Pannolino", "Cave Golem", 0.27, 1.00],
+  ["lucertola_laccata", "Lucertola Laccata", "Stalker", 0.18, 1.25],
+  ["anchilosauro_anorak", "Anchilosauro Anorak", "Cave Golem", 0.10, 2.00],
+  ["fenice_fiammeggiata", "Fenice Fiammeggiata", "Stalker", 0.04, 3.50],
+  ["drago_giada", "Drago Giada", "Spirit Golem", 0.01, 6.00],
+];
 
-SFB.zonePool = function (zoneId) {
-  return SFB.species.filter((s) => s.zone === zoneId);
+// Per-slot catch odds ladders: Farm (guide-exact) -> Alien Planet (reported).
+const ODDS_FARM = [3, 5, 6, 8, 13, 17, 25, 50];
+const ODDS_ALIEN = [3, 4, 6, 8, 12, 16, 135, 500];
+SFB.slotOdds = function (zoneIdx, slotIdx) {
+  const t = zoneIdx / 17;
+  const a = Math.log(ODDS_FARM[slotIdx]), b = Math.log(ODDS_ALIEN[slotIdx]);
+  return Math.max(2, Math.round(Math.exp(a + (b - a) * t)));
+};
+// 12-tier rarity ladders per zone (slot 1..8), from zone tier spans in guides.
+const RARITY_LADDERS = {
+  farm: ["Common", "Common", "Common", "Uncommon", "Uncommon", "Uncommon", "Rare", "Rare"],
+  forest: ["Common", "Uncommon", "Uncommon", "Rare", "Rare", "Epic", "Epic", "Epic"],
+  savanna: ["Common", "Uncommon", "Rare", "Rare", "Epic", "Epic", "Epic", "Epic"],
+  jungle: ["Uncommon", "Uncommon", "Rare", "Rare", "Legendary", "Legendary", "Legendary", "Legendary"],
+  desert: ["Uncommon", "Uncommon", "Rare", "Rare", "Legendary", "Legendary", "Legendary", "Legendary"],
+  snow: ["Uncommon", "Uncommon", "Rare", "Rare", "Mythic", "Mythic", "Mythic", "Mythic"],
+  swamp: ["Rare", "Rare", "Rare", "Mythic", "Mythic", "Mythic", "Mythic", "Mythic"],
+  ocean: ["Rare", "Rare", "Secret", "Secret", "Secret", "Secret", "Secret", "Secret"],
+  deepsea: ["Epic", "Epic", "Epic", "Secret", "Secret", "Secret", "Secret", "Secret"],
+  dino: ["Epic", "Epic", "Ancient", "Ancient", "Ancient", "Ancient", "Ancient", "Ancient"],
+  circus: ["Legendary", "Legendary", "Legendary", "Ancient", "Ancient", "Ancient", "Ancient", "Ancient"],
+  spooky: ["Legendary", "Legendary", "Divine", "Divine", "Divine", "Divine", "Divine", "Divine"],
+  volcano: ["Mythic", "Mythic", "Divine", "Divine", "Divine", "Divine", "Divine", "Divine"],
+  sakura: ["Mythic", "Mythic", "Ethereal", "Ethereal", "Ethereal", "Ethereal", "Ethereal", "Ethereal"],
+  robotcity: ["Secret", "Secret", "Ethereal", "Ethereal", "Ethereal", "Ethereal", "Ethereal", "Ethereal"],
+  kingdom: ["Secret", "Secret", "Cosmic", "Cosmic", "Cosmic", "Cosmic", "Cosmic", "Cosmic"],
+  myth: ["Ancient", "Ancient", "Cosmic", "Cosmic", "Cosmic", "Cosmic", "Cosmic", "Cosmic"],
+  alien: ["Ancient", "Divine", "Divine", "Ethereal", "Ethereal", "Cosmic", "Cosmic", "Eternal"],
 };
 
-/* Zone-flavored mob variations (verified in MOB_SETTINGS.md):
- * desert wolves go brown, snow wolves white, cosmic stalkers void... */
-SFB.variationFor = function (zoneId, mobType) {
-  const table = {
-    desert: { Wolf: "brown", "Cave Golem": "iron" },
-    snow: { Wolf: "white", Stalker: "frost" },
-    volcano: { Stalker: "crimson", "Cave Golem": "corrupted" },
-    cosmic: { Stalker: "void", Wolf: "spectral", Wildcat: "black" },
-  };
-  const byMob = table[zoneId];
-  return byMob && byMob[mobType] ? byMob[mobType] : null;
-};
-
+/* Lookups defined before the build loop below (it uses zoneById at load). */
 SFB.gunById = function (id) {
   return SFB.cfg.guns.find((g) => g.id === id) || SFB.cfg.guns[0];
 };
@@ -256,89 +351,148 @@ SFB.zoneById = function (id) {
   return SFB.cfg.zones.find((z) => z.id === id) || SFB.cfg.zones[0];
 };
 
+SFB.species = [];
+SFB.speciesById = {};
+for (const zone of SFB.cfg.zones) {
+  const rows = SFB_ROSTER[zone.id] || [];
+  for (let s = 0; s < rows.length; s++) {
+    const sp = {
+      kind: "zone", zone: zone.id, slot: s + 1,
+      id: rows[s][0], name: rows[s][1], mob: rows[s][2],
+      odds: SFB.slotOdds(zone.idx, s),
+      rarity: (RARITY_LADDERS[zone.id] || [])[s] || "Common",
+      baseIncome: zone.stageCash * SFB.cfg.slotMults[s],
+    };
+    SFB.species.push(sp);
+    SFB.speciesById[sp.id] = sp;
+  }
+}
+for (const m of SFB_MYSTERY) {
+  const zone = SFB.zoneById(m[0]);
+  const sp = {
+    kind: "mystery", zone: m[0], slot: 9,
+    id: m[1], name: m[2], mob: m[3], odds: m[4],
+    rarity: "Mystery",
+    baseIncome: zone.stageCash * 25 * 5,
+  };
+  SFB.species.push(sp);
+  SFB.speciesById[sp.id] = sp;
+}
+for (const sc of SFB_SCALED) {
+  const sp = {
+    kind: "scaled", zone: null, slot: 0,
+    id: sc[0], name: sc[1], mob: sc[2],
+    hatchChance: sc[3], incomePct: sc[4],
+    odds: Math.round(1 / sc[3]), rarity: "Scaled", baseIncome: 0,
+  };
+  SFB.species.push(sp);
+  SFB.speciesById[sp.id] = sp;
+}
+
+SFB.zonePool = function (zoneId) {
+  return SFB.species.filter((s) => s.kind === "zone" && s.zone === zoneId);
+};
+SFB.zonePoolAll = function (zoneId) {
+  return SFB.species.filter((s) => (s.kind === "zone" || s.kind === "mystery") && s.zone === zoneId);
+};
+SFB.mysteryOf = function (zoneId) {
+  return SFB.species.find((s) => s.kind === "mystery" && s.zone === zoneId) || null;
+};
+
+/* Zone-flavored mob variations (verified in MOB_SETTINGS.md). */
+SFB.variationFor = function (zoneId, mobType) {
+  const table = {
+    desert: { Wolf: "brown", "Cave Golem": "iron", Cow: "cream" },
+    snow: { Wolf: "white", Stalker: "frost" },
+    volcano: { Stalker: "crimson", "Cave Golem": "corrupted" },
+    spooky: { Wolf: "grey" },
+    alien: { Stalker: "void", Wolf: "spectral", Wildcat: "black" },
+  };
+  const byMob = table[zoneId];
+  return byMob && byMob[mobType] ? byMob[mobType] : null;
+};
+
 
 // ===== src/core/rng.js =====
-/* Pure capture math — dice x pity x event, adapted from Aura RNG's tested
- * module (aura-RNG/src/core/rng.js + pricing.js). No api calls here.
- * Gun dice product feeds rollAura's upgradeLuckMultiplier slot 1:1. */
+/* Pure capture math — SFA formulas (Dec 2026 guides/wiki):
+ * - Dice: five types roll UNIFORM faces (Normal 1-6, Golden 2-6, Rainbow
+ *   3-6, Void 4-6, Glitch 5-6). Luck = product of all faces.
+ * - Species: rarest-first "1 in X" scan over the zone pool. Luck does not
+ *   change zone-species odds; it improves Mystery odds (Mystery Eggs).
+ * - Size: base odds divide by luck^0.3. Mutation: divide by luck^0.07.
+ * - Income: round(baseIncome x sizeMult x mutationMult), then boosts.
+ * No api calls here. */
 SFB.rngCore = {};
 
-/* One die. normal: d6. golden: d6 rerolling 1s once. rainbow: d6 x2. */
+const DIE_MIN = { n: 1, g: 2, r: 3, v: 4, x: 5, normal: 1, golden: 2, rainbow: 3, void: 4, glitch: 5 };
+SFB.rngCore.dieMin = function (type) {
+  const k = String(type || "n").toLowerCase();
+  return DIE_MIN[k] !== undefined ? DIE_MIN[k] : 1;
+};
 SFB.rngCore.rollDie = function (type, rng) {
   rng = rng || SFB.rng;
-  let v = 1 + Math.floor(rng() * 6);
-  if (type === "golden" && v === 1) v = 1 + Math.floor(rng() * 6);
-  if (type === "rainbow") v = v * 2;
-  return Math.max(1, v);
+  const min = SFB.rngCore.dieMin(type);
+  return min + Math.floor(rng() * (7 - min));
 };
-
-/* Returns { rolls:[..], product } — Roblox multiplies the dice faces. */
 SFB.rngCore.diceRoll = function (gun, rng) {
-  const rolls = (gun.dice || ["normal"]).map((t) => SFB.rngCore.rollDie(t, rng));
+  const rolls = (gun.dice || ["n"]).map((t) => SFB.rngCore.rollDie(t, rng));
   let product = 1;
   for (const r of rolls) product *= r;
-  return { rolls, product: Math.max(1, Math.min(SFB.cfg.diceLuckCap, product)) };
+  return { rolls, product: Math.max(1, product), luck: Math.max(1, product) };
+};
+SFB.rngCore.diceLabel = function (gun) {
+  const names = { n: "Normal", g: "Golden", r: "Rainbow", v: "Void", x: "Glitch" };
+  const counts = {};
+  for (const d of gun.dice || []) counts[d] = (counts[d] || 0) + 1;
+  return Object.keys(counts).map((d) => counts[d] + "x " + (names[d] || d)).join(" + ");
 };
 
-/* effectiveLuck = pity x event x dice (Aura RNG computeEffectiveLuck). */
-SFB.rngCore.effectiveLuck = function (luckStacks, diceProduct, eventMult) {
-  const cfg = SFB.cfg;
-  const stacks = Math.max(0, Math.min(cfg.maxLuckStacks, Number(luckStacks) || 0));
-  const pityMult = 1 + stacks * cfg.luckPerStackBonus;
-  const ev = Math.max(0.1, Number(eventMult) || 1);
-  const dice = Math.max(1, Number(diceProduct) || 1);
-  return Math.round(pityMult * ev * dice * 100) / 100;
+SFB.rngCore.sizeLuckFactor = function (luck) {
+  return Math.pow(Math.max(1, Number(luck) || 1), 0.3);
+};
+SFB.rngCore.mutationLuckFactor = function (luck) {
+  return Math.pow(Math.max(1, Number(luck) || 1), 0.07);
 };
 
-/* Roll a capture from a zone pool. Rarest-first scan, exact 1/chance at
- * luck 1; luck boosts chance>=50 entries in full, commons at quarter rate
- * (Aura RNG rollAura semantics). Returns { species, effectiveLuck }. */
-SFB.rngCore.captureRoll = function (pool, luckStacks, diceProduct, rng, eventMult) {
+/* Wild species are odds-weighted at spawn (SFB.pickWildSpecies in
+ * beasts.js); the beast you hit is the species you catch. Mystery
+ * conversion odds use sizeLuckFactor (see capture.js). */
+
+/* Size roll: rarest-first, odds divide by luck^0.3. */
+SFB.rngCore.sizeRoll = function (luck, rng) {
   rng = rng || SFB.rng;
-  const eff = SFB.rngCore.effectiveLuck(luckStacks, diceProduct, eventMult || 1);
-  const sorted = pool.slice().sort((a, b) => b.chance - a.chance);
-  for (const sp of sorted) {
-    const applyLuck = sp.chance >= SFB.cfg.pityThresholdChance
-      ? eff
-      : 1 + (eff - 1) * 0.25;
-    const adjusted = Math.max(1.5, sp.chance / Math.max(0.1, applyLuck));
-    if (rng() < 1 / adjusted) return { species: sp, effectiveLuck: eff };
+  const f = SFB.rngCore.sizeLuckFactor(luck);
+  for (let i = SFB.cfg.sizes.length - 1; i >= 1; i--) {
+    const s = SFB.cfg.sizes[i];
+    if (rng() < Math.min(1, f / s.baseOdds)) return s;
   }
-  return { species: sorted[sorted.length - 1], effectiveLuck: eff };
+  return SFB.cfg.sizes[0];
 };
 
-/* Pity: +1 stack per low capture, reset on a 50+ capture (Aura RNG). */
-SFB.rngCore.nextPity = function (stacks, species) {
-  if (species && species.chance >= SFB.cfg.pityThresholdChance) return 0;
-  return Math.min(SFB.cfg.maxLuckStacks, (Number(stacks) || 0) + 1);
-};
-
-SFB.rngCore.sizeForLuck = function (effectiveLuck) {
-  let cur = SFB.cfg.sizes[0];
-  for (const s of SFB.cfg.sizes) if (effectiveLuck >= s.minLuck) cur = s;
-  return cur;
-};
-
-SFB.rngCore.rollMutation = function (rng) {
+/* Mutation roll: rarest-first (Rainbow..Silver), odds divide by luck^0.07.
+ * Golden Sun multiplies effective luck for this roll. Frost never rolls. */
+SFB.rngCore.mutationRoll = function (luck, rng, goldenSun) {
   rng = rng || SFB.rng;
-  const r = rng();
-  if (r < SFB.cfg.mutationRainbowChance) return SFB.cfg.mutations[2];
-  if (r < SFB.cfg.mutationGoldChance) return SFB.cfg.mutations[1];
-  return SFB.cfg.mutations[0];
+  const eff = (Number(luck) || 1) * (goldenSun ? SFB.cfg.goldenSunMutationLuckMult : 1);
+  const f = SFB.rngCore.mutationLuckFactor(eff);
+  const order = ["RAINBOW", "RUBY", "GOLD", "SILVER"];
+  for (const id of order) {
+    const m = SFB.rngCore.mutationById(id);
+    if (rng() < Math.min(1, f / m.baseOdds)) return m;
+  }
+  return SFB.rngCore.mutationById("NONE");
 };
 
-/* Sell value: max(2, round(4 * chance^0.85)) — Aura RNG pricing.js. */
-SFB.rngCore.sellValue = function (chance) {
-  const c = Math.max(1, Number(chance) || 1);
-  return Math.max(SFB.cfg.minSellValue, Math.round(SFB.cfg.sellBaseFactor * Math.pow(c, SFB.cfg.sellExponent)));
-};
-
-SFB.rngCore.instanceValue = function (species, size, mutation) {
-  return Math.max(1, Math.round(SFB.rngCore.sellValue(species.chance) * (size ? size.mult : 1) * (mutation ? mutation.mult : 1)));
-};
-
-SFB.rngCore.instanceIncome = function (species, size, mutation) {
-  return SFB.rngCore.instanceValue(species, size, mutation) / SFB.cfg.incomeDivisor;
+/* Scaled egg hatch: independent table, luck does not apply (SFA). */
+SFB.rngCore.scaledHatch = function (rng) {
+  rng = rng || SFB.rng;
+  let acc = 0;
+  for (const sp of SFB.species) {
+    if (sp.kind !== "scaled") continue;
+    acc += sp.hatchChance;
+    if (rng() <= acc) return sp;
+  }
+  return SFB.species.find((s) => s.id === "geco_educato");
 };
 
 SFB.rngCore.sizeById = function (id) {
@@ -348,32 +502,51 @@ SFB.rngCore.mutationById = function (id) {
   return SFB.cfg.mutations.find((m) => m.id === id) || SFB.cfg.mutations[0];
 };
 
+/* SFA income: round(base x size x mutation); boosts applied by state. */
+SFB.rngCore.instanceIncome = function (inst) {
+  const sp = SFB.speciesById[inst.speciesId];
+  if (!sp || sp.kind === "scaled") return 0;
+  const size = SFB.rngCore.sizeById(inst.sizeId);
+  const mut = SFB.rngCore.mutationById(inst.mutationId);
+  return Math.round(sp.baseIncome * size.mult * mut.mult);
+};
+
+/* Sell price: seconds-worth of pen income (scaled animals cannot be sold). */
+SFB.rngCore.sellValue = function (inst) {
+  const sp = SFB.speciesById[inst.speciesId];
+  if (!sp || sp.kind === "scaled") return 0;
+  return Math.max(1, Math.round(SFB.rngCore.instanceIncome(inst) * SFB.cfg.sellSecondsWorth));
+};
+
 
 // ===== src/core/state.js =====
-/* Player state: one JSON blob in PlayerDb (sfb_v1), session cache in memory.
+/* Player state: one JSON blob in PlayerDb (sfb_v2), session cache in memory.
  * Persist Player Data must be Global in the publish dialog for this to
- * survive lobbies/sessions — see README publish checklist. */
+ * survive lobbies/sessions — see README publish checklist.
+ * SFA model: pen slots = 8 + 2/farm level; backpack to 1,000; Index trails
+ * stack permanent +Cash/+Range %; scaled animals earn % of best pen animal. */
 SFB.players = new Map(); // pid -> state
 SFB.penOwner = [null, null, null, null, null, null, null, null];
-SFB.penByPlayer = new Map(); // pid -> slot
-const SFB_DB_KEY = "sfb_v1";
+SFB.penByPlayer = new Map(); // pid -> plot slot
+const SFB_DB_KEY = "sfb_v2";
 
 SFB.defaultState = function () {
   return {
     coins: SFB.cfg.startCoins,
     range: SFB.cfg.startRange,
     dummyLvl: 0,
-    gunId: "bow",
-    ownedGuns: ["bow"],
-    penSlots: SFB.cfg.startPenSlots,
+    gunId: "sidekick",
+    ownedGuns: ["sidekick"],
+    farmLevel: 0,
     instances: [], // {uid, speciesId, sizeId, mutationId, placed}
-    luckStacks: 0,
-    trail: null,
-    indexDone: {},
-    quests: { day: "", captures: 0, perfects: 0, longshots: 0, claimed: [] },
-    stats: { captures: 0, perfects: 0, bestLongshot: 0, dummyHits: 0, earned: 0 },
+    indexSeen: {}, // speciesId -> true (Index; survives selling)
+    trails: {}, // zoneId -> true, plus "scaled" / "mystic"
+    rangeBoostUntil: 0, // R4NG3 code: 2x training gains until this ms
+    quests: { day: "", captures: 0, shots: 0, claimed: [] },
+    stats: { captures: 0, dummyHits: 0, earned: 0, frosts: 0 },
     lastSeenMs: 0,
     firstSeenMs: 0,
+    tutorialStep: 0,
   };
 };
 
@@ -439,33 +612,102 @@ SFB.addCoins = function (st, delta) {
   if (delta > 0) st.stats.earned = (st.stats.earned || 0) + delta;
 };
 
-SFB.instanceIncome = function (inst) {
+/* --- pen / farm --- */
+SFB.penSlotsOf = function (st) {
+  return 8 + 2 * (st.farmLevel || 0);
+};
+SFB.farmCost = function (st) {
+  const lvl = st.farmLevel || 0;
+  if (lvl >= SFB.cfg.farmMaxLevel) return Infinity;
+  return Math.round(SFB.cfg.farmBaseCost * Math.pow(SFB.cfg.farmCostGrowth, lvl));
+};
+SFB.placedCount = function (st) {
+  let n = 0;
+  for (const inst of st.instances) if (inst.placed) n++;
+  return n;
+};
+
+/* --- trails (Index completion bonuses, stacking permanently) --- */
+SFB.trailBonuses = function (st) {
+  let cash = 0, range = 0;
+  for (const zone of SFB.cfg.zones) {
+    if (!st.trails[zone.id]) continue;
+    if (zone.trailKind === "cash") cash += zone.trailPct; else range += zone.trailPct;
+  }
+  if (st.trails.scaled) range += 18;
+  if (st.trails.mystic) cash += 20;
+  return { cashPct: cash, rangePct: range };
+};
+SFB.effectiveRange = function (st) {
+  const b = SFB.trailBonuses(st);
+  return Math.floor((st.range || 0) * (1 + b.rangePct / 100));
+};
+SFB.nextZone = function (st) {
+  const eff = SFB.effectiveRange(st);
+  for (const zn of SFB.cfg.zones) if (eff < zn.gate) return zn;
+  return null;
+};
+SFB.furthestZone = function (st) {
+  const eff = SFB.effectiveRange(st);
+  let cur = SFB.cfg.zones[0];
+  for (const zn of SFB.cfg.zones) if (eff >= zn.gate) cur = zn;
+  return cur;
+};
+SFB.rangeBoostActive = function (st) {
+  return SFB.now() < (st.rangeBoostUntil || 0);
+};
+
+/* --- income (SFA: round(base x size x mutation) per animal, then boosts) --- */
+SFB.bestSingleIncome = function (st, placedOnly) {
+  let best = 0;
+  for (const inst of st.instances) {
+    if (placedOnly && !inst.placed) continue;
+    const sp = SFB.speciesById[inst.speciesId];
+    if (!sp || sp.kind === "scaled") continue;
+    const inc = SFB.rngCore.instanceIncome(inst);
+    if (inc > best) best = inc;
+  }
+  return best;
+};
+SFB.instanceIncomeDynamic = function (inst, bestSingle) {
   const sp = SFB.speciesById[inst.speciesId];
   if (!sp) return 0;
-  return SFB.rngCore.instanceIncome(sp, SFB.rngCore.sizeById(inst.sizeId), SFB.rngCore.mutationById(inst.mutationId));
+  if (sp.kind === "scaled") return Math.round(sp.incomePct * (bestSingle || 0));
+  return SFB.rngCore.instanceIncome(inst);
 };
-
 SFB.penIncome = function (st) {
+  const best = SFB.bestSingleIncome(st, true);
   let sum = 0;
-  for (const inst of st.instances) if (inst.placed) sum += SFB.instanceIncome(inst);
-  return sum;
+  for (const inst of st.instances) {
+    if (!inst.placed) continue;
+    sum += SFB.instanceIncomeDynamic(inst, best);
+  }
+  const b = SFB.trailBonuses(st);
+  return sum * (1 + b.cashPct / 100);
 };
 
-/* Roblox's best QoL button: fill pen slots with highest earners. */
+/* Equip Best: rank by dynamic income (scaled ranked vs best overall). */
 SFB.equipBest = function (st) {
-  const sorted = st.instances.slice().sort((a, b) => SFB.instanceIncome(b) - SFB.instanceIncome(a));
-  for (let i = 0; i < sorted.length; i++) sorted[i].placed = i < st.penSlots;
+  const bestAll = SFB.bestSingleIncome(st, false);
+  const sorted = st.instances.slice().sort((a, b) =>
+    SFB.instanceIncomeDynamic(b, bestAll) - SFB.instanceIncomeDynamic(a, bestAll));
+  const slots = SFB.penSlotsOf(st);
+  for (let i = 0; i < sorted.length; i++) sorted[i].placed = i < slots;
   return SFB.penIncome(st);
 };
 
-/* Sell every backpack (unplaced) instance; optionally keep best per species. */
+/* Sell backpack animals (scaled can never be sold — SFA). Optionally keep
+ * the best instance of each species. */
 SFB.sellBackpack = function (st, keepBestPerSpecies) {
   let gained = 0, sold = 0;
   const keep = new Set();
   if (keepBestPerSpecies) {
     const best = {};
     for (const inst of st.instances) {
-      const inc = SFB.instanceIncome(inst);
+      if (inst.placed) continue;
+      const sp = SFB.speciesById[inst.speciesId];
+      if (!sp || sp.kind === "scaled") continue;
+      const inc = SFB.rngCore.instanceIncome(inst);
       if (!best[inst.speciesId] || inc > best[inst.speciesId].inc) best[inst.speciesId] = { inst, inc };
     }
     for (const k in best) keep.add(best[k].inst.uid);
@@ -473,7 +715,8 @@ SFB.sellBackpack = function (st, keepBestPerSpecies) {
   st.instances = st.instances.filter((inst) => {
     if (inst.placed || keep.has(inst.uid)) return true;
     const sp = SFB.speciesById[inst.speciesId];
-    gained += SFB.rngCore.instanceValue(sp, SFB.rngCore.sizeById(inst.sizeId), SFB.rngCore.mutationById(inst.mutationId));
+    if (!sp || sp.kind === "scaled") return true;
+    gained += SFB.rngCore.sellValue(inst);
     sold++;
     return false;
   });
@@ -481,54 +724,116 @@ SFB.sellBackpack = function (st, keepBestPerSpecies) {
   return { gained, sold };
 };
 
-SFB.collectionCount = function (st, speciesId) {
-  let n = 0;
-  for (const inst of st.instances) if (inst.speciesId === speciesId) n++;
-  return n;
+SFB.collectionWorth = function (st) {
+  let sum = 0;
+  for (const inst of st.instances) sum += SFB.rngCore.sellValue(inst);
+  return sum;
 };
 
-SFB.nextZone = function (st) {
-  for (const zn of SFB.cfg.zones) if (st.range < zn.gate) return zn;
-  return null;
+/* --- Index --- */
+SFB.indexProgress = function (st, zoneId) {
+  const pool = SFB.zonePool(zoneId);
+  let seen = 0;
+  for (const sp of pool) if (st.indexSeen[sp.id]) seen++;
+  return { seen, total: pool.length };
+};
+SFB.markSeen = function (st, species) {
+  if (!species || st.indexSeen[species.id]) return { isNew: false, events: [] };
+  st.indexSeen[species.id] = true;
+  const events = [];
+  if (species.kind === "zone") {
+    const p = SFB.indexProgress(st, species.zone);
+    if (p.seen >= p.total && !st.trails[species.zone]) {
+      st.trails[species.zone] = true;
+      events.push({ type: "zoneTrail", zoneId: species.zone });
+    }
+  } else if (species.kind === "mystery") {
+    const total = SFB.species.filter((s) => s.kind === "mystery").length;
+    const seen = SFB.species.filter((s) => s.kind === "mystery" && st.indexSeen[s.id]).length;
+    if (seen >= total && !st.trails.mystic) {
+      st.trails.mystic = true;
+      events.push({ type: "mysticTrail" });
+    }
+  } else if (species.kind === "scaled") {
+    const total = SFB.species.filter((s) => s.kind === "scaled").length;
+    const seen = SFB.species.filter((s) => s.kind === "scaled" && st.indexSeen[s.id]).length;
+    if (seen >= total && !st.trails.scaled) {
+      st.trails.scaled = true;
+      events.push({ type: "scaledTrail" });
+    }
+  }
+  return { isNew: true, events };
 };
 
-/* Daily quests (Eldoria contract pattern, simplified counters). */
+/* --- daily quests (unlock at Desert, 15K Range — SFA Bounty Hunter) --- */
+SFB.questsUnlocked = function (st) {
+  return SFB.effectiveRange(st) >= SFB.zoneById("desert").gate;
+};
 SFB.QUESTS = [
-  { id: "capture10", label: "Capture 10 brainrots", stat: "captures", target: 10, reward: 300 },
-  { id: "perfect3", label: "Land 3 Perfect Shots", stat: "perfects", target: 3, reward: 600 },
-  { id: "longshot1", label: "Capture from 150+ blocks", stat: "longshots", target: 1, reward: 1000 },
+  { id: "cap15", label: "Capture 15 brainrots", stat: "captures", target: 15 },
+  { id: "shots150", label: "Hit the training dummy 150 times", stat: "shots", target: 150 },
+  { id: "cap60", label: "Capture 60 brainrots", stat: "captures", target: 60 },
 ];
+SFB.questReward = function (st) {
+  return Math.max(300, Math.round(SFB.furthestZone(st).stageCash * 10));
+};
 SFB.rollQuestDay = function (st) {
   const today = new Date(SFB.now()).toDateString();
   if (st.quests.day !== today) {
-    st.quests = { day: today, captures: 0, perfects: 0, longshots: 0, claimed: [] };
+    st.quests = { day: today, captures: 0, shots: 0, claimed: [] };
   }
   return st.quests;
 };
 SFB.checkQuests = function (pid, st) {
+  if (!SFB.questsUnlocked(st)) return;
   const q = SFB.rollQuestDay(st);
   for (const def of SFB.QUESTS) {
     if (q.claimed.indexOf(def.id) >= 0) continue;
     if ((q[def.stat] || 0) >= def.target) {
       q.claimed.push(def.id);
-      SFB.addCoins(st, def.reward);
-      SFB.send(pid, "Quest complete: " + def.label + " (+" + SFB.fmt(def.reward) + " coins)", "#FACC15");
+      const reward = SFB.questReward(st);
+      SFB.addCoins(st, reward);
+      SFB.send(pid, "Quest complete: " + def.label + " (+$" + SFB.fmt$(reward) + ")", "#FACC15");
       SFB.sound(pid, "exp_levelup", 1);
     }
   }
 };
 
+/* Offline income (SFA): after 60s away, 3.34% of pen rate, 24h cap. */
+SFB.offlineGain = function (st, nowMs) {
+  if (!st.lastSeenMs || nowMs <= st.lastSeenMs) return 0;
+  const elapsed = Math.floor((nowMs - st.lastSeenMs) / 1000);
+  const billable = Math.min(SFB.cfg.offlineCapSec, Math.max(0, elapsed - SFB.cfg.offlineDelaySec));
+  if (billable <= 0) return 0;
+  return Math.floor(SFB.penIncome(st) * billable * SFB.cfg.offlineRate);
+};
+
+SFB.accrueIncome = function (pid, st, seconds, rate) {
+  const inc = SFB.penIncome(st) * seconds * (rate || 1);
+  if (inc >= 1) SFB.addCoins(st, Math.floor(inc));
+  return Math.floor(inc);
+};
+
 
 // ===== src/game/beasts.js =====
-/* Lane beasts + training dummies.
+/* Lane beasts + training dummies + pen display clones.
+ * SFA layout: animals walk 3 hunting lanes (z = -8/0/8) through 18 zone
+ * bands; wild species spawn weighted by their catch odds (commons often,
+ * rares rarely — the beast you line up on is the species you catch).
  * Movement follows Tsunami-Game's carrier pattern:
  *   api.attemptSpawnMob(type, x, y, z, { playSoundOnSpawn:false, physicsOpts })
  *   api.setMobAiState(id, "walkingToPosition", { pos }, { hold:true })
- * then sample positions and re-target the next waypoint on arrival. */
+ * then sample positions and re-target inside the band on arrival.
+ * Placed pen animals also get display clones standing in the plot. */
 SFB.beasts = new Map(); // mobId -> beast
 SFB.dummies = new Map(); // mobId -> pen slot
 SFB.dummyBySlot = new Map(); // slot -> mobId
-SFB.nextGoldenTick = 4000;
+SFB.clones = new Map(); // pid -> Map(uid -> mobId)
+SFB.cloneOwner = new Map(); // mobId -> pid
+SFB._goldenSunUntilTick = 0;
+SFB.goldenSunActive = function () {
+  return SFB.tickCount < SFB._goldenSunUntilTick;
+};
 
 SFB.setBeastNameTag = function (mobId, text, color) {
   SFB.safe("nameTag", () => {
@@ -556,37 +861,53 @@ SFB.scaleEntity = function (mobId, scale) {
   });
 };
 
-SFB.beastTierLabel = function (sp) {
-  return SFB.tierOf(sp.chance).label;
+/* Weighted wild pick: weight = 1/odds, so slot 1 (1 in 3) is ~17x commoner
+ * than slot 8 at Farm. Mystery animals never spawn wild (egg conversion). */
+SFB.pickWildSpecies = function (zoneId) {
+  const pool = SFB.zonePool(zoneId);
+  if (!pool.length) return null;
+  let total = 0;
+  for (const sp of pool) total += 1 / sp.odds;
+  let r = SFB.rng() * total;
+  for (const sp of pool) {
+    r -= 1 / sp.odds;
+    if (r <= 0) return sp;
+  }
+  return pool[0];
+};
+
+SFB.bandTarget = function (zone, laneZ) {
+  return [
+    zone.x0 + 1.5 + SFB.rng() * Math.max(1, zone.x1 - zone.x0 - 3),
+    SFB.cfg.entY,
+    laneZ + (SFB.rng() * 3 - 1.5),
+  ];
 };
 
 SFB.spawnBeast = function (zoneId, opts) {
   opts = opts || {};
   if (!SFB.hasApi("attemptSpawnMob")) return null;
   const zone = SFB.zoneById(zoneId);
-  const pool = SFB.zonePool(zone.id);
-  if (!pool.length) return null;
-  const species = opts.species || pool[Math.floor(SFB.rng() * pool.length)];
-  const start = zone.waypoints[0];
+  const species = opts.species || SFB.pickWildSpecies(zone.id);
+  if (!species) return null;
+  const laneZ = SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)];
+  const start = SFB.bandTarget(zone, laneZ);
   const spawnOpts = {
     playSoundOnSpawn: false,
     physicsOpts: { width: 1, height: 1, collidesEntities: false },
   };
-  const variation = SFB.variationFor ? SFB.variationFor(zone.id, species.mob) : null;
+  const variation = SFB.variationFor(zone.id, species.mob);
   if (variation) spawnOpts.variation = variation;
   const mobId = SFB.safe("spawnBeast", () => api.attemptSpawnMob(species.mob, start[0], start[1], start[2], spawnOpts), null);
   if (mobId === null || mobId === undefined) return null;
   const beast = {
-    mobId, zoneId: zone.id, speciesId: species.id,
-    wp: 1, target: zone.waypoints[1].slice(),
-    captured: false, golden: !!opts.golden,
-    bornTick: SFB.tickCount,
+    mobId, zoneId: zone.id, speciesId: species.id, laneZ,
+    target: SFB.bandTarget(zone, laneZ),
+    captured: false, bornTick: SFB.tickCount,
   };
   SFB.beasts.set(mobId, beast);
-  const tier = SFB.tierOf(species.chance);
-  SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.chance) + "]", tier.color);
-  SFB.tintEntity(mobId, opts.golden ? "#FFD34D" : zone.tint);
-  SFB.scaleEntity(mobId, opts.golden ? 2.6 : 1);
+  SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.odds) + "]", SFB.rarityColor(species.rarity));
+  SFB.tintEntity(mobId, zone.tint);
   SFB.safe("beastWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
   return beast;
 };
@@ -597,17 +918,6 @@ SFB.despawnBeast = function (mobId) {
   SFB.safe("deleteEntity", () => { if (SFB.hasApi("deleteEntity")) api.deleteEntity(mobId); });
 };
 
-SFB.spawnGoldenBeast = function () {
-  const top = SFB.zonePool("cosmic").slice().sort((a, b) => b.chance - a.chance)[0];
-  const beast = SFB.spawnBeast("cosmic", { golden: true, species: top });
-  if (beast) {
-    SFB.setBeastNameTag(beast.mobId, "GOLDEN " + top.name + " [" + SFB.fmtChance(top.chance) + "]", "#FFD34D");
-    SFB.broadcast("A GOLDEN BEAST stalks the Cosmic lane! Capture it for a guaranteed cosmic roll!", "#FFD34D");
-  }
-  SFB.nextGoldenTick = SFB.tickCount + SFB.cfg.goldenEveryTicks;
-  return beast;
-};
-
 /* Striped sampling: each beast checked every 4th tick (rotation by index). */
 SFB.sampleBeasts = function () {
   let i = 0;
@@ -615,7 +925,7 @@ SFB.sampleBeasts = function () {
     const slot = i++;
     if (beast.captured) continue;
     if ((SFB.tickCount + slot) % 4 !== 0) continue;
-    if (SFB.tickCount - beast.bornTick > SFB.cfg.beastMaxAgeTicks && !beast.golden) {
+    if (SFB.tickCount - beast.bornTick > SFB.cfg.beastMaxAgeTicks) {
       SFB.despawnBeast(beast.mobId);
       continue;
     }
@@ -623,8 +933,10 @@ SFB.sampleBeasts = function () {
     if (!pos) continue;
     if (SFB.dist(pos, beast.target) < 2.5) {
       const zone = SFB.zoneById(beast.zoneId);
-      beast.wp = (beast.wp + 1) % zone.waypoints.length;
-      beast.target = zone.waypoints[beast.wp].slice();
+      if (SFB.rng() < 0.12) {
+        beast.laneZ = SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)];
+      }
+      beast.target = SFB.bandTarget(zone, beast.laneZ);
       SFB.safe("beastWalkNext", () => api.setMobAiState(beast.mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
     }
   }
@@ -633,15 +945,15 @@ SFB.sampleBeasts = function () {
 SFB.maintainBeasts = function () {
   for (const zone of SFB.cfg.zones) {
     let count = 0;
-    for (const b of SFB.beasts.values()) if (b.zoneId === zone.id && !b.golden) count++;
+    for (const b of SFB.beasts.values()) if (b.zoneId === zone.id) count++;
     while (count < SFB.cfg.beastsPerZone) {
       if (!SFB.spawnBeast(zone.id)) break;
       count++;
     }
   }
-  if (SFB.tickCount >= SFB.nextGoldenTick) SFB.spawnGoldenBeast();
 };
 
+/* --- training dummies --- */
 SFB.ensureDummy = function (slot) {
   if (SFB.dummyBySlot.has(slot)) return SFB.dummyBySlot.get(slot);
   if (!SFB.hasApi("attemptSpawnMob")) return null;
@@ -662,170 +974,272 @@ SFB.refreshDummyName = function (slot, st) {
   const mobId = SFB.dummyBySlot.get(slot);
   if (!mobId) return;
   const d = SFB.cfg.dummies[st.dummyLvl] || SFB.cfg.dummies[0];
-  SFB.setBeastNameTag(mobId, d.name + " (+" + d.gain + " Range/shot)", "#FFFFFF");
+  SFB.setBeastNameTag(mobId, d.name + " (+" + SFB.fmt(d.gain) + " Range/shot)", "#FFFFFF");
+};
+
+/* --- pen display clones: placed animals standing in your plot --- */
+SFB.clearClones = function (pid) {
+  const mine = SFB.clones.get(pid);
+  if (!mine) return;
+  for (const mobId of mine.values()) {
+    SFB.cloneOwner.delete(mobId);
+    SFB.safe("deleteClone", () => { if (SFB.hasApi("deleteEntity")) api.deleteEntity(mobId); });
+  }
+  SFB.clones.delete(pid);
+};
+
+SFB.refreshPenClones = function (pid, force) {
+  const st = SFB.players.get(pid);
+  const plot = SFB.penByPlayer.get(pid);
+  if (!st || plot === undefined || plot < 0) return;
+  const bestAll = SFB.bestSingleIncome(st, false);
+  const desired = st.instances
+    .filter((inst) => inst.placed)
+    .sort((a, b) => SFB.instanceIncomeDynamic(b, bestAll) - SFB.instanceIncomeDynamic(a, bestAll))
+    .slice(0, SFB.cfg.penDisplayCap);
+  const want = new Map(desired.map((inst, i) => [inst.uid, i]));
+  let mine = SFB.clones.get(pid);
+  if (!mine) { mine = new Map(); SFB.clones.set(pid, mine); }
+  // Rebuild when the placed set changes (catch/equip/sell) or when forced
+  // with dead clones (shot by other players' stray fire — clones are immune
+  // via preventDamage, but environment deaths are reconciled here).
+  let stale = mine.size !== want.size;
+  if (!stale) {
+    for (const uid of mine.keys()) if (!want.has(uid)) { stale = true; break; }
+  }
+  if (!stale && force) {
+    for (const mobId of mine.values()) {
+      const pos = SFB.safe("getPosition", () => api.getPosition(mobId), null);
+      if (!pos) { stale = true; break; }
+    }
+  }
+  if (!stale) return;
+  SFB.clearClones(pid);
+  mine = new Map();
+  SFB.clones.set(pid, mine);
+  if (!SFB.hasApi("attemptSpawnMob")) return;
+  for (const inst of desired) {
+    const sp = SFB.speciesById[inst.speciesId];
+    if (!sp) continue;
+    const at = SFB.penDisplayPos(plot, want.get(inst.uid));
+    const spawnOpts = {
+      playSoundOnSpawn: false,
+      physicsOpts: { width: 1, height: 1, collidesEntities: false },
+    };
+    const variation = sp.zone ? SFB.variationFor(sp.zone, sp.mob) : null;
+    if (variation) spawnOpts.variation = variation;
+    const mobId = SFB.safe("spawnClone", () => api.attemptSpawnMob(sp.mob, at[0], at[1], at[2], spawnOpts), null);
+    if (mobId === null || mobId === undefined) continue;
+    mine.set(inst.uid, mobId);
+    SFB.cloneOwner.set(mobId, pid);
+    const size = SFB.rngCore.sizeById(inst.sizeId);
+    SFB.scaleEntity(mobId, size.scale);
+    const mut = SFB.rngCore.mutationById(inst.mutationId);
+    SFB.tintEntity(mobId, mut.tint || (sp.zone ? SFB.zoneById(sp.zone).tint : null));
+    const label = (mut.id !== "NONE" ? mut.label + " " : "") + sp.name;
+    SFB.setBeastNameTag(mobId, label, mut.tint || SFB.rarityColor(sp.rarity));
+    SFB.safe("cloneAi", () => api.setMobAiState(mobId, "disabled", null, { hold: true }));
+  }
 };
 
 /* Debug/testing spawns used by chat commands and the mock test harness. */
-SFB.debugSpawnBeastNear = function (playerId, extraX) {
-  const pos = SFB.safe("getPosition", () => api.getPosition(playerId), null);
-  if (!pos) return null;
-  const zone = SFB.zoneById("meadow");
-  const species = SFB.zonePool("meadow")[0];
-  const mobId = SFB.safe("spawnBeast", () => api.attemptSpawnMob(species.mob, pos[0] + 10 + (extraX || 0), SFB.cfg.entY, pos[2], {
-    playSoundOnSpawn: false,
-    physicsOpts: { width: 1, height: 1, collidesEntities: false },
-  }), null);
-  if (mobId === null || mobId === undefined) return null;
-  const beast = {
-    mobId, zoneId: "meadow", speciesId: species.id, wp: 1,
-    target: zone.waypoints[1].slice(), captured: false, golden: false, bornTick: SFB.tickCount,
-  };
-  SFB.beasts.set(mobId, beast);
-  SFB.setBeastNameTag(mobId, species.name + " [debug]", "#FFFFFF");
-  SFB.safe("beastWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
-  return beast;
+SFB.debugSpawnBeast = function (zoneId) {
+  return SFB.spawnBeast(zoneId || "farm");
 };
 
 
 // ===== src/game/capture.js =====
-/* Capture flow: dummy training + beast sniping.
- * Hook mirrors C0NVICT: onPlayerDamagingMob(playerId, mobId, damageDealt,
- * withItem, damagerDbId) may return "preventDamage" or a damage number.
- * "preventDamage" is our Too-Far gate (docs-verified in CALLBACKS.md). */
+/* Capture flow: dummy training + beast sniping (SFA mechanics).
+ * - Training: manual dummy hits, plus AFK auto-fire every 0.5s while the
+ *   player stands on their dummy circle (SFA training circle).
+ * - Reach: the beast's zone Range gate must be <= your effective Range
+ *   (base Range x trail bonuses). Bloxd projectile travel still applies.
+ * - Catch: the beast you hit IS the species (wild spawns are odds-weighted).
+ *   Gun dice multiply into Luck; size odds scale with luck^0.3, mutation
+ *   odds with luck^0.07; Mystery conversion also improves with luck.
+ * Hook mirrors C0NVICT: onPlayerDamagingMob may return "preventDamage". */
 SFB.lastTooFarAt = new Map(); // pid -> tickCount (chat throttle)
+SFB._autoTrainCount = new Map(); // pid -> hits since last summary
 
-SFB.trainDummy = function (pid, slot) {
+SFB.trainDummy = function (pid, slot, opts) {
+  opts = opts || {};
   const st = SFB.loadState(pid);
   const dummy = SFB.cfg.dummies[st.dummyLvl] || SFB.cfg.dummies[0];
-  st.range += dummy.gain;
+  const gain = dummy.gain * (SFB.rangeBoostActive(st) ? 2 : 1);
+  const effBefore = SFB.effectiveRange(st);
+  st.range += gain;
   st.stats.dummyHits++;
-  SFB.send(pid, "+" + dummy.gain + " Range (" + SFB.fmt(st.range) + ")", "#4ADE80");
+  const q = SFB.rollQuestDay(st);
+  q.shots++;
+  const effAfter = SFB.effectiveRange(st);
+  if (!opts.auto) {
+    SFB.send(pid, "+" + SFB.fmt(gain) + " Range (" + SFB.fmtRange(st.range) + ")", "#4ADE80");
+  } else {
+    const n = (SFB._autoTrainCount.get(pid) || 0) + 1;
+    SFB._autoTrainCount.set(pid, n);
+    if (n >= 20) {
+      SFB._autoTrainCount.set(pid, 0);
+      SFB.send(pid, "Training +" + SFB.fmt(gain * 20) + " Range (" + SFB.fmtRange(st.range) + ")", "#4ADE80");
+    }
+  }
   const nz = SFB.nextZone(st);
-  if (nz && st.range >= nz.gate && st.range - dummy.gain < nz.gate) {
-    SFB.send(pid, nz.name + " lane unlocked! Beasts within " + nz.gate + " blocks are in reach.", "#FACC15");
+  if (nz && effBefore < nz.gate && effAfter >= nz.gate) {
+    SFB.send(pid, nz.name + " unlocked! Beasts within " + SFB.fmt(nz.gate) + " Range are in reach.", "#FACC15");
     SFB.sound(pid, "exp_levelup", 1);
   }
   if (SFB.tickCount % 5 === 0) SFB.saveState(pid);
-  if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+  if (SFB.checkQuests) SFB.checkQuests(pid, st);
   if (SFB.updateHud) SFB.updateHud(pid);
 };
 
-SFB.doCapture = function (pid, beast, dist) {
+/* AFK training: stand on the dummy circle and auto-fire every 0.5s (SFA). */
+SFB.autoTrainStep = function (pid) {
+  const slot = SFB.penByPlayer.get(pid);
+  if (slot === undefined || slot < 0) return;
+  const pen = SFB.cfg.pens[slot];
+  const pos = SFB.safe("getPosition", () => api.getPosition(pid), null);
+  if (!pos) return;
+  if (SFB.dist(pos, pen.dummy) <= SFB.cfg.autoTrainRadius) {
+    SFB.trainDummy(pid, slot, { auto: true });
+  }
+};
+
+SFB.doCapture = function (pid, beast) {
   const st = SFB.loadState(pid);
   const gun = SFB.gunById(st.gunId);
   const dice = SFB.rngCore.diceRoll(gun);
-  const perfect = dist >= st.range * 0.8;
-  const diceForLuck = Math.min(SFB.cfg.diceLuckCap, dice.product * (perfect ? 2 : 1));
-  const pool = SFB.zonePool(beast.zoneId);
-  const rolled = SFB.rngCore.captureRoll(pool, st.luckStacks, diceForLuck);
-  const species = rolled.species;
-  const size = SFB.rngCore.sizeForLuck(rolled.effectiveLuck);
-  const mutation = SFB.rngCore.rollMutation();
+  const luck = dice.product;
+  let species = SFB.speciesById[beast.speciesId] || SFB.pickWildSpecies(beast.zoneId);
 
-  st.luckStacks = SFB.rngCore.nextPity(st.luckStacks, species);
+  // Mystery conversion: luck improves Mystery Egg odds (SFA).
+  const mystery = SFB.mysteryOf(beast.zoneId);
+  let isMystery = false;
+  if (mystery && species.kind !== "mystery") {
+    const p = Math.min(1, SFB.rngCore.sizeLuckFactor(luck) / mystery.odds);
+    if (SFB.rng() < p) { species = mystery; isMystery = true; }
+  }
+
+  const size = SFB.rngCore.sizeRoll(luck);
+  const mutation = SFB.rngCore.mutationRoll(luck, SFB.rng, SFB.goldenSunActive());
   const inst = {
     uid: "i" + (++SFB.uid) + "_" + SFB.now(),
     speciesId: species.id, sizeId: size.id, mutationId: mutation.id,
     placed: false,
   };
-  const placedCount = st.instances.filter((x) => x.placed).length;
-  inst.placed = placedCount < st.penSlots;
-  st.instances.push(inst);
-
+  const inc = SFB.rngCore.instanceIncome(inst);
   st.stats.captures++;
-  if (perfect) st.stats.perfects++;
-  if (dist > st.stats.bestLongshot) st.stats.bestLongshot = Math.floor(dist);
   const q = SFB.rollQuestDay(st);
   q.captures++;
-  if (perfect) q.perfects++;
-  if (dist >= 150) q.longshots++;
 
-  const tier = SFB.tierOf(species.chance);
-  SFB.send(pid, "Dice [" + dice.rolls.join(", ") + "] Luck x" + SFB.fmt(dice.product) +
-    (perfect ? " PERFECT SHOT x2" : "") + " -> " + species.name +
-    " [" + SFB.fmtChance(species.chance) + "] " + tier.label +
-    (size.id !== "NORMAL" ? " " + size.id : "") +
-    (mutation.id !== "NONE" ? " " + mutation.id : "") +
-    " | " + SFB.fmt(SFB.rngCore.instanceIncome(species, size, mutation)) + " coins/s" +
-    (inst.placed ? " (pen)" : " (backpack)"), tier.color);
-  SFB.sound(pid, tier.id === "common" || tier.id === "uncommon" ? "exp_collect" : "magicAccent1", 1);
-  if (species.chance >= 200) {
+  // Index first (counts even if the backpack is full and it auto-sells).
+  const seenRes = SFB.markSeen(st, species);
+  for (const ev of seenRes.events) {
+    if (ev.type === "zoneTrail") {
+      const zn = SFB.zoneById(ev.zoneId);
+      SFB.send(pid, "INDEX COMPLETE: " + zn.name + " — " + zn.trailName + " unlocked (+" + zn.trailPct + "% " + (zn.trailKind === "cash" ? "Cash" : "Range") + ")!", "#FACC15");
+      SFB.sound(pid, "exp_levelup", 1);
+    } else if (ev.type === "mysticTrail") {
+      SFB.send(pid, "MYSTERY INDEX COMPLETE — Mystic Trail unlocked (+20% income)!", "#FFE066");
+      SFB.broadcast("A hunter completed the Mystery Index and earned the Mystic Trail!", "#FFE066");
+    } else if (ev.type === "scaledTrail") {
+      SFB.send(pid, "SCALED INDEX COMPLETE — Scaled Trail unlocked (+18% Range)!", "#94A3B8");
+    }
+  }
+
+  let placedNow = false;
+  if (st.instances.length >= SFB.cfg.backpackCap) {
+    const gained = SFB.rngCore.sellValue(inst);
+    SFB.addCoins(st, gained);
+    SFB.send(pid, "Backpack full (1,000) — sold " + species.name + " for $" + SFB.fmt$(gained) + ".", "#FACC15");
+  } else {
+    inst.placed = SFB.placedCount(st) < SFB.penSlotsOf(st);
+    placedNow = inst.placed;
+    st.instances.push(inst);
+  }
+
+  const sizeTxt = size.id !== "NORMAL" ? size.label + " " : "";
+  const mutTxt = mutation.id !== "NONE" ? mutation.label + " " : "";
+  SFB.send(pid, "Luck x" + SFB.fmt(luck) + " → " + mutTxt + sizeTxt + species.name +
+    " [" + SFB.fmtChance(species.odds) + "] — $" + SFB.fmt$(inc) + "/s" +
+    (isMystery ? " MYSTERY!" : "") +
+    (placedNow ? " (plot)" : st.instances.indexOf(inst) >= 0 ? " (backpack)" : ""), SFB.rarityColor(species.rarity));
+  const rareTier = ["Secret", "Ancient", "Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
+  SFB.sound(pid, rareTier ? "magicAccent1" : "exp_collect", 1);
+  if (isMystery) {
     const pname = SFB.safe("getEntityName", () => api.getEntityName(pid), "Someone");
-    SFB.broadcast(pname + " captured " + species.name + " [" + SFB.fmtChance(species.chance) + "]!", tier.color);
+    SFB.broadcast("MYSTERY! " + pname + " caught " + species.name + " [" + SFB.fmtChance(species.odds) + "]!", "#FFE066");
   }
   SFB.checkQuests(pid, st);
   SFB.saveState(pid);
+  if (placedNow && SFB.refreshPenClones) SFB.refreshPenClones(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
   if (SFB.updateHud) SFB.updateHud(pid);
-  return { species, size, mutation, dice, perfect };
+  return { species, size, mutation, dice, inst };
 };
 
-/* Main damage hook. Returns damage value to apply (0 = blocked). */
+/* Main damage hook. Returns damage value or "preventDamage". */
 SFB.handleDamagingMob = function (pid, mobId, damageDealt, withItem) {
-  // Training dummy?
   if (SFB.dummies.has(mobId)) {
     SFB.trainDummy(pid, SFB.dummies.get(mobId));
     return damageDealt;
   }
+  if (SFB.cloneOwner.has(mobId)) return "preventDamage"; // pen displays are not targets
   const beast = SFB.beasts.get(mobId);
   if (!beast || beast.captured) return damageDealt;
 
   const st = SFB.loadState(pid);
-  const ppos = SFB.safe("getPosition", () => api.getPosition(pid), null);
-  const bpos = SFB.safe("getPosition", () => api.getPosition(mobId), null);
-  if (!ppos || !bpos) return damageDealt;
-  const dist = SFB.dist(ppos, bpos);
-
-  if (dist > st.range) {
+  const zone = SFB.zoneById(beast.zoneId);
+  const eff = SFB.effectiveRange(st);
+  if (eff < zone.gate) {
     const last = SFB.lastTooFarAt.get(pid) || -9999;
     if (SFB.tickCount - last > 40) {
       SFB.lastTooFarAt.set(pid, SFB.tickCount);
-      const nz = SFB.nextZone(st);
-      SFB.send(pid, "TOO FAR — Range " + SFB.fmt(st.range) + (nz ? " (next: " + nz.name + " at " + nz.gate + ")" : ""), "#F87171");
+      SFB.send(pid, "TOO FAR — " + zone.name + " needs " + SFB.fmt(zone.gate) + " Range (you have " + SFB.fmt(eff) + ")", "#F87171");
     }
-    // Docs-verified (CALLBACKS.md): "preventDamage" stops the hit entirely;
-    // a numeric 0 would deal 0 damage but could still knock/aggro the beast.
     return "preventDamage";
   }
 
   beast.captured = true;
-  SFB.doCapture(pid, beast, dist);
+  SFB.doCapture(pid, beast);
   SFB.despawnBeast(mobId);
   return damageDealt;
 };
 
-/* Death cleanup: if a beast dies without capture (environment, other mob),
- * just forget it. Capture is decided in the damaging hook above. */
+/* Death cleanup: uncaught beasts and shot pen-clones just disappear;
+ * clones are reconciled back on the next refresh pass. */
 SFB.handleKilledMob = function (pid, mobId) {
   if (SFB.beasts.has(mobId) && !SFB.beasts.get(mobId).captured) {
     SFB.despawnBeast(mobId);
   }
-};
-
-/* Offline income on join + online accrual. Called with elapsed seconds. */
-SFB.accrueIncome = function (pid, st, seconds, rate) {
-  const inc = SFB.penIncome(st) * seconds * (rate || 1);
-  if (inc >= 1) SFB.addCoins(st, Math.floor(inc));
-  return Math.floor(inc);
+  if (SFB.cloneOwner.has(mobId)) {
+    const owner = SFB.cloneOwner.get(mobId);
+    SFB.cloneOwner.delete(mobId);
+    const mine = SFB.clones.get(owner);
+    if (mine) for (const [uid, mid] of Array.from(mine.entries())) if (mid === mobId) mine.delete(uid);
+  }
 };
 
 
 // ===== src/game/shop.js =====
 /* Shop API pattern follows Aura RNG: api.configureShopCategory +
  * api.createShopItemForPlayer per player; purchases handled manually in
- * onPlayerBoughtShopItem (money lives in PlayerDb in v1; Aura RNG's native
- * Currency API mirror is the phase-2 upgrade). All api calls guarded so the
- * game still runs (chat commands) if the shop surface is unavailable. */
+ * onPlayerBoughtShopItem (money lives in PlayerDb). All api calls guarded.
+ * Categories mirror SFA stations: Gun Shop, dummy signs, plot (pen/farm),
+ * Sell booth, and the Animal Index. */
 SFB.shopConfigured = false;
-SFB.CAT = { guns: "brainrot_guns", dummies: "brainrot_dummies", pen: "brainrot_pen", sell: "brainrot_sell" };
+SFB.CAT = {
+  guns: "sg_guns", dummies: "sg_dummies", pen: "sg_pen",
+  sell: "sg_sell", index: "sg_index",
+};
 
 SFB.ensureShopCategories = function () {
   if (SFB.shopConfigured || !SFB.hasApi("configureShopCategory")) return;
   SFB.safe("configureShopCategory", () => {
-    api.configureShopCategory(SFB.CAT.guns, { customTitle: "Guns (Dice)", sortPriority: 100 });
+    api.configureShopCategory(SFB.CAT.guns, { customTitle: "Gun Shop (Dice)", sortPriority: 100 });
     api.configureShopCategory(SFB.CAT.dummies, { customTitle: "Training Dummies", sortPriority: 90 });
-    api.configureShopCategory(SFB.CAT.pen, { customTitle: "Pen & Stats", sortPriority: 80 });
+    api.configureShopCategory(SFB.CAT.pen, { customTitle: "Plot: Pen & Farm", sortPriority: 80 });
     api.configureShopCategory(SFB.CAT.sell, { customTitle: "Sell Brainrots", sortPriority: 70 });
+    api.configureShopCategory(SFB.CAT.index, { customTitle: "Animal Index", sortPriority: 60 });
     SFB.shopConfigured = true;
   });
 };
@@ -835,22 +1249,19 @@ SFB.shopTile = function (pid, cat, key, spec) {
   return SFB.safe("shopTile", () => { api.createShopItemForPlayer(pid, cat, key, spec); return true; }, false);
 };
 
-SFB.diceLabel = function (gun) {
-  return gun.dice.map((d) => d === "rainbow" ? "Rainbow die" : d === "golden" ? "Golden die" : "Normal die").join(" + ");
-};
-
 SFB.renderShopForPlayer = function (pid) {
   SFB.ensureShopCategories();
   if (!SFB.hasApi("createShopItemForPlayer")) return;
   const st = SFB.loadState(pid);
   const coins = st.coins;
+  const eff = SFB.effectiveRange(st);
 
-  // --- Guns ---
+  // --- Guns (21) ---
   SFB.shopTile(pid, SFB.CAT.guns, "guns_info", {
     image: "Gold Coin", canBuy: false, sortPriority: 1000,
-    customTitle: "Your Coins: " + SFB.fmt(coins),
-    description: "Dice multiply into your Luck on every capture hit. More dice = rarer brainrots.",
-    buyButtonText: SFB.fmt(coins),
+    customTitle: "Cash: $" + SFB.fmt$(coins),
+    description: "Gun dice multiply into Luck on every hit. Luck boosts size (luck^0.3) and mutation (luck^0.07) odds.",
+    buyButtonText: "$" + SFB.fmt$(coins),
   });
   for (let i = 0; i < SFB.cfg.guns.length; i++) {
     const g = SFB.cfg.guns[i];
@@ -860,17 +1271,17 @@ SFB.renderShopForPlayer = function (pid) {
       image: g.item, sortPriority: 900 - i * 10,
       canBuy: equipped ? false : (owned || coins >= g.cost),
       customTitle: g.name + (equipped ? " (Equipped)" : owned ? " (Owned)" : ""),
-      description: SFB.diceLabel(g) + " | Damage " + g.damage,
-      buyButtonText: equipped ? "Equipped" : owned ? "Equip" : "Buy " + SFB.fmt(g.cost),
+      description: g.rarity + " · " + SFB.rngCore.diceLabel(g) + " · $" + SFB.fmt$(g.cost),
+      buyButtonText: equipped ? "Equipped" : owned ? "Equip" : "Buy $" + SFB.fmt$(g.cost),
     });
   }
 
-  // --- Dummies ---
+  // --- Dummies (19) ---
   SFB.shopTile(pid, SFB.CAT.dummies, "dummy_info", {
     image: "Stick", canBuy: false, sortPriority: 1000,
-    customTitle: "Range: " + SFB.fmt(st.range),
-    description: "Shoot your dummy to gain Range. Range gates the far lane zones.",
-    buyButtonText: SFB.fmt(st.range),
+    customTitle: "Range: " + SFB.fmt(eff) + (SFB.rangeBoostActive(st) ? " (2x training!)" : ""),
+    description: "Stand on your dummy circle to auto-train every 0.5s, or shoot it yourself. Range unlocks biomes.",
+    buyButtonText: SFB.fmt(eff),
   });
   for (let i = 0; i < SFB.cfg.dummies.length; i++) {
     const d = SFB.cfg.dummies[i];
@@ -879,78 +1290,122 @@ SFB.renderShopForPlayer = function (pid) {
     SFB.shopTile(pid, SFB.CAT.dummies, "dummy_" + d.id, {
       image: d.image, sortPriority: 900 - i * 10,
       canBuy: next && coins >= d.cost,
-      customTitle: d.name + " (+" + d.gain + " Range/shot)" + (i === st.dummyLvl ? " (Current)" : ""),
-      description: "Shoot the dummy for +" + d.gain + " Range per hit.",
-      buyButtonText: owned ? "Owned" : next ? "Buy " + SFB.fmt(d.cost) : "Locked",
+      customTitle: d.name + " (+" + SFB.fmt(d.gain) + " Range/shot)" + (i === st.dummyLvl ? " (Current)" : ""),
+      description: "Trains +" + SFB.fmt(d.gain) + " Range per hit.",
+      buyButtonText: owned ? "Owned" : next ? "Buy $" + SFB.fmt$(d.cost) : "Locked",
     });
   }
 
-  // --- Pen & Stats ---
+  // --- Plot: pen, farm, scaled egg, frost machine ---
   const nz = SFB.nextZone(st);
   SFB.shopTile(pid, SFB.CAT.pen, "pen_info", {
     image: "Diamond", canBuy: false, sortPriority: 1000,
-    customTitle: "Pen income: " + SFB.fmt(SFB.penIncome(st)) + " coins/s",
-    description: "Slots " + st.penSlots + " | Captures " + st.stats.captures +
-      " | Best longshot " + st.stats.bestLongshot + " blocks" +
-      (nz ? " | Next zone: " + nz.name + " at " + nz.gate + " Range" : " | All zones unlocked"),
-    buyButtonText: SFB.fmt(SFB.penIncome(st)) + "/s",
+    customTitle: "Pen income: $" + SFB.fmt$(SFB.penIncome(st)) + "/s",
+    description: "Slots " + SFB.penSlotsOf(st) + " (Farm Lv " + st.farmLevel + ") | Backpack " + st.instances.length + "/1,000" +
+      (nz ? " | Next: " + nz.name + " at " + SFB.fmt(nz.gate) + " Range" : " | All biomes unlocked"),
+    buyButtonText: "$" + SFB.fmt$(SFB.penIncome(st)) + "/s",
   });
   SFB.shopTile(pid, SFB.CAT.pen, "equip_best", {
-    image: "Diamond", canBuy: true, sortPriority: 900,
+    image: "Diamond", canBuy: true, sortPriority: 950,
     customTitle: "Equip Best",
     description: "Fill open pen slots with your highest income brainrots.",
     buyButtonText: "Equip Best",
   });
-  const slotCost = SFB.cfg.penSlotCosts[st.penSlots - SFB.cfg.startPenSlots];
-  if (slotCost !== undefined) {
-    SFB.shopTile(pid, SFB.CAT.pen, "buy_slot", {
-      image: "Gold Coin", canBuy: coins >= slotCost, sortPriority: 890,
-      customTitle: "Buy Pen Slot (" + (st.penSlots + 1) + ")",
-      description: "Each placed brainrot prints coins every second.",
-      buyButtonText: "Buy " + SFB.fmt(slotCost),
+  const farmCostNow = SFB.farmCost(st);
+  if (farmCostNow !== Infinity) {
+    SFB.shopTile(pid, SFB.CAT.pen, "buy_farm", {
+      image: "Gold Coin", canBuy: coins >= farmCostNow, sortPriority: 940,
+      customTitle: "Farm Level " + (st.farmLevel + 1) + " (+" + (SFB.penSlotsOf(st) + 2) + " slots)",
+      description: "Each farm level adds 2 pen slots.",
+      buyButtonText: "Buy $" + SFB.fmt$(farmCostNow),
     });
   }
+  SFB.shopTile(pid, SFB.CAT.pen, "scaled_egg", {
+    image: "Gold Coin", canBuy: coins >= SFB.cfg.scaledEggCost && st.instances.length < SFB.cfg.backpackCap, sortPriority: 930,
+    customTitle: "Scaled Egg ($" + SFB.fmt$(SFB.cfg.scaledEggCost) + ")",
+    description: "Hatches a Scaled brainrot (40% Geco 75% · 27% Pangolino 100% · 18% Lucertola 125% · 10% Anchilosauro 200% · 4% Fenice 350% · 1% Drago Giada 600% of your best animal). Cannot be sold.",
+    buyButtonText: "Hatch $" + SFB.fmt$(SFB.cfg.scaledEggCost),
+  });
+  const frostCand = SFB.frostCandidate(st);
+  const frostCost = frostCand ? Math.round(SFB.speciesById[frostCand.speciesId].baseIncome * SFB.cfg.frostCostMult) : 0;
+  const frostUnlocked = eff >= SFB.zoneById("snow").gate;
+  SFB.shopTile(pid, SFB.CAT.pen, "frost_machine", {
+    image: "Diamond", canBuy: frostUnlocked && !!frostCand && coins >= frostCost, sortPriority: 920,
+    customTitle: frostUnlocked ? "Frost Machine" : "Frost Machine (Snow biome)",
+    description: frostUnlocked
+      ? (frostCand ? "Attempt to turn your best backpack brainrot Frost (x15 income) for $" + SFB.fmt$(frostCost) + ". 25% success." : "No backpack candidate to frost.")
+      : "Unlocks at Snow (50K Range). Turns a brainrot Frost (x15 income).",
+    buyButtonText: frostCand ? "Frost $" + SFB.fmt$(frostCost) : "Locked",
+  });
 
   // --- Sell ---
   let backpackValue = 0, backpackCount = 0;
   for (const inst of st.instances) {
-    if (!inst.placed) {
+    if (!inst.placed && SFB.speciesById[inst.speciesId].kind !== "scaled") {
       backpackCount++;
-      const sp = SFB.speciesById[inst.speciesId];
-      backpackValue += SFB.rngCore.instanceValue(sp, SFB.rngCore.sizeById(inst.sizeId), SFB.rngCore.mutationById(inst.mutationId));
+      backpackValue += SFB.rngCore.sellValue(inst);
     }
   }
   SFB.shopTile(pid, SFB.CAT.sell, "sell_info", {
     image: "Gold Coin", canBuy: false, sortPriority: 1000,
-    customTitle: "Backpack worth: " + SFB.fmt(backpackValue) + " coins",
-    description: "Rarer brainrot = more coins. Formula: 4 x rarity^0.85.",
-    buyButtonText: SFB.fmt(backpackValue),
+    customTitle: "Backpack worth: $" + SFB.fmt$(backpackValue),
+    description: "Sell price = 60 seconds of pen income. Scaled brainrots cannot be sold.",
+    buyButtonText: "$" + SFB.fmt$(backpackValue),
   });
   SFB.shopTile(pid, SFB.CAT.sell, "sell_duplicates", {
     image: "Gold Bar", canBuy: backpackCount > 0, sortPriority: 900,
     customTitle: "Sell Duplicates (keep best of each)",
-    description: backpackCount + " brainrot(s) in backpack.",
-    buyButtonText: "Sell " + SFB.fmt(backpackValue),
+    description: backpackCount + " sellable in backpack.",
+    buyButtonText: "Sell $" + SFB.fmt$(backpackValue),
   });
   SFB.shopTile(pid, SFB.CAT.sell, "sell_all", {
     image: "Diamond", canBuy: backpackCount > 0, sortPriority: 890,
     customTitle: "Sell All Backpack",
-    description: "Clears the backpack for coins.",
+    description: "Clears sellable backpack animals for cash.",
     buyButtonText: "Sell All",
+  });
+
+  // --- Animal Index (18 zones + Mystery + Scaled) ---
+  for (const zone of SFB.cfg.zones) {
+    const p = SFB.indexProgress(st, zone.id);
+    const done = p.seen >= p.total;
+    SFB.shopTile(pid, SFB.CAT.index, "idx_" + zone.id, {
+      image: done ? "Diamond" : "Gold Coin", canBuy: false,
+      sortPriority: 900 - zone.idx * 10,
+      customTitle: zone.name + " " + p.seen + "/" + p.total + (done ? " — " + zone.trailName + " ✓" : ""),
+      description: zone.trailName + ": +" + zone.trailPct + "% " + (zone.trailKind === "cash" ? "Cash" : "Range") + " when complete · " + SFB.fmt(zone.gate) + " Range gate",
+      buyButtonText: p.seen + "/" + p.total,
+    });
+  }
+  const mystSeen = SFB.species.filter((s) => s.kind === "mystery" && st.indexSeen[s.id]).length;
+  SFB.shopTile(pid, SFB.CAT.index, "idx_mystery", {
+    image: st.trails.mystic ? "Diamond" : "Gold Coin", canBuy: false, sortPriority: 100,
+    customTitle: "Mystery " + mystSeen + "/18" + (st.trails.mystic ? " — Mystic Trail ✓" : ""),
+    description: "Mystery brainrots convert from catches (Luck helps). All 18: Mystic Trail +20% income.",
+    buyButtonText: mystSeen + "/18",
+  });
+  const scalSeen = SFB.species.filter((s) => s.kind === "scaled" && st.indexSeen[s.id]).length;
+  SFB.shopTile(pid, SFB.CAT.index, "idx_scaled", {
+    image: st.trails.scaled ? "Diamond" : "Gold Coin", canBuy: false, sortPriority: 90,
+    customTitle: "Scaled " + scalSeen + "/6" + (st.trails.scaled ? " — Scaled Trail ✓" : ""),
+    description: "Hatch all 6 Scaled brainrots from Scaled Eggs: Scaled Trail +18% Range.",
+    buyButtonText: scalSeen + "/6",
   });
 };
 
 /* --- purchases (shared by shop handler + chat commands) --- */
+SFB.giveGunAndAmmo = function (pid, gun) {
+  SFB.safe("giveGun", () => { if (SFB.hasApi("giveItem")) api.giveItem(pid, gun.item, 1, { customDisplayName: gun.name }); });
+  SFB.safe("giveAmmo", () => { if (SFB.hasApi("giveItem") && gun.ammoItem) api.giveItem(pid, gun.ammoItem, gun.ammoCount || 300); });
+};
+
 SFB.equipGun = function (pid, gunId) {
   const st = SFB.loadState(pid);
   const gun = SFB.gunById(gunId);
   if (st.ownedGuns.indexOf(gun.id) < 0) return false;
   st.gunId = gun.id;
-  SFB.safe("giveGun", () => { if (SFB.hasApi("giveItem")) api.giveItem(pid, gun.item, 1, { customDisplayName: gun.name }); });
-  // Firearms are tagged |RequiresAmmo in ITEM_NAMES — a gun with no Ammo
-  // can't fire. Top up the gun's ammo item (Arrow for bows/crossbows).
-  SFB.safe("giveAmmo", () => { if (SFB.hasApi("giveItem") && gun.ammoItem) api.giveItem(pid, gun.ammoItem, gun.ammoCount || 300); });
-  SFB.send(pid, gun.name + " equipped (" + SFB.diceLabel(gun) + ")", "#FACC15");
+  SFB.giveGunAndAmmo(pid, gun);
+  SFB.send(pid, gun.name + " equipped (" + SFB.rngCore.diceLabel(gun) + ")", "#FACC15");
   SFB.saveState(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
   return true;
@@ -961,12 +1416,12 @@ SFB.buyGun = function (pid, gunId) {
   const gun = SFB.gunById(gunId);
   if (st.ownedGuns.indexOf(gun.id) >= 0) return SFB.equipGun(pid, gun.id);
   if (st.coins < gun.cost) {
-    SFB.send(pid, "Need " + SFB.fmt(gun.cost - st.coins) + " more coins for " + gun.name + ".", "#F87171");
+    SFB.send(pid, "Need $" + SFB.fmt$(gun.cost - st.coins) + " more for " + gun.name + ".", "#F87171");
     return false;
   }
   SFB.addCoins(st, -gun.cost);
   st.ownedGuns.push(gun.id);
-  SFB.send(pid, "Bought " + gun.name + "!", gun.id === "bow" ? "#FFFFFF" : "#4ADE80");
+  SFB.send(pid, "Bought " + gun.name + "!", gun.cost === 0 ? "#FFFFFF" : "#4ADE80");
   return SFB.equipGun(pid, gun.id);
 };
 
@@ -975,39 +1430,111 @@ SFB.buyNextDummy = function (pid) {
   const next = SFB.cfg.dummies[st.dummyLvl + 1];
   if (!next) { SFB.send(pid, "Best dummy already installed.", "#FFFFFF"); return false; }
   if (st.coins < next.cost) {
-    SFB.send(pid, "Need " + SFB.fmt(next.cost - st.coins) + " more coins for " + next.name + ".", "#F87171");
+    SFB.send(pid, "Need $" + SFB.fmt$(next.cost - st.coins) + " more for " + next.name + ".", "#F87171");
     return false;
   }
   SFB.addCoins(st, -next.cost);
   st.dummyLvl++;
   const slot = SFB.penByPlayer.get(pid);
   if (slot !== undefined) SFB.refreshDummyName(slot, st);
-  SFB.send(pid, next.name + " installed: +" + next.gain + " Range per dummy hit!", "#4ADE80");
+  SFB.send(pid, next.name + " installed: +" + SFB.fmt(next.gain) + " Range per hit!", "#4ADE80");
   SFB.saveState(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
   return true;
 };
 
-SFB.buyPenSlot = function (pid) {
+SFB.buyFarmLevel = function (pid) {
   const st = SFB.loadState(pid);
-  const cost = SFB.cfg.penSlotCosts[st.penSlots - SFB.cfg.startPenSlots];
-  if (cost === undefined) { SFB.send(pid, "Pen is at max slots.", "#FFFFFF"); return false; }
+  const cost = SFB.farmCost(st);
+  if (cost === Infinity) { SFB.send(pid, "Farm is at max level.", "#FFFFFF"); return false; }
   if (st.coins < cost) {
-    SFB.send(pid, "Need " + SFB.fmt(cost - st.coins) + " more coins for a pen slot.", "#F87171");
+    SFB.send(pid, "Need $" + SFB.fmt$(cost - st.coins) + " more for Farm Level " + (st.farmLevel + 1) + ".", "#F87171");
     return false;
   }
   SFB.addCoins(st, -cost);
-  st.penSlots++;
-  SFB.send(pid, "Pen slot purchased (" + st.penSlots + " total). Use Equip Best!", "#4ADE80");
+  st.farmLevel++;
+  SFB.send(pid, "Farm Level " + st.farmLevel + "! Pen slots: " + SFB.penSlotsOf(st) + ". Equip Best to fill them!", "#4ADE80");
+  SFB.saveState(pid);
+  if (SFB.refreshPenClones) SFB.refreshPenClones(pid);
+  if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+  return true;
+};
+
+SFB.frostCandidate = function (st) {
+  let best = null, bestInc = -1;
+  for (const inst of st.instances) {
+    if (inst.placed || inst.mutationId === "FROST") continue;
+    const sp = SFB.speciesById[inst.speciesId];
+    if (!sp || sp.kind === "scaled") continue;
+    const inc = SFB.rngCore.instanceIncome(inst);
+    if (inc > bestInc) { bestInc = inc; best = inst; }
+  }
+  return best;
+};
+
+SFB.frostAttempt = function (pid) {
+  const st = SFB.loadState(pid);
+  if (SFB.effectiveRange(st) < SFB.zoneById("snow").gate) {
+    SFB.send(pid, "The Frost Machine unlocks at Snow (50K Range).", "#F87171");
+    return false;
+  }
+  const cand = SFB.frostCandidate(st);
+  if (!cand) { SFB.send(pid, "No backpack brainrot to frost (pen animals are safe).", "#FFFFFF"); return false; }
+  const sp = SFB.speciesById[cand.speciesId];
+  const cost = Math.round(sp.baseIncome * SFB.cfg.frostCostMult);
+  if (st.coins < cost) {
+    SFB.send(pid, "Need $" + SFB.fmt$(cost - st.coins) + " more for the Frost Machine.", "#F87171");
+    return false;
+  }
+  SFB.addCoins(st, -cost);
+  if (SFB.rng() < SFB.cfg.frostChance) {
+    cand.mutationId = "FROST";
+    st.stats.frosts++;
+    SFB.send(pid, sp.name + " froze over — FROST mutation (x15)! Now worth $" + SFB.fmt$(SFB.rngCore.instanceIncome(cand)) + "/s.", "#BFEFFF");
+    SFB.sound(pid, "magicAccent1", 1);
+  } else {
+    SFB.send(pid, "The Frost Machine sputters... " + sp.name + " stays unfrozen ($" + SFB.fmt$(cost) + " wasted).", "#F87171");
+  }
   SFB.saveState(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+  return true;
+};
+
+SFB.buyScaledEgg = function (pid) {
+  const st = SFB.loadState(pid);
+  if (st.instances.length >= SFB.cfg.backpackCap) {
+    SFB.send(pid, "Backpack is full (1,000). Sell some brainrots first.", "#F87171");
+    return false;
+  }
+  if (st.coins < SFB.cfg.scaledEggCost) {
+    SFB.send(pid, "Need $" + SFB.fmt$(SFB.cfg.scaledEggCost - st.coins) + " more for a Scaled Egg.", "#F87171");
+    return false;
+  }
+  SFB.addCoins(st, -SFB.cfg.scaledEggCost);
+  const species = SFB.rngCore.scaledHatch();
+  const inst = {
+    uid: "i" + (++SFB.uid) + "_" + SFB.now(),
+    speciesId: species.id, sizeId: "NORMAL", mutationId: "NONE",
+    placed: SFB.placedCount(st) < SFB.penSlotsOf(st),
+  };
+  st.instances.push(inst);
+  const res = SFB.markSeen(st, species);
+  for (const ev of res.events) {
+    if (ev.type === "scaledTrail") SFB.send(pid, "SCALED INDEX COMPLETE — Scaled Trail unlocked (+18% Range)!", "#94A3B8");
+  }
+  SFB.send(pid, "Hatched " + species.name + "! Earns " + Math.round(species.incomePct * 100) + "% of your best pen animal (cannot be sold).", "#94A3B8");
+  SFB.sound(pid, "magicAccent1", 1);
+  SFB.saveState(pid);
+  if (inst.placed && SFB.refreshPenClones) SFB.refreshPenClones(pid);
+  if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+  if (SFB.updateHud) SFB.updateHud(pid);
   return true;
 };
 
 SFB.doSellDuplicates = function (pid) {
   const st = SFB.loadState(pid);
   const r = SFB.sellBackpack(st, true);
-  SFB.send(pid, r.sold > 0 ? "Sold " + r.sold + " duplicate(s) for +" + SFB.fmt(r.gained) + " coins." : "No backpack duplicates to sell.", r.sold > 0 ? "#4ADE80" : "#FFFFFF");
+  SFB.send(pid, r.sold > 0 ? "Sold " + r.sold + " duplicate(s) for +$" + SFB.fmt$(r.gained) + "." : "No backpack duplicates to sell.", r.sold > 0 ? "#4ADE80" : "#FFFFFF");
   SFB.saveState(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
   return r;
@@ -1016,7 +1543,7 @@ SFB.doSellDuplicates = function (pid) {
 SFB.doSellAll = function (pid) {
   const st = SFB.loadState(pid);
   const r = SFB.sellBackpack(st, false);
-  SFB.send(pid, r.sold > 0 ? "Sold " + r.sold + " brainrot(s) for +" + SFB.fmt(r.gained) + " coins." : "Backpack is empty.", r.sold > 0 ? "#4ADE80" : "#FFFFFF");
+  SFB.send(pid, r.sold > 0 ? "Sold " + r.sold + " brainrot(s) for +$" + SFB.fmt$(r.gained) + "." : "Backpack is empty (or only Scaled).", r.sold > 0 ? "#4ADE80" : "#FFFFFF");
   SFB.saveState(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
   return r;
@@ -1025,8 +1552,9 @@ SFB.doSellAll = function (pid) {
 SFB.doEquipBest = function (pid) {
   const st = SFB.loadState(pid);
   const inc = SFB.equipBest(st);
-  SFB.send(pid, "Best equipped. Pen income: " + SFB.fmt(inc) + " coins/s", "#4ADE80");
+  SFB.send(pid, "Best equipped. Pen income: $" + SFB.fmt$(inc) + "/s", "#4ADE80");
   SFB.saveState(pid);
+  if (SFB.refreshPenClones) SFB.refreshPenClones(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
   if (SFB.updateHud) SFB.updateHud(pid);
   return inc;
@@ -1041,7 +1569,9 @@ SFB.handleShopBought = function (pid, categoryKey, itemKey) {
       return SFB.buyNextDummy(pid) ? true : false;
     }
     if (categoryKey === SFB.CAT.pen && itemKey === "equip_best") { SFB.doEquipBest(pid); return true; }
-    if (categoryKey === SFB.CAT.pen && itemKey === "buy_slot") return SFB.buyPenSlot(pid) ? true : false;
+    if (categoryKey === SFB.CAT.pen && itemKey === "buy_farm") return SFB.buyFarmLevel(pid) ? true : false;
+    if (categoryKey === SFB.CAT.pen && itemKey === "scaled_egg") return SFB.buyScaledEgg(pid) ? true : false;
+    if (categoryKey === SFB.CAT.pen && itemKey === "frost_machine") return SFB.frostAttempt(pid) ? true : false;
     if (categoryKey === SFB.CAT.sell && itemKey === "sell_duplicates") { SFB.doSellDuplicates(pid); return true; }
     if (categoryKey === SFB.CAT.sell && itemKey === "sell_all") { SFB.doSellAll(pid); return true; }
   } catch (e) { SFB.lastError = "handleShopBought:" + e.message; }
@@ -1050,26 +1580,42 @@ SFB.handleShopBought = function (pid, categoryKey, itemKey) {
 
 
 // ===== src/game/hud.js =====
-/* HUD line + welcome/stats text. SialoHUD via middleTextLower (guarded —
- * shop UI carries the detailed stats if client options differ live). */
+/* HUD line + welcome/tutorial/stats/board text (SFA-style $ shorthand). */
 SFB.updateHud = function (pid) {
   const st = SFB.loadState(pid);
   const nz = SFB.nextZone(st);
-  const text = SFB.fmt(st.coins) + " coins | Range " + SFB.fmt(st.range) +
-    " | " + SFB.fmt(SFB.penIncome(st)) + "/s" +
-    (nz ? " | Next: " + nz.name + " " + nz.gate : " | All zones open");
+  const eff = SFB.effectiveRange(st);
+  const text = "$" + SFB.fmt$(st.coins) + " | Range " + SFB.fmt(eff) +
+    " | $" + SFB.fmt$(SFB.penIncome(st)) + "/s" +
+    (nz ? " | Next: " + nz.name + " " + SFB.fmt(nz.gate) : " | All biomes open") +
+    (SFB.goldenSunActive() ? " | GOLDEN SUN!" : "");
   SFB.safe("middleTextLower", () => {
     if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "middleTextLower", text);
   });
 };
 
+/* SFA's 7-step first-join tutorial, compressed to on-screen guidance. */
+SFB.sendTutorial = function (pid, st) {
+  if (st.tutorialStep > 0) return;
+  st.tutorialStep = 1;
+  const lines = [
+    "Welcome to Snipe For Brainrots! 1) Shoot a beast in the lane — gun dice roll Luck.",
+    "2) Caught brainrots land in your pen and print $/s. 3) Buy the $1 Wood Dummy in the Shop.",
+    "4) Stand on your dummy circle to auto-train Range. 5) Range unlocks farther biomes.",
+    "6) Buy better guns (more dice = bigger sizes/mutations). 7) Fill the Index for trails!",
+    "Open the Shop for Guns / Dummies / Plot / Sell / Index. Type !help for commands.",
+  ];
+  for (const line of lines) SFB.send(pid, line, "#FFFFFF");
+};
+
 SFB.sendHelp = function (pid) {
   const lines = [
-    "SNIPE FOR BRAINROTS — shoot beasts down the lane, roll dice, fill your pen!",
-    "Shoot your dummy to gain Range. Range unlocks farther zones.",
-    "Hit a beast within your Range to capture it. Dice multiply your Luck.",
-    "Open the Shop (default key) for Guns / Dummies / Pen / Sell.",
-    "Commands: !help !stats !board !equipbest !selldup !sellall !buy <bow|crossbow|m1911|mp40|m16|ak47|voidlance> !dummy !buyslot",
+    "SNIPE FOR BRAINROTS — snipe brainrots down the lane, roll dice, fill your pen!",
+    "Shoot beasts within your Range gates. Dice multiply Luck -> sizes + mutations.",
+    "Stand on your dummy circle to auto-train Range every 0.5s.",
+    "Commands: !help !stats !board !equipbest !selldup !sellall !farm !frost !egg",
+    "!buy <sidekick|bandit|thumper|prairie|talon|bushwhacker|ridgeback|longhorn|riptide|glacier|stormcaller|venomfang|hexblade|overdrive|magmacore|sunspear|phoenix|dragonborne|voidreaper|celestial|abductor>",
+    "!dummy (buy next dummy) · !code <code>",
   ];
   for (const line of lines) SFB.send(pid, line, "#FFFFFF");
 };
@@ -1077,12 +1623,14 @@ SFB.sendHelp = function (pid) {
 SFB.sendStats = function (pid) {
   const st = SFB.loadState(pid);
   const gun = SFB.gunById(st.gunId);
-  const total = st.instances.length;
-  SFB.send(pid, "Coins " + SFB.fmt(st.coins) + " | Range " + SFB.fmt(st.range) +
-    " | Gun " + gun.name + " (" + SFB.diceLabel(gun) + ")" +
-    " | Pen " + SFB.fmt(SFB.penIncome(st)) + "/s (" + st.penSlots + " slots)" +
-    " | Brainrots " + total + " | Captures " + st.stats.captures +
-    " | Perfects " + st.stats.perfects + " | Best longshot " + st.stats.bestLongshot, "#FFFFFF");
+  const b = SFB.trailBonuses(st);
+  const seenCount = Object.keys(st.indexSeen).length;
+  SFB.send(pid, "Cash $" + SFB.fmt$(st.coins) + " | Range " + SFB.fmt(SFB.effectiveRange(st)) +
+    " (" + SFB.fmt(st.range) + " base) | Gun " + gun.name + " (" + SFB.rngCore.diceLabel(gun) + ")" +
+    " | Pen $" + SFB.fmt$(SFB.penIncome(st)) + "/s (" + SFB.placedCount(st) + "/" + SFB.penSlotsOf(st) + " slots, Farm Lv " + st.farmLevel + ")" +
+    " | Backpack " + st.instances.length + " | Index " + seenCount + "/168" +
+    " | Trails +" + b.cashPct + "% cash +" + b.rangePct + "% Range" +
+    " | Captures " + st.stats.captures, "#FFFFFF");
 };
 
 SFB.sendBoard = function (pid) {
@@ -1090,18 +1638,13 @@ SFB.sendBoard = function (pid) {
   const rows = [];
   for (const other of ids) {
     const st = SFB.loadState(other);
-    let worth = 0;
-    for (const inst of st.instances) {
-      const sp = SFB.speciesById[inst.speciesId];
-      if (sp) worth += SFB.rngCore.instanceValue(sp, SFB.rngCore.sizeById(inst.sizeId), SFB.rngCore.mutationById(inst.mutationId));
-    }
     const name = SFB.safe("getEntityName", () => api.getEntityName(other), other);
-    rows.push({ name, worth, captures: st.stats.captures });
+    rows.push({ name, worth: SFB.collectionWorth(st), captures: st.stats.captures, income: SFB.penIncome(st) });
   }
   rows.sort((a, b) => b.worth - a.worth);
   SFB.send(pid, "--- Richest hunters in this lobby ---", "#FACC15");
   rows.slice(0, 8).forEach((r, i) => {
-    SFB.send(pid, (i + 1) + ". " + r.name + " — worth " + SFB.fmt(r.worth) + " coins, " + r.captures + " captures", "#FFFFFF");
+    SFB.send(pid, (i + 1) + ". " + r.name + " — worth $" + SFB.fmt$(r.worth) + ", $" + SFB.fmt$(r.income) + "/s, " + r.captures + " captures", "#FFFFFF");
   });
 };
 
@@ -1113,19 +1656,19 @@ SFB.sendBoard = function (pid) {
 SFB.safe("setMaxPlayers", () => {
   if (SFB.hasApi("setMaxPlayers")) api.setMaxPlayers(SFB.cfg.maxPlayersSoft, SFB.cfg.maxPlayersHard);
 });
+SFB._nextGoldenSunTick = SFB.cfg.goldenSunEveryTicks;
+SFB._goldenSunWasActive = false;
 
 onPlayerJoin = (pid) => {
   try {
     const st = SFB.loadState(pid);
     SFB.rollQuestDay(st);
-    // Offline pen income (timestamps persist in PlayerDb across sessions).
+    // Offline pen income (SFA): 3.34% after 60s away, 24h cap.
     const now = SFB.now();
-    if (st.lastSeenMs && now > st.lastSeenMs) {
-      const elapsed = Math.min(SFB.cfg.offlineCapSec, Math.floor((now - st.lastSeenMs) / 1000));
-      if (elapsed >= 60) {
-        const gained = SFB.accrueIncome(pid, st, elapsed, SFB.cfg.offlineRate);
-        if (gained > 0) SFB.send(pid, "While you were away your pen earned +" + SFB.fmt(gained) + " coins.", "#FACC15");
-      }
+    const gained = SFB.offlineGain(st, now);
+    if (gained > 0) {
+      SFB.addCoins(st, gained);
+      SFB.send(pid, "While you were away your pen earned +$" + SFB.fmt$(gained) + " (offline rate).", "#FACC15");
     }
     st.lastSeenMs = now;
     const slot = SFB.assignPen(pid);
@@ -1136,8 +1679,13 @@ onPlayerJoin = (pid) => {
       SFB.safe("teleportToPen", () => { if (SFB.hasApi("setPosition")) api.setPosition(pid, pen.spawn[0], pen.spawn[1], pen.spawn[2]); });
       SFB.safe("faceLane", () => { if (SFB.hasApi("setCameraDirection")) api.setCameraDirection(pid, [1, 0, 0]); });
     }
-    SFB.equipGunSilent(pid, st);
-    SFB.sendHelp(pid);
+    SFB.giveGunAndAmmo(pid, SFB.gunById(st.gunId));
+    if (SFB.refreshPenClones) SFB.refreshPenClones(pid);
+    if (st.stats.captures === 0 && !st.tutorialStep) {
+      SFB.sendTutorial(pid, st);
+    } else {
+      SFB.send(pid, "Welcome back! Pen income $" + SFB.fmt$(SFB.penIncome(st)) + "/s. Type !help.", "#FFFFFF");
+    }
     SFB.ensureShopCategories();
     SFB.renderShopForPlayer(pid);
     SFB.updateHud(pid);
@@ -1145,21 +1693,11 @@ onPlayerJoin = (pid) => {
   } catch (e) { SFB.lastError = "onPlayerJoin:" + e.message; }
 };
 
-/* Give the equipped gun item without purchase chatter on join. */
-SFB.equipGunSilent = function (pid, st) {
-  const gun = SFB.gunById(st.gunId);
-  SFB.safe("giveGunJoin", () => {
-    if (SFB.hasApi("giveItem")) api.giveItem(pid, gun.item, 1, { customDisplayName: gun.name });
-  });
-  SFB.safe("starterAmmo", () => {
-    if (SFB.hasApi("giveItem") && gun.ammoItem) api.giveItem(pid, gun.ammoItem, gun.ammoCount || 300);
-  });
-};
-
 onPlayerLeave = (pid) => {
   try {
     const st = SFB.players.get(pid);
     if (st) { st.lastSeenMs = SFB.now(); SFB.saveState(pid); }
+    if (SFB.clearClones) SFB.clearClones(pid);
     SFB.releasePen(pid);
     SFB.forgetPlayer(pid);
   } catch (e) { SFB.lastError = "onPlayerLeave:" + e.message; }
@@ -1170,7 +1708,7 @@ onRespawnRequest = (pid) => {
   return pen ? pen.spawn.slice() : SFB.cfg.pens[0].spawn.slice();
 };
 
-/* Snipers never kill each other (Huss Valley rule). */
+/* Snipers never kill each other. */
 onPlayerDamagingOtherPlayer = () => "preventDamage";
 
 onPlayerDamagingMob = (pid, mobId, damageDealt, withItem, damagerDbId) => {
@@ -1203,24 +1741,47 @@ onPlayerChat = (pid, message) => {
     else if (cmd === "sellall") SFB.doSellAll(pid);
     else if (cmd === "buy") SFB.buyGun(pid, arg.toLowerCase());
     else if (cmd === "dummy") SFB.buyNextDummy(pid);
-    else if (cmd === "buyslot") SFB.buyPenSlot(pid);
-    else if (cmd === "debugbeast" && SFB.cfg.debugCommands) {
-      const b = SFB.debugSpawnBeastNear(pid, 0);
-      if (b) SFB.send(pid, "Debug beast spawned: " + b.mobId, "#FFFFFF");
+    else if (cmd === "farm" || cmd === "buyslot") SFB.buyFarmLevel(pid);
+    else if (cmd === "frost") SFB.frostAttempt(pid);
+    else if (cmd === "egg") SFB.buyScaledEgg(pid);
+    else if (cmd === "code") {
+      const st = SFB.loadState(pid);
+      if (arg.toUpperCase() === SFB.cfg.codeRangeBoost.code) {
+        st.rangeBoostUntil = SFB.now() + SFB.cfg.codeRangeBoost.seconds * 1000;
+        SFB.saveState(pid);
+        SFB.send(pid, "Code accepted: 2x Training Range for 5 minutes!", "#4ADE80");
+        SFB.sound(pid, "exp_levelup", 1);
+      } else {
+        SFB.send(pid, "Invalid code.", "#F87171");
+      }
+    } else if (cmd === "debugbeast" && SFB.cfg.debugCommands) {
+      const b = SFB.debugSpawnBeast("farm");
+      if (b) SFB.send(pid, "Debug beast spawned: " + b.speciesId + " " + b.mobId, "#FFFFFF");
     } else if (cmd === "debugbeastfar" && SFB.cfg.debugCommands) {
-      const b = SFB.debugSpawnBeastNear(pid, 300);
-      if (b) SFB.send(pid, "Debug beast spawned far: " + b.mobId, "#FFFFFF");
+      const b = SFB.debugSpawnBeast("alien");
+      if (b) SFB.send(pid, "Debug beast spawned (Alien Planet): " + b.speciesId + " " + b.mobId, "#FFFFFF");
     } else if (cmd === "debugcoins" && SFB.cfg.debugCommands) {
       const st = SFB.loadState(pid);
       SFB.addCoins(st, Math.floor(Number(arg) || 0));
       SFB.saveState(pid);
-      SFB.send(pid, "Coins: " + SFB.fmt(st.coins), "#FFFFFF");
+      SFB.send(pid, "Cash: $" + SFB.fmt$(st.coins), "#FFFFFF");
       SFB.renderShopForPlayer(pid);
     } else if (cmd === "debugrange" && SFB.cfg.debugCommands) {
       const st = SFB.loadState(pid);
       st.range = Math.max(0, Math.floor(Number(arg) || 0));
       SFB.saveState(pid);
       SFB.send(pid, "Range: " + SFB.fmt(st.range), "#FFFFFF");
+    } else if (cmd === "debugindex" && SFB.cfg.debugCommands) {
+      const st = SFB.loadState(pid);
+      const zoneId = arg.toLowerCase();
+      for (const sp of SFB.zonePool(zoneId)) SFB.markSeen(st, sp);
+      SFB.saveState(pid);
+      SFB.send(pid, "Index updated for " + zoneId + ". Trails: " + JSON.stringify(st.trails), "#FFFFFF");
+      SFB.renderShopForPlayer(pid);
+    } else if (cmd === "goldensun" && SFB.cfg.debugCommands) {
+      SFB._goldenSunUntilTick = SFB.tickCount + SFB.cfg.goldenSunDurationTicks;
+      SFB._nextGoldenSunTick = SFB._goldenSunUntilTick + SFB.cfg.goldenSunEveryTicks;
+      SFB.send(pid, "Golden Sun triggered!", "#FFD34D");
     } else if (cmd === "err" && SFB.cfg.debugCommands) {
       SFB.send(pid, "Last error: " + (SFB.lastError || "(none)"), "#FFFFFF");
     }
@@ -1236,25 +1797,38 @@ tick = () => {
   SFB.tickCount++;
   try {
     SFB.sampleBeasts();
+    const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
+    // AFK training on the dummy circle every 0.5s (SFA).
+    if (SFB.tickCount % SFB.cfg.autoTrainIntervalTicks === 0) {
+      for (const pid of ids) SFB.autoTrainStep(pid);
+    }
     if (SFB.tickCount % 20 === 0) {
       SFB.maintainBeasts();
-      // Online pen income: 1-second accrual for one player per 20-tick pass
-      // (striped by tickCount so a full lobby never spikes one tick).
-      const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
-      if (ids.length) {
-        const pid = ids[Math.floor(SFB.tickCount / 20) % ids.length];
+      // Online pen income: 1 second of accrual for every online player.
+      for (const pid of ids) {
         const st = SFB.players.get(pid);
-        if (st) {
-          // Accrue 1s per pass; with <=20 players this approximates real-time.
-          SFB.accrueIncome(pid, st, 1, 1);
-        }
+        if (st) SFB.accrueIncome(pid, st, 1, 1);
+      }
+      // Golden Sun schedule (SFA: 30 min cycle, 5 min duration).
+      const active = SFB.goldenSunActive();
+      if (active && !SFB._goldenSunWasActive) {
+        SFB.broadcast("The GOLDEN SUN rises! At least half of all catches will be Gold or better!", "#FFD34D");
+        for (const pid of ids) SFB.updateHud(pid);
+      } else if (!active && SFB._goldenSunWasActive) {
+        SFB.broadcast("The Golden Sun sets.", "#FFD34D");
+        for (const pid of ids) SFB.updateHud(pid);
+      }
+      SFB._goldenSunWasActive = active;
+      if (!active && SFB.tickCount >= SFB._nextGoldenSunTick) {
+        SFB._goldenSunUntilTick = SFB.tickCount + SFB.cfg.goldenSunDurationTicks;
+        SFB._nextGoldenSunTick = SFB._goldenSunUntilTick + SFB.cfg.goldenSunEveryTicks;
       }
     }
     if (SFB.tickCount % 200 === 0) {
-      const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
       for (const pid of ids) {
         const st = SFB.players.get(pid);
         if (st) { st.lastSeenMs = SFB.now(); SFB.saveState(pid); }
+        if (SFB.refreshPenClones) SFB.refreshPenClones(pid, true);
       }
     }
   } catch (e) { SFB.lastError = "tick:" + e.message; }

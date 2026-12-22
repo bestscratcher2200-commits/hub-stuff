@@ -1,27 +1,30 @@
-/* Player state: one JSON blob in PlayerDb (sfb_v1), session cache in memory.
+/* Player state: one JSON blob in PlayerDb (sfb_v2), session cache in memory.
  * Persist Player Data must be Global in the publish dialog for this to
- * survive lobbies/sessions — see README publish checklist. */
+ * survive lobbies/sessions — see README publish checklist.
+ * SFA model: pen slots = 8 + 2/farm level; backpack to 1,000; Index trails
+ * stack permanent +Cash/+Range %; scaled animals earn % of best pen animal. */
 SFB.players = new Map(); // pid -> state
 SFB.penOwner = [null, null, null, null, null, null, null, null];
-SFB.penByPlayer = new Map(); // pid -> slot
-const SFB_DB_KEY = "sfb_v1";
+SFB.penByPlayer = new Map(); // pid -> plot slot
+const SFB_DB_KEY = "sfb_v2";
 
 SFB.defaultState = function () {
   return {
     coins: SFB.cfg.startCoins,
     range: SFB.cfg.startRange,
     dummyLvl: 0,
-    gunId: "bow",
-    ownedGuns: ["bow"],
-    penSlots: SFB.cfg.startPenSlots,
+    gunId: "sidekick",
+    ownedGuns: ["sidekick"],
+    farmLevel: 0,
     instances: [], // {uid, speciesId, sizeId, mutationId, placed}
-    luckStacks: 0,
-    trail: null,
-    indexDone: {},
-    quests: { day: "", captures: 0, perfects: 0, longshots: 0, claimed: [] },
-    stats: { captures: 0, perfects: 0, bestLongshot: 0, dummyHits: 0, earned: 0 },
+    indexSeen: {}, // speciesId -> true (Index; survives selling)
+    trails: {}, // zoneId -> true, plus "scaled" / "mystic"
+    rangeBoostUntil: 0, // R4NG3 code: 2x training gains until this ms
+    quests: { day: "", captures: 0, shots: 0, claimed: [] },
+    stats: { captures: 0, dummyHits: 0, earned: 0, frosts: 0 },
     lastSeenMs: 0,
     firstSeenMs: 0,
+    tutorialStep: 0,
   };
 };
 
@@ -87,33 +90,102 @@ SFB.addCoins = function (st, delta) {
   if (delta > 0) st.stats.earned = (st.stats.earned || 0) + delta;
 };
 
-SFB.instanceIncome = function (inst) {
+/* --- pen / farm --- */
+SFB.penSlotsOf = function (st) {
+  return 8 + 2 * (st.farmLevel || 0);
+};
+SFB.farmCost = function (st) {
+  const lvl = st.farmLevel || 0;
+  if (lvl >= SFB.cfg.farmMaxLevel) return Infinity;
+  return Math.round(SFB.cfg.farmBaseCost * Math.pow(SFB.cfg.farmCostGrowth, lvl));
+};
+SFB.placedCount = function (st) {
+  let n = 0;
+  for (const inst of st.instances) if (inst.placed) n++;
+  return n;
+};
+
+/* --- trails (Index completion bonuses, stacking permanently) --- */
+SFB.trailBonuses = function (st) {
+  let cash = 0, range = 0;
+  for (const zone of SFB.cfg.zones) {
+    if (!st.trails[zone.id]) continue;
+    if (zone.trailKind === "cash") cash += zone.trailPct; else range += zone.trailPct;
+  }
+  if (st.trails.scaled) range += 18;
+  if (st.trails.mystic) cash += 20;
+  return { cashPct: cash, rangePct: range };
+};
+SFB.effectiveRange = function (st) {
+  const b = SFB.trailBonuses(st);
+  return Math.floor((st.range || 0) * (1 + b.rangePct / 100));
+};
+SFB.nextZone = function (st) {
+  const eff = SFB.effectiveRange(st);
+  for (const zn of SFB.cfg.zones) if (eff < zn.gate) return zn;
+  return null;
+};
+SFB.furthestZone = function (st) {
+  const eff = SFB.effectiveRange(st);
+  let cur = SFB.cfg.zones[0];
+  for (const zn of SFB.cfg.zones) if (eff >= zn.gate) cur = zn;
+  return cur;
+};
+SFB.rangeBoostActive = function (st) {
+  return SFB.now() < (st.rangeBoostUntil || 0);
+};
+
+/* --- income (SFA: round(base x size x mutation) per animal, then boosts) --- */
+SFB.bestSingleIncome = function (st, placedOnly) {
+  let best = 0;
+  for (const inst of st.instances) {
+    if (placedOnly && !inst.placed) continue;
+    const sp = SFB.speciesById[inst.speciesId];
+    if (!sp || sp.kind === "scaled") continue;
+    const inc = SFB.rngCore.instanceIncome(inst);
+    if (inc > best) best = inc;
+  }
+  return best;
+};
+SFB.instanceIncomeDynamic = function (inst, bestSingle) {
   const sp = SFB.speciesById[inst.speciesId];
   if (!sp) return 0;
-  return SFB.rngCore.instanceIncome(sp, SFB.rngCore.sizeById(inst.sizeId), SFB.rngCore.mutationById(inst.mutationId));
+  if (sp.kind === "scaled") return Math.round(sp.incomePct * (bestSingle || 0));
+  return SFB.rngCore.instanceIncome(inst);
 };
-
 SFB.penIncome = function (st) {
+  const best = SFB.bestSingleIncome(st, true);
   let sum = 0;
-  for (const inst of st.instances) if (inst.placed) sum += SFB.instanceIncome(inst);
-  return sum;
+  for (const inst of st.instances) {
+    if (!inst.placed) continue;
+    sum += SFB.instanceIncomeDynamic(inst, best);
+  }
+  const b = SFB.trailBonuses(st);
+  return sum * (1 + b.cashPct / 100);
 };
 
-/* Roblox's best QoL button: fill pen slots with highest earners. */
+/* Equip Best: rank by dynamic income (scaled ranked vs best overall). */
 SFB.equipBest = function (st) {
-  const sorted = st.instances.slice().sort((a, b) => SFB.instanceIncome(b) - SFB.instanceIncome(a));
-  for (let i = 0; i < sorted.length; i++) sorted[i].placed = i < st.penSlots;
+  const bestAll = SFB.bestSingleIncome(st, false);
+  const sorted = st.instances.slice().sort((a, b) =>
+    SFB.instanceIncomeDynamic(b, bestAll) - SFB.instanceIncomeDynamic(a, bestAll));
+  const slots = SFB.penSlotsOf(st);
+  for (let i = 0; i < sorted.length; i++) sorted[i].placed = i < slots;
   return SFB.penIncome(st);
 };
 
-/* Sell every backpack (unplaced) instance; optionally keep best per species. */
+/* Sell backpack animals (scaled can never be sold — SFA). Optionally keep
+ * the best instance of each species. */
 SFB.sellBackpack = function (st, keepBestPerSpecies) {
   let gained = 0, sold = 0;
   const keep = new Set();
   if (keepBestPerSpecies) {
     const best = {};
     for (const inst of st.instances) {
-      const inc = SFB.instanceIncome(inst);
+      if (inst.placed) continue;
+      const sp = SFB.speciesById[inst.speciesId];
+      if (!sp || sp.kind === "scaled") continue;
+      const inc = SFB.rngCore.instanceIncome(inst);
       if (!best[inst.speciesId] || inc > best[inst.speciesId].inc) best[inst.speciesId] = { inst, inc };
     }
     for (const k in best) keep.add(best[k].inst.uid);
@@ -121,7 +193,8 @@ SFB.sellBackpack = function (st, keepBestPerSpecies) {
   st.instances = st.instances.filter((inst) => {
     if (inst.placed || keep.has(inst.uid)) return true;
     const sp = SFB.speciesById[inst.speciesId];
-    gained += SFB.rngCore.instanceValue(sp, SFB.rngCore.sizeById(inst.sizeId), SFB.rngCore.mutationById(inst.mutationId));
+    if (!sp || sp.kind === "scaled") return true;
+    gained += SFB.rngCore.sellValue(inst);
     sold++;
     return false;
   });
@@ -129,39 +202,92 @@ SFB.sellBackpack = function (st, keepBestPerSpecies) {
   return { gained, sold };
 };
 
-SFB.collectionCount = function (st, speciesId) {
-  let n = 0;
-  for (const inst of st.instances) if (inst.speciesId === speciesId) n++;
-  return n;
+SFB.collectionWorth = function (st) {
+  let sum = 0;
+  for (const inst of st.instances) sum += SFB.rngCore.sellValue(inst);
+  return sum;
 };
 
-SFB.nextZone = function (st) {
-  for (const zn of SFB.cfg.zones) if (st.range < zn.gate) return zn;
-  return null;
+/* --- Index --- */
+SFB.indexProgress = function (st, zoneId) {
+  const pool = SFB.zonePool(zoneId);
+  let seen = 0;
+  for (const sp of pool) if (st.indexSeen[sp.id]) seen++;
+  return { seen, total: pool.length };
+};
+SFB.markSeen = function (st, species) {
+  if (!species || st.indexSeen[species.id]) return { isNew: false, events: [] };
+  st.indexSeen[species.id] = true;
+  const events = [];
+  if (species.kind === "zone") {
+    const p = SFB.indexProgress(st, species.zone);
+    if (p.seen >= p.total && !st.trails[species.zone]) {
+      st.trails[species.zone] = true;
+      events.push({ type: "zoneTrail", zoneId: species.zone });
+    }
+  } else if (species.kind === "mystery") {
+    const total = SFB.species.filter((s) => s.kind === "mystery").length;
+    const seen = SFB.species.filter((s) => s.kind === "mystery" && st.indexSeen[s.id]).length;
+    if (seen >= total && !st.trails.mystic) {
+      st.trails.mystic = true;
+      events.push({ type: "mysticTrail" });
+    }
+  } else if (species.kind === "scaled") {
+    const total = SFB.species.filter((s) => s.kind === "scaled").length;
+    const seen = SFB.species.filter((s) => s.kind === "scaled" && st.indexSeen[s.id]).length;
+    if (seen >= total && !st.trails.scaled) {
+      st.trails.scaled = true;
+      events.push({ type: "scaledTrail" });
+    }
+  }
+  return { isNew: true, events };
 };
 
-/* Daily quests (Eldoria contract pattern, simplified counters). */
+/* --- daily quests (unlock at Desert, 15K Range — SFA Bounty Hunter) --- */
+SFB.questsUnlocked = function (st) {
+  return SFB.effectiveRange(st) >= SFB.zoneById("desert").gate;
+};
 SFB.QUESTS = [
-  { id: "capture10", label: "Capture 10 brainrots", stat: "captures", target: 10, reward: 300 },
-  { id: "perfect3", label: "Land 3 Perfect Shots", stat: "perfects", target: 3, reward: 600 },
-  { id: "longshot1", label: "Capture from 150+ blocks", stat: "longshots", target: 1, reward: 1000 },
+  { id: "cap15", label: "Capture 15 brainrots", stat: "captures", target: 15 },
+  { id: "shots150", label: "Hit the training dummy 150 times", stat: "shots", target: 150 },
+  { id: "cap60", label: "Capture 60 brainrots", stat: "captures", target: 60 },
 ];
+SFB.questReward = function (st) {
+  return Math.max(300, Math.round(SFB.furthestZone(st).stageCash * 10));
+};
 SFB.rollQuestDay = function (st) {
   const today = new Date(SFB.now()).toDateString();
   if (st.quests.day !== today) {
-    st.quests = { day: today, captures: 0, perfects: 0, longshots: 0, claimed: [] };
+    st.quests = { day: today, captures: 0, shots: 0, claimed: [] };
   }
   return st.quests;
 };
 SFB.checkQuests = function (pid, st) {
+  if (!SFB.questsUnlocked(st)) return;
   const q = SFB.rollQuestDay(st);
   for (const def of SFB.QUESTS) {
     if (q.claimed.indexOf(def.id) >= 0) continue;
     if ((q[def.stat] || 0) >= def.target) {
       q.claimed.push(def.id);
-      SFB.addCoins(st, def.reward);
-      SFB.send(pid, "Quest complete: " + def.label + " (+" + SFB.fmt(def.reward) + " coins)", "#FACC15");
+      const reward = SFB.questReward(st);
+      SFB.addCoins(st, reward);
+      SFB.send(pid, "Quest complete: " + def.label + " (+$" + SFB.fmt$(reward) + ")", "#FACC15");
       SFB.sound(pid, "exp_levelup", 1);
     }
   }
+};
+
+/* Offline income (SFA): after 60s away, 3.34% of pen rate, 24h cap. */
+SFB.offlineGain = function (st, nowMs) {
+  if (!st.lastSeenMs || nowMs <= st.lastSeenMs) return 0;
+  const elapsed = Math.floor((nowMs - st.lastSeenMs) / 1000);
+  const billable = Math.min(SFB.cfg.offlineCapSec, Math.max(0, elapsed - SFB.cfg.offlineDelaySec));
+  if (billable <= 0) return 0;
+  return Math.floor(SFB.penIncome(st) * billable * SFB.cfg.offlineRate);
+};
+
+SFB.accrueIncome = function (pid, st, seconds, rate) {
+  const inc = SFB.penIncome(st) * seconds * (rate || 1);
+  if (inc >= 1) SFB.addCoins(st, Math.floor(inc));
+  return Math.floor(inc);
 };

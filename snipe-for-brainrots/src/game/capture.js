@@ -1,120 +1,169 @@
-/* Capture flow: dummy training + beast sniping.
- * Hook mirrors C0NVICT: onPlayerDamagingMob(playerId, mobId, damageDealt,
- * withItem, damagerDbId) may return "preventDamage" or a damage number.
- * "preventDamage" is our Too-Far gate (docs-verified in CALLBACKS.md). */
+/* Capture flow: dummy training + beast sniping (SFA mechanics).
+ * - Training: manual dummy hits, plus AFK auto-fire every 0.5s while the
+ *   player stands on their dummy circle (SFA training circle).
+ * - Reach: the beast's zone Range gate must be <= your effective Range
+ *   (base Range x trail bonuses). Bloxd projectile travel still applies.
+ * - Catch: the beast you hit IS the species (wild spawns are odds-weighted).
+ *   Gun dice multiply into Luck; size odds scale with luck^0.3, mutation
+ *   odds with luck^0.07; Mystery conversion also improves with luck.
+ * Hook mirrors C0NVICT: onPlayerDamagingMob may return "preventDamage". */
 SFB.lastTooFarAt = new Map(); // pid -> tickCount (chat throttle)
+SFB._autoTrainCount = new Map(); // pid -> hits since last summary
 
-SFB.trainDummy = function (pid, slot) {
+SFB.trainDummy = function (pid, slot, opts) {
+  opts = opts || {};
   const st = SFB.loadState(pid);
   const dummy = SFB.cfg.dummies[st.dummyLvl] || SFB.cfg.dummies[0];
-  st.range += dummy.gain;
+  const gain = dummy.gain * (SFB.rangeBoostActive(st) ? 2 : 1);
+  const effBefore = SFB.effectiveRange(st);
+  st.range += gain;
   st.stats.dummyHits++;
-  SFB.send(pid, "+" + dummy.gain + " Range (" + SFB.fmt(st.range) + ")", "#4ADE80");
+  const q = SFB.rollQuestDay(st);
+  q.shots++;
+  const effAfter = SFB.effectiveRange(st);
+  if (!opts.auto) {
+    SFB.send(pid, "+" + SFB.fmt(gain) + " Range (" + SFB.fmtRange(st.range) + ")", "#4ADE80");
+  } else {
+    const n = (SFB._autoTrainCount.get(pid) || 0) + 1;
+    SFB._autoTrainCount.set(pid, n);
+    if (n >= 20) {
+      SFB._autoTrainCount.set(pid, 0);
+      SFB.send(pid, "Training +" + SFB.fmt(gain * 20) + " Range (" + SFB.fmtRange(st.range) + ")", "#4ADE80");
+    }
+  }
   const nz = SFB.nextZone(st);
-  if (nz && st.range >= nz.gate && st.range - dummy.gain < nz.gate) {
-    SFB.send(pid, nz.name + " lane unlocked! Beasts within " + nz.gate + " blocks are in reach.", "#FACC15");
+  if (nz && effBefore < nz.gate && effAfter >= nz.gate) {
+    SFB.send(pid, nz.name + " unlocked! Beasts within " + SFB.fmt(nz.gate) + " Range are in reach.", "#FACC15");
     SFB.sound(pid, "exp_levelup", 1);
   }
   if (SFB.tickCount % 5 === 0) SFB.saveState(pid);
-  if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
+  if (SFB.checkQuests) SFB.checkQuests(pid, st);
   if (SFB.updateHud) SFB.updateHud(pid);
 };
 
-SFB.doCapture = function (pid, beast, dist) {
+/* AFK training: stand on the dummy circle and auto-fire every 0.5s (SFA). */
+SFB.autoTrainStep = function (pid) {
+  const slot = SFB.penByPlayer.get(pid);
+  if (slot === undefined || slot < 0) return;
+  const pen = SFB.cfg.pens[slot];
+  const pos = SFB.safe("getPosition", () => api.getPosition(pid), null);
+  if (!pos) return;
+  if (SFB.dist(pos, pen.dummy) <= SFB.cfg.autoTrainRadius) {
+    SFB.trainDummy(pid, slot, { auto: true });
+  }
+};
+
+SFB.doCapture = function (pid, beast) {
   const st = SFB.loadState(pid);
   const gun = SFB.gunById(st.gunId);
   const dice = SFB.rngCore.diceRoll(gun);
-  const perfect = dist >= st.range * 0.8;
-  const diceForLuck = Math.min(SFB.cfg.diceLuckCap, dice.product * (perfect ? 2 : 1));
-  const pool = SFB.zonePool(beast.zoneId);
-  const rolled = SFB.rngCore.captureRoll(pool, st.luckStacks, diceForLuck);
-  const species = rolled.species;
-  const size = SFB.rngCore.sizeForLuck(rolled.effectiveLuck);
-  const mutation = SFB.rngCore.rollMutation();
+  const luck = dice.product;
+  let species = SFB.speciesById[beast.speciesId] || SFB.pickWildSpecies(beast.zoneId);
 
-  st.luckStacks = SFB.rngCore.nextPity(st.luckStacks, species);
+  // Mystery conversion: luck improves Mystery Egg odds (SFA).
+  const mystery = SFB.mysteryOf(beast.zoneId);
+  let isMystery = false;
+  if (mystery && species.kind !== "mystery") {
+    const p = Math.min(1, SFB.rngCore.sizeLuckFactor(luck) / mystery.odds);
+    if (SFB.rng() < p) { species = mystery; isMystery = true; }
+  }
+
+  const size = SFB.rngCore.sizeRoll(luck);
+  const mutation = SFB.rngCore.mutationRoll(luck, SFB.rng, SFB.goldenSunActive());
   const inst = {
     uid: "i" + (++SFB.uid) + "_" + SFB.now(),
     speciesId: species.id, sizeId: size.id, mutationId: mutation.id,
     placed: false,
   };
-  const placedCount = st.instances.filter((x) => x.placed).length;
-  inst.placed = placedCount < st.penSlots;
-  st.instances.push(inst);
-
+  const inc = SFB.rngCore.instanceIncome(inst);
   st.stats.captures++;
-  if (perfect) st.stats.perfects++;
-  if (dist > st.stats.bestLongshot) st.stats.bestLongshot = Math.floor(dist);
   const q = SFB.rollQuestDay(st);
   q.captures++;
-  if (perfect) q.perfects++;
-  if (dist >= 150) q.longshots++;
 
-  const tier = SFB.tierOf(species.chance);
-  SFB.send(pid, "Dice [" + dice.rolls.join(", ") + "] Luck x" + SFB.fmt(dice.product) +
-    (perfect ? " PERFECT SHOT x2" : "") + " -> " + species.name +
-    " [" + SFB.fmtChance(species.chance) + "] " + tier.label +
-    (size.id !== "NORMAL" ? " " + size.id : "") +
-    (mutation.id !== "NONE" ? " " + mutation.id : "") +
-    " | " + SFB.fmt(SFB.rngCore.instanceIncome(species, size, mutation)) + " coins/s" +
-    (inst.placed ? " (pen)" : " (backpack)"), tier.color);
-  SFB.sound(pid, tier.id === "common" || tier.id === "uncommon" ? "exp_collect" : "magicAccent1", 1);
-  if (species.chance >= 200) {
+  // Index first (counts even if the backpack is full and it auto-sells).
+  const seenRes = SFB.markSeen(st, species);
+  for (const ev of seenRes.events) {
+    if (ev.type === "zoneTrail") {
+      const zn = SFB.zoneById(ev.zoneId);
+      SFB.send(pid, "INDEX COMPLETE: " + zn.name + " — " + zn.trailName + " unlocked (+" + zn.trailPct + "% " + (zn.trailKind === "cash" ? "Cash" : "Range") + ")!", "#FACC15");
+      SFB.sound(pid, "exp_levelup", 1);
+    } else if (ev.type === "mysticTrail") {
+      SFB.send(pid, "MYSTERY INDEX COMPLETE — Mystic Trail unlocked (+20% income)!", "#FFE066");
+      SFB.broadcast("A hunter completed the Mystery Index and earned the Mystic Trail!", "#FFE066");
+    } else if (ev.type === "scaledTrail") {
+      SFB.send(pid, "SCALED INDEX COMPLETE — Scaled Trail unlocked (+18% Range)!", "#94A3B8");
+    }
+  }
+
+  let placedNow = false;
+  if (st.instances.length >= SFB.cfg.backpackCap) {
+    const gained = SFB.rngCore.sellValue(inst);
+    SFB.addCoins(st, gained);
+    SFB.send(pid, "Backpack full (1,000) — sold " + species.name + " for $" + SFB.fmt$(gained) + ".", "#FACC15");
+  } else {
+    inst.placed = SFB.placedCount(st) < SFB.penSlotsOf(st);
+    placedNow = inst.placed;
+    st.instances.push(inst);
+  }
+
+  const sizeTxt = size.id !== "NORMAL" ? size.label + " " : "";
+  const mutTxt = mutation.id !== "NONE" ? mutation.label + " " : "";
+  SFB.send(pid, "Luck x" + SFB.fmt(luck) + " → " + mutTxt + sizeTxt + species.name +
+    " [" + SFB.fmtChance(species.odds) + "] — $" + SFB.fmt$(inc) + "/s" +
+    (isMystery ? " MYSTERY!" : "") +
+    (placedNow ? " (plot)" : st.instances.indexOf(inst) >= 0 ? " (backpack)" : ""), SFB.rarityColor(species.rarity));
+  const rareTier = ["Secret", "Ancient", "Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
+  SFB.sound(pid, rareTier ? "magicAccent1" : "exp_collect", 1);
+  if (isMystery) {
     const pname = SFB.safe("getEntityName", () => api.getEntityName(pid), "Someone");
-    SFB.broadcast(pname + " captured " + species.name + " [" + SFB.fmtChance(species.chance) + "]!", tier.color);
+    SFB.broadcast("MYSTERY! " + pname + " caught " + species.name + " [" + SFB.fmtChance(species.odds) + "]!", "#FFE066");
   }
   SFB.checkQuests(pid, st);
   SFB.saveState(pid);
+  if (placedNow && SFB.refreshPenClones) SFB.refreshPenClones(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
   if (SFB.updateHud) SFB.updateHud(pid);
-  return { species, size, mutation, dice, perfect };
+  return { species, size, mutation, dice, inst };
 };
 
-/* Main damage hook. Returns damage value to apply (0 = blocked). */
+/* Main damage hook. Returns damage value or "preventDamage". */
 SFB.handleDamagingMob = function (pid, mobId, damageDealt, withItem) {
-  // Training dummy?
   if (SFB.dummies.has(mobId)) {
     SFB.trainDummy(pid, SFB.dummies.get(mobId));
     return damageDealt;
   }
+  if (SFB.cloneOwner.has(mobId)) return "preventDamage"; // pen displays are not targets
   const beast = SFB.beasts.get(mobId);
   if (!beast || beast.captured) return damageDealt;
 
   const st = SFB.loadState(pid);
-  const ppos = SFB.safe("getPosition", () => api.getPosition(pid), null);
-  const bpos = SFB.safe("getPosition", () => api.getPosition(mobId), null);
-  if (!ppos || !bpos) return damageDealt;
-  const dist = SFB.dist(ppos, bpos);
-
-  if (dist > st.range) {
+  const zone = SFB.zoneById(beast.zoneId);
+  const eff = SFB.effectiveRange(st);
+  if (eff < zone.gate) {
     const last = SFB.lastTooFarAt.get(pid) || -9999;
     if (SFB.tickCount - last > 40) {
       SFB.lastTooFarAt.set(pid, SFB.tickCount);
-      const nz = SFB.nextZone(st);
-      SFB.send(pid, "TOO FAR — Range " + SFB.fmt(st.range) + (nz ? " (next: " + nz.name + " at " + nz.gate + ")" : ""), "#F87171");
+      SFB.send(pid, "TOO FAR — " + zone.name + " needs " + SFB.fmt(zone.gate) + " Range (you have " + SFB.fmt(eff) + ")", "#F87171");
     }
-    // Docs-verified (CALLBACKS.md): "preventDamage" stops the hit entirely;
-    // a numeric 0 would deal 0 damage but could still knock/aggro the beast.
     return "preventDamage";
   }
 
   beast.captured = true;
-  SFB.doCapture(pid, beast, dist);
+  SFB.doCapture(pid, beast);
   SFB.despawnBeast(mobId);
   return damageDealt;
 };
 
-/* Death cleanup: if a beast dies without capture (environment, other mob),
- * just forget it. Capture is decided in the damaging hook above. */
+/* Death cleanup: uncaught beasts and shot pen-clones just disappear;
+ * clones are reconciled back on the next refresh pass. */
 SFB.handleKilledMob = function (pid, mobId) {
   if (SFB.beasts.has(mobId) && !SFB.beasts.get(mobId).captured) {
     SFB.despawnBeast(mobId);
   }
-};
-
-/* Offline income on join + online accrual. Called with elapsed seconds. */
-SFB.accrueIncome = function (pid, st, seconds, rate) {
-  const inc = SFB.penIncome(st) * seconds * (rate || 1);
-  if (inc >= 1) SFB.addCoins(st, Math.floor(inc));
-  return Math.floor(inc);
+  if (SFB.cloneOwner.has(mobId)) {
+    const owner = SFB.cloneOwner.get(mobId);
+    SFB.cloneOwner.delete(mobId);
+    const mine = SFB.clones.get(owner);
+    if (mine) for (const [uid, mid] of Array.from(mine.entries())) if (mid === mobId) mine.delete(uid);
+  }
 };

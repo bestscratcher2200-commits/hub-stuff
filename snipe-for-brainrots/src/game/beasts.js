@@ -1,12 +1,21 @@
-/* Lane beasts + training dummies.
+/* Lane beasts + training dummies + pen display clones.
+ * SFA layout: animals walk 3 hunting lanes (z = -8/0/8) through 18 zone
+ * bands; wild species spawn weighted by their catch odds (commons often,
+ * rares rarely — the beast you line up on is the species you catch).
  * Movement follows Tsunami-Game's carrier pattern:
  *   api.attemptSpawnMob(type, x, y, z, { playSoundOnSpawn:false, physicsOpts })
  *   api.setMobAiState(id, "walkingToPosition", { pos }, { hold:true })
- * then sample positions and re-target the next waypoint on arrival. */
+ * then sample positions and re-target inside the band on arrival.
+ * Placed pen animals also get display clones standing in the plot. */
 SFB.beasts = new Map(); // mobId -> beast
 SFB.dummies = new Map(); // mobId -> pen slot
 SFB.dummyBySlot = new Map(); // slot -> mobId
-SFB.nextGoldenTick = 4000;
+SFB.clones = new Map(); // pid -> Map(uid -> mobId)
+SFB.cloneOwner = new Map(); // mobId -> pid
+SFB._goldenSunUntilTick = 0;
+SFB.goldenSunActive = function () {
+  return SFB.tickCount < SFB._goldenSunUntilTick;
+};
 
 SFB.setBeastNameTag = function (mobId, text, color) {
   SFB.safe("nameTag", () => {
@@ -34,37 +43,53 @@ SFB.scaleEntity = function (mobId, scale) {
   });
 };
 
-SFB.beastTierLabel = function (sp) {
-  return SFB.tierOf(sp.chance).label;
+/* Weighted wild pick: weight = 1/odds, so slot 1 (1 in 3) is ~17x commoner
+ * than slot 8 at Farm. Mystery animals never spawn wild (egg conversion). */
+SFB.pickWildSpecies = function (zoneId) {
+  const pool = SFB.zonePool(zoneId);
+  if (!pool.length) return null;
+  let total = 0;
+  for (const sp of pool) total += 1 / sp.odds;
+  let r = SFB.rng() * total;
+  for (const sp of pool) {
+    r -= 1 / sp.odds;
+    if (r <= 0) return sp;
+  }
+  return pool[0];
+};
+
+SFB.bandTarget = function (zone, laneZ) {
+  return [
+    zone.x0 + 1.5 + SFB.rng() * Math.max(1, zone.x1 - zone.x0 - 3),
+    SFB.cfg.entY,
+    laneZ + (SFB.rng() * 3 - 1.5),
+  ];
 };
 
 SFB.spawnBeast = function (zoneId, opts) {
   opts = opts || {};
   if (!SFB.hasApi("attemptSpawnMob")) return null;
   const zone = SFB.zoneById(zoneId);
-  const pool = SFB.zonePool(zone.id);
-  if (!pool.length) return null;
-  const species = opts.species || pool[Math.floor(SFB.rng() * pool.length)];
-  const start = zone.waypoints[0];
+  const species = opts.species || SFB.pickWildSpecies(zone.id);
+  if (!species) return null;
+  const laneZ = SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)];
+  const start = SFB.bandTarget(zone, laneZ);
   const spawnOpts = {
     playSoundOnSpawn: false,
     physicsOpts: { width: 1, height: 1, collidesEntities: false },
   };
-  const variation = SFB.variationFor ? SFB.variationFor(zone.id, species.mob) : null;
+  const variation = SFB.variationFor(zone.id, species.mob);
   if (variation) spawnOpts.variation = variation;
   const mobId = SFB.safe("spawnBeast", () => api.attemptSpawnMob(species.mob, start[0], start[1], start[2], spawnOpts), null);
   if (mobId === null || mobId === undefined) return null;
   const beast = {
-    mobId, zoneId: zone.id, speciesId: species.id,
-    wp: 1, target: zone.waypoints[1].slice(),
-    captured: false, golden: !!opts.golden,
-    bornTick: SFB.tickCount,
+    mobId, zoneId: zone.id, speciesId: species.id, laneZ,
+    target: SFB.bandTarget(zone, laneZ),
+    captured: false, bornTick: SFB.tickCount,
   };
   SFB.beasts.set(mobId, beast);
-  const tier = SFB.tierOf(species.chance);
-  SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.chance) + "]", tier.color);
-  SFB.tintEntity(mobId, opts.golden ? "#FFD34D" : zone.tint);
-  SFB.scaleEntity(mobId, opts.golden ? 2.6 : 1);
+  SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.odds) + "]", SFB.rarityColor(species.rarity));
+  SFB.tintEntity(mobId, zone.tint);
   SFB.safe("beastWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
   return beast;
 };
@@ -75,17 +100,6 @@ SFB.despawnBeast = function (mobId) {
   SFB.safe("deleteEntity", () => { if (SFB.hasApi("deleteEntity")) api.deleteEntity(mobId); });
 };
 
-SFB.spawnGoldenBeast = function () {
-  const top = SFB.zonePool("cosmic").slice().sort((a, b) => b.chance - a.chance)[0];
-  const beast = SFB.spawnBeast("cosmic", { golden: true, species: top });
-  if (beast) {
-    SFB.setBeastNameTag(beast.mobId, "GOLDEN " + top.name + " [" + SFB.fmtChance(top.chance) + "]", "#FFD34D");
-    SFB.broadcast("A GOLDEN BEAST stalks the Cosmic lane! Capture it for a guaranteed cosmic roll!", "#FFD34D");
-  }
-  SFB.nextGoldenTick = SFB.tickCount + SFB.cfg.goldenEveryTicks;
-  return beast;
-};
-
 /* Striped sampling: each beast checked every 4th tick (rotation by index). */
 SFB.sampleBeasts = function () {
   let i = 0;
@@ -93,7 +107,7 @@ SFB.sampleBeasts = function () {
     const slot = i++;
     if (beast.captured) continue;
     if ((SFB.tickCount + slot) % 4 !== 0) continue;
-    if (SFB.tickCount - beast.bornTick > SFB.cfg.beastMaxAgeTicks && !beast.golden) {
+    if (SFB.tickCount - beast.bornTick > SFB.cfg.beastMaxAgeTicks) {
       SFB.despawnBeast(beast.mobId);
       continue;
     }
@@ -101,8 +115,10 @@ SFB.sampleBeasts = function () {
     if (!pos) continue;
     if (SFB.dist(pos, beast.target) < 2.5) {
       const zone = SFB.zoneById(beast.zoneId);
-      beast.wp = (beast.wp + 1) % zone.waypoints.length;
-      beast.target = zone.waypoints[beast.wp].slice();
+      if (SFB.rng() < 0.12) {
+        beast.laneZ = SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)];
+      }
+      beast.target = SFB.bandTarget(zone, beast.laneZ);
       SFB.safe("beastWalkNext", () => api.setMobAiState(beast.mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
     }
   }
@@ -111,15 +127,15 @@ SFB.sampleBeasts = function () {
 SFB.maintainBeasts = function () {
   for (const zone of SFB.cfg.zones) {
     let count = 0;
-    for (const b of SFB.beasts.values()) if (b.zoneId === zone.id && !b.golden) count++;
+    for (const b of SFB.beasts.values()) if (b.zoneId === zone.id) count++;
     while (count < SFB.cfg.beastsPerZone) {
       if (!SFB.spawnBeast(zone.id)) break;
       count++;
     }
   }
-  if (SFB.tickCount >= SFB.nextGoldenTick) SFB.spawnGoldenBeast();
 };
 
+/* --- training dummies --- */
 SFB.ensureDummy = function (slot) {
   if (SFB.dummyBySlot.has(slot)) return SFB.dummyBySlot.get(slot);
   if (!SFB.hasApi("attemptSpawnMob")) return null;
@@ -140,26 +156,75 @@ SFB.refreshDummyName = function (slot, st) {
   const mobId = SFB.dummyBySlot.get(slot);
   if (!mobId) return;
   const d = SFB.cfg.dummies[st.dummyLvl] || SFB.cfg.dummies[0];
-  SFB.setBeastNameTag(mobId, d.name + " (+" + d.gain + " Range/shot)", "#FFFFFF");
+  SFB.setBeastNameTag(mobId, d.name + " (+" + SFB.fmt(d.gain) + " Range/shot)", "#FFFFFF");
+};
+
+/* --- pen display clones: placed animals standing in your plot --- */
+SFB.clearClones = function (pid) {
+  const mine = SFB.clones.get(pid);
+  if (!mine) return;
+  for (const mobId of mine.values()) {
+    SFB.cloneOwner.delete(mobId);
+    SFB.safe("deleteClone", () => { if (SFB.hasApi("deleteEntity")) api.deleteEntity(mobId); });
+  }
+  SFB.clones.delete(pid);
+};
+
+SFB.refreshPenClones = function (pid, force) {
+  const st = SFB.players.get(pid);
+  const plot = SFB.penByPlayer.get(pid);
+  if (!st || plot === undefined || plot < 0) return;
+  const bestAll = SFB.bestSingleIncome(st, false);
+  const desired = st.instances
+    .filter((inst) => inst.placed)
+    .sort((a, b) => SFB.instanceIncomeDynamic(b, bestAll) - SFB.instanceIncomeDynamic(a, bestAll))
+    .slice(0, SFB.cfg.penDisplayCap);
+  const want = new Map(desired.map((inst, i) => [inst.uid, i]));
+  let mine = SFB.clones.get(pid);
+  if (!mine) { mine = new Map(); SFB.clones.set(pid, mine); }
+  // Rebuild when the placed set changes (catch/equip/sell) or when forced
+  // with dead clones (shot by other players' stray fire — clones are immune
+  // via preventDamage, but environment deaths are reconciled here).
+  let stale = mine.size !== want.size;
+  if (!stale) {
+    for (const uid of mine.keys()) if (!want.has(uid)) { stale = true; break; }
+  }
+  if (!stale && force) {
+    for (const mobId of mine.values()) {
+      const pos = SFB.safe("getPosition", () => api.getPosition(mobId), null);
+      if (!pos) { stale = true; break; }
+    }
+  }
+  if (!stale) return;
+  SFB.clearClones(pid);
+  mine = new Map();
+  SFB.clones.set(pid, mine);
+  if (!SFB.hasApi("attemptSpawnMob")) return;
+  for (const inst of desired) {
+    const sp = SFB.speciesById[inst.speciesId];
+    if (!sp) continue;
+    const at = SFB.penDisplayPos(plot, want.get(inst.uid));
+    const spawnOpts = {
+      playSoundOnSpawn: false,
+      physicsOpts: { width: 1, height: 1, collidesEntities: false },
+    };
+    const variation = sp.zone ? SFB.variationFor(sp.zone, sp.mob) : null;
+    if (variation) spawnOpts.variation = variation;
+    const mobId = SFB.safe("spawnClone", () => api.attemptSpawnMob(sp.mob, at[0], at[1], at[2], spawnOpts), null);
+    if (mobId === null || mobId === undefined) continue;
+    mine.set(inst.uid, mobId);
+    SFB.cloneOwner.set(mobId, pid);
+    const size = SFB.rngCore.sizeById(inst.sizeId);
+    SFB.scaleEntity(mobId, size.scale);
+    const mut = SFB.rngCore.mutationById(inst.mutationId);
+    SFB.tintEntity(mobId, mut.tint || (sp.zone ? SFB.zoneById(sp.zone).tint : null));
+    const label = (mut.id !== "NONE" ? mut.label + " " : "") + sp.name;
+    SFB.setBeastNameTag(mobId, label, mut.tint || SFB.rarityColor(sp.rarity));
+    SFB.safe("cloneAi", () => api.setMobAiState(mobId, "disabled", null, { hold: true }));
+  }
 };
 
 /* Debug/testing spawns used by chat commands and the mock test harness. */
-SFB.debugSpawnBeastNear = function (playerId, extraX) {
-  const pos = SFB.safe("getPosition", () => api.getPosition(playerId), null);
-  if (!pos) return null;
-  const zone = SFB.zoneById("meadow");
-  const species = SFB.zonePool("meadow")[0];
-  const mobId = SFB.safe("spawnBeast", () => api.attemptSpawnMob(species.mob, pos[0] + 10 + (extraX || 0), SFB.cfg.entY, pos[2], {
-    playSoundOnSpawn: false,
-    physicsOpts: { width: 1, height: 1, collidesEntities: false },
-  }), null);
-  if (mobId === null || mobId === undefined) return null;
-  const beast = {
-    mobId, zoneId: "meadow", speciesId: species.id, wp: 1,
-    target: zone.waypoints[1].slice(), captured: false, golden: false, bornTick: SFB.tickCount,
-  };
-  SFB.beasts.set(mobId, beast);
-  SFB.setBeastNameTag(mobId, species.name + " [debug]", "#FFFFFF");
-  SFB.safe("beastWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
-  return beast;
+SFB.debugSpawnBeast = function (zoneId) {
+  return SFB.spawnBeast(zoneId || "farm");
 };

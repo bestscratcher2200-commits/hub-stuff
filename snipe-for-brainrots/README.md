@@ -1,66 +1,81 @@
 # Snipe for Brainrots
 
-A playable Bloxd.io Custom Game: **Snipe For Animals' exact loop with
-brainrots instead of animals.** Shoot your training dummy to raise **Range**,
-Range gates zones down a firing lane, hit a wandering brainrot and your gun's
-**dice multiply into Luck** (1d6 × 1d6 × …), which rolls the capture rarity
-`[1 in X]` with size + mutation, places it in your pen printing coins/sec,
-and Equip Best / Sell Duplicates feed the next gun/dummy/slot upgrade.
-
-All 40 brainrot creatures are **original creations** written for this repo
-(no canonical brainrot characters, names, or artwork). Mechanics are adapted
-from Aura RNG's tested dice/luck math (`github-repositories/Souls-equal/aura-RNG`),
-the C0NVICT `onPlayerDamagingMob` hook, and Tsunami's carrier-NPC movement.
+A playable Bloxd.io Custom Game recreating **Snipe For Animals** (Marde
+Studios, Roblox) system-for-system, reskinned with **original brainrot
+creatures** (40→168 invented species; no canonical animals, names, or art).
+All SFA numbers are literal: 18 zones (Farm 0 → Alien Planet 2T Range),
+stage-cash incomes, 21 guns, dice-luck size/mutation rolls, pen/farm
+economy, Index trails, Mystery + Scaled collections, Golden Sun event.
 
 ## Play it
 
 1. Build the lane from **MAP-BUILD.md** (coordinates in `src/config.js`).
 2. Sandbox: `node tools/build.mjs` → paste `world-code.js` into **World Code**
-   (F8) in your draft world → run. (~51k chars — well under the 512k budget.)
+   (F8) in your draft world → run. (~53k chars — well under the 512k budget.)
 3. Verify (mock tests): `node tools/build.mjs && node tools/test.mjs`.
-4. Live-check the Phase 0 items below in your draft world, then publish.
+4. Live-check the Phase 0 items below, then publish.
 
 **Draft-world debug commands** (disable with `debugCommands:false` in
 `src/config.js` before publishing): `!debugcoins <n>`, `!debugrange <n>`,
-`!debugbeast`, `!debugbeastfar`, `!err`.
+`!debugbeast`, `!debugbeastfar`, `!debugindex <zone>`, `!goldensun`, `!err`.
 
-Player commands: `!help !stats !board !equipbest !selldup !sellall
-!buy <gun> !dummy !buyslot`. Shop UI (Guns / Training Dummies / Pen & Stats /
-Sell Brainrots) mirrors the same actions.
+Player commands: `!help !stats !board !equipbest !selldup !sellall !farm
+!frost !egg !buy <gun> !dummy !code <code>`. Shop UI mirrors them
+(Gun Shop / Training Dummies / Plot / Sell / Animal Index).
 
 ## The loop (1:1 with Snipe For Animals)
 
-| Roblox system | Here | Where |
+| SFA system | SFA spec | Here |
 |---|---|---|
-| Dummy tiers (+Range/shot) | Wood→Void, +1…+50 | `config.js` dummies |
-| Range-gated zones | Meadow 0 → Desert 85 → Snow 140 → Volcano 200 → Cosmic 255 | `config.js` zones |
-| Gun dice multiply Luck | d6 / golden reroll-1s / rainbow ×2, product ≤1000 | `core/rng.js` |
-| [1 in X] rarity roll | Aura RNG `rollAura` model (rarest-first) | `core/rng.js` |
-| Sizes + mutations | Big…Colossal ×1.5–×5; Gold/Rainbow ×3/×10 | `config.js` |
-| Pen income, Equip Best, Sell | sellValue/100 /s; backpack sell w/ keep-best | `core/state.js`, `game/shop.js` |
-| Index trails | 40 original species, 8/zone (trail visuals phase 2) | `data/brainrots.js` |
+| Training dummy | Stand on circle: auto-fire every 0.5s, +Range/hit; 11 documented tiers Wood (+1) → Electric, Void anchor $400Qi / +100M | Auto-train in circle + manual hits; 19 tiers (`config.js`) |
+| Zones | 18 biomes, Range gates 0 → 2T, 8 animals each, stage cash ×slot [1…25] | Same gates/incomes; bands compressed to 14 blocks each |
+| Catch | Hit within Range; beasts walk 3 lanes | Hit must pass Range-gate check; 3 lanes z=−8/0/+8 |
+| Dice → Luck | Normal 1–6, Golden 2–6, Rainbow 3–6 (+Void/Glitch); product = Luck | Same, uniform faces |
+| Species | Per-animal "1 in X" odds; beast you aim at is the catch | Wild spawns odds-weighted; hit = that species |
+| Size | Normal…Titanic ×1–×40; base odds 1/4…1/15,000 ÷ luck^0.3 | Same (`rng.js`) |
+| Mutation | Silver ×1.5, Gold ×3, Ruby ×5, Rainbow ×10; odds ÷ luck^0.07 | Same (+Frost ×15 machine-only) |
+| Mystery | 18 Mystery animals, 1/50→1/560 per zone, Luck helps; all 18 → Mystic Trail +20% | Conversion roll on catch, luck^0.3 |
+| Pen/plot | 8 slots +2/farm level; backpack 1,000; placed animals earn/s | Same + your animals visibly stand in the plot |
+| Offline | 3.34% after 60s away, 24h cap | Same |
+| Index trails | Complete a biome's 8 → trail (+2%…+18% Cash/Range alternating) | Same names/bonuses, stacking |
+| Scaled eggs | 6 animals, % of best pen income, unsellable; all 6 → +18% Range | Coin-priced egg in Plot shop |
+| Golden Sun | Every 30 min × 5 min: ≥half of catches Gold+ | Same cycle; mutation luck ×50 |
+| Frost Machine | Snow (50K) unlock; attempts turn animals Frost ×15 | Shop attempt, 25% (tuned) |
+| Daily quests | Bounty Hunter, unlock at Desert (15K) | Counters, gated at Desert |
+
+## Bloxd adaptations (the only intended differences)
+
+- **Geometry**: Bloxd lanes can't be 2T blocks. Zone bands compress to 14
+  blocks each (258 total); Range stays the literal SFA stat and reach is
+  checked against zone gates. Projectile travel still applies — if Bloxd
+  guns can't reach 250 blocks, walk the lane (gaps in the rails).
+- **Robux → coins**: Scaled Eggs ($10M) and no paid 2× offline claim.
+- **Physical shops → shop UI**: Gun Shop counter/dummy signs become shop
+  categories (same actions/prices).
+- **Gun items**: 21 SFA guns map onto Bloxd's firearm/crossbow items
+  (display names carry the SFA name); no scope mechanic (Bushwhacker+ in SFA).
+- **Sell price** = 60s of pen income (SFA formula unpublished; tuned).
+- **Reconstructed data** (guides silent/conflicting, flagged in code):
+  mid-zone catch odds log-interpolated Farm→Alien; dummy tiers
+  Plasma→Cosmic interpolated to the documented Void anchor (Stone gain is
+  +5 here vs +2 reported — kept monotonic); Frost success 25%.
+- **Numbers** use JS floats — beyond ~$9 quadrillion precision is approximate.
+- Event animals (13 in SFA) not implemented — they are limited-time by design.
 
 ## Phase 0 validation (do these in your draft world first)
 
-Verified against the official Code API source (Bloxdy/code-api) on
-2026-12-22 — see [TOOLING.md](TOOLING.md) for the full audit:
+Docs-audited 2026-12-22 against Bloxdy/code-api (see TOOLING.md): callback
+signatures, `"preventDamage"`, mob types/variations, item names + ammo,
+shop spec — all verified. Still live-only:
 
-1. **Too-Far gate**: ✅ docs-verified. `onPlayerDamagingMob` returning
-   `"preventDamage"` blocks the hit (CALLBACKS.md). Live-check anyway with
-   `!debugbeastfar`: expect the TOO FAR message and no capture.
-2. **Mob types + variations**: ✅ verified — every roster type is in
-   MOB_SETTINGS (`Slime`, `Desert Fennec`, `Frost Golem`, `Magma Golem`,
-   `Spirit Golem`, `Wildcat`, …) and zone variations are applied at spawn.
-   Still live-check that spawns succeed (spawn protection can null them).
-3. **Gun item names + ammo**: ✅ verified in ITEM_NAMES (`Wood Bow`,
-   `Iron Crossbow`, `Astral Crossbow`, `M1911`, `MP40`, `M16`, `AK-47`;
-   firearms consume `Ammo`, bows/crossbows `Arrow` — auto-topped-up).
-4. **Shop spec**: ✅ field names verified (`customTitle`, `buyButtonText`,
-   `canBuy`, … in the ShopItem type). Live-check tile rendering + purchases.
-5. **Still live-only**: waypoint walking feel (`walkingToPosition` +
-   sampling), projectile resolution at 80–280 blocks, nametag rendering on
-   mobs, dummy respawn distance vs Spawn Protection. Check `!err` after
-   anything odd — failures log to `SFB.lastError`.
+1. **Projectile reach**: can guns/bows hit beasts 200–258 blocks away?
+   If not, players walk the lane (rail gaps) — gate check still applies.
+2. **Mob load**: 36 lane beasts + up to ~96 pen clones + dummies. Watch for
+   `attemptSpawnMob` nulls (`!err`); lower `beastsPerZone` if the lobby lags.
+3. **Waypoint walking** feel on the 3 lanes; **nametag** rendering on mobs.
+4. **Shop rendering** for 60+ tiles; **spawn protection** vs dummy spawns
+   (move Spawn Block to x=−34 if dummies fail).
+5. **Golden Sun** tick timing assumes 20 ticks/s.
 
 ## Publish checklist
 
@@ -70,34 +85,36 @@ Verified against the official Code API source (Bloxdy/code-api) on
 - [ ] No beds/checkpoint blocks; respawn is code-controlled (`onRespawnRequest`).
 - [ ] Set `debugCommands: false` in `src/config.js` and rebuild.
 - [ ] Category: **Simulator**. Name e.g. `🎯Snipe For Brainrots!`
-- [ ] Thumbnail from in-game assets (lane + a golden beast), minimal text.
+- [ ] Thumbnail from in-game assets (lane + a huge beast), minimal text.
 - [ ] `setMaxPlayers(12, 16)` already in `worldCode.js`.
 
 ## Bloxd resources
 
-- [Official World Code docs](https://bloxd.io/docs) — the API authority. Key pages for this game: [Callbacks](https://bloxd.io/docs/callbacks) · [Client options](https://bloxd.io/docs/client-options) · [Mesh entities](https://bloxd.io/docs/mesh-entities) · [Particles](https://bloxd.io/docs/particles) · [Item names](https://bloxd.io/docs/item-names) · [Block names](https://bloxd.io/docs/block-names) · [Project schematics](https://bloxd.io/docs/how-to-project-schematics) · [Changelog](https://bloxd.io/docs/changelog). Source reference: [Bloxdy/code-api](https://github.com/Bloxdy/code-api).
-- [MeshForge](https://mesh-forge.web.app/) — community model/NPC tool (phase-2 custom brainrot meshes).
-- [Bloxd Tools](https://bloxdtools.pages.dev/) — community tools site.
-- Full link index (docs family, Bloxdhub Studio tools, schematic/image converters, animation tools): [references/user-supplied/Tool Websites and Game JS Links.md](../references/user-supplied/Tool%20Websites%20and%20Game%20JS%20Links.md).
+- [Official World Code docs](https://bloxd.io/docs) — the API authority. Key pages: [Callbacks](https://bloxd.io/docs/callbacks) · [Client options](https://bloxd.io/docs/client-options) · [Mesh entities](https://bloxd.io/docs/mesh-entities) · [Particles](https://bloxd.io/docs/particles) · [Item names](https://bloxd.io/docs/item-names) · [Block names](https://bloxd.io/docs/block-names) · [Project schematics](https://bloxd.io/docs/how-to-project-schematics) · [Changelog](https://bloxd.io/docs/changelog). Source: [Bloxdy/code-api](https://github.com/Bloxdy/code-api).
+- [MeshForge](https://mesh-forge.web.app/) — community model/NPC tool (phase-2 custom meshes).
+- [Bloxd Tools](https://bloxdtools.pages.dev/) — items/mobs databases, sounds, particles helper.
+- [TOOLING.md](TOOLING.md) — how each tool applies here + the API audit log.
+- Full link index: [references/user-supplied/Tool Websites and Game JS Links.md](../references/user-supplied/Tool%20Websites%20and%20Game%20JS%20Links.md).
 
 ## Structure
 
 ```
-src/config.js            namespace, knobs, lane/zone/gun/dummy tables, helpers
-src/data/brainrots.js    40 original species (8 per zone)
-src/core/rng.js          dice x pity x event luck, sizes, mutations, pricing
-src/core/state.js        PlayerDb blob, pens, income, equip/sell, quests
-src/game/beasts.js       lane beast lifecycle (spawn/walk/despawn), dummies
-src/game/capture.js      onPlayerDamagingMob flow, captures, Too-Far gate
-src/game/shop.js         shop tiles + buy/equip/sell actions
-src/game/hud.js          help/stats/board text, HUD line
-src/worldCode.js         entry callbacks only
+src/config.js            namespace, zones/guns/dummies/sizes/mutations, helpers
+src/data/brainrots.js    144 zone species + 18 Mystery + 6 Scaled (originals)
+src/core/rng.js          dice (5 types), size/mutation rolls, income math
+src/core/state.js        PlayerDb v2, pen/farm, trails, scaled income, quests
+src/game/beasts.js       3-lane beasts, dummies, pen display clones
+src/game/capture.js      training (manual + AFK circle), catches, Too-Far gate
+src/game/shop.js         Gun Shop/Dummies/Plot/Sell/Index + purchases, Frost, Scaled eggs
+src/game/hud.js          tutorial, help/stats/board, HUD line
+src/worldCode.js         entry callbacks: join/offline, tick loops, Golden Sun, codes
 tools/build.mjs          bundle src/ -> world-code.js
-tools/test.mjs           mock-Bloxd logic tests (join, train, capture, economy)
+tools/test.mjs           mock-Bloxd logic tests (62 checks)
 MAP-BUILD.md             exact block layout the code expects
-TOOLING.md               how each Bloxd tool/link applies to this project (+ API audit)
+TOOLING.md               tool/link triage for this project + API audit
 ```
 
-Dependencies/reuse: Aura RNG pricing+RNG (`aura-RNG/src/core`), C0NVICT
-damage hook, Tsunami `attemptSpawnMob`/`setMobAiState` carrier pattern,
-Eldoria mob roster, Peekaboo/Lucky's-World gun item names.
+Research sources (Dec 2026): snipeforanimalsindex.wiki zone-progression +
+beginners guides, progameguides complete guide, allthings.how animal/gun
+guides, bo3.gg guns list, games.gg animals list, cavecasualties guns page.
+Mechanics/facts only; all creature names/art original to this repo.

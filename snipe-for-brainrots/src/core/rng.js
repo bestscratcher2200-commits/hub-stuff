@@ -1,84 +1,82 @@
-/* Pure capture math — dice x pity x event, adapted from Aura RNG's tested
- * module (aura-RNG/src/core/rng.js + pricing.js). No api calls here.
- * Gun dice product feeds rollAura's upgradeLuckMultiplier slot 1:1. */
+/* Pure capture math — SFA formulas (Dec 2026 guides/wiki):
+ * - Dice: five types roll UNIFORM faces (Normal 1-6, Golden 2-6, Rainbow
+ *   3-6, Void 4-6, Glitch 5-6). Luck = product of all faces.
+ * - Species: rarest-first "1 in X" scan over the zone pool. Luck does not
+ *   change zone-species odds; it improves Mystery odds (Mystery Eggs).
+ * - Size: base odds divide by luck^0.3. Mutation: divide by luck^0.07.
+ * - Income: round(baseIncome x sizeMult x mutationMult), then boosts.
+ * No api calls here. */
 SFB.rngCore = {};
 
-/* One die. normal: d6. golden: d6 rerolling 1s once. rainbow: d6 x2. */
+const DIE_MIN = { n: 1, g: 2, r: 3, v: 4, x: 5, normal: 1, golden: 2, rainbow: 3, void: 4, glitch: 5 };
+SFB.rngCore.dieMin = function (type) {
+  const k = String(type || "n").toLowerCase();
+  return DIE_MIN[k] !== undefined ? DIE_MIN[k] : 1;
+};
 SFB.rngCore.rollDie = function (type, rng) {
   rng = rng || SFB.rng;
-  let v = 1 + Math.floor(rng() * 6);
-  if (type === "golden" && v === 1) v = 1 + Math.floor(rng() * 6);
-  if (type === "rainbow") v = v * 2;
-  return Math.max(1, v);
+  const min = SFB.rngCore.dieMin(type);
+  return min + Math.floor(rng() * (7 - min));
 };
-
-/* Returns { rolls:[..], product } — Roblox multiplies the dice faces. */
 SFB.rngCore.diceRoll = function (gun, rng) {
-  const rolls = (gun.dice || ["normal"]).map((t) => SFB.rngCore.rollDie(t, rng));
+  const rolls = (gun.dice || ["n"]).map((t) => SFB.rngCore.rollDie(t, rng));
   let product = 1;
   for (const r of rolls) product *= r;
-  return { rolls, product: Math.max(1, Math.min(SFB.cfg.diceLuckCap, product)) };
+  return { rolls, product: Math.max(1, product), luck: Math.max(1, product) };
+};
+SFB.rngCore.diceLabel = function (gun) {
+  const names = { n: "Normal", g: "Golden", r: "Rainbow", v: "Void", x: "Glitch" };
+  const counts = {};
+  for (const d of gun.dice || []) counts[d] = (counts[d] || 0) + 1;
+  return Object.keys(counts).map((d) => counts[d] + "x " + (names[d] || d)).join(" + ");
 };
 
-/* effectiveLuck = pity x event x dice (Aura RNG computeEffectiveLuck). */
-SFB.rngCore.effectiveLuck = function (luckStacks, diceProduct, eventMult) {
-  const cfg = SFB.cfg;
-  const stacks = Math.max(0, Math.min(cfg.maxLuckStacks, Number(luckStacks) || 0));
-  const pityMult = 1 + stacks * cfg.luckPerStackBonus;
-  const ev = Math.max(0.1, Number(eventMult) || 1);
-  const dice = Math.max(1, Number(diceProduct) || 1);
-  return Math.round(pityMult * ev * dice * 100) / 100;
+SFB.rngCore.sizeLuckFactor = function (luck) {
+  return Math.pow(Math.max(1, Number(luck) || 1), 0.3);
+};
+SFB.rngCore.mutationLuckFactor = function (luck) {
+  return Math.pow(Math.max(1, Number(luck) || 1), 0.07);
 };
 
-/* Roll a capture from a zone pool. Rarest-first scan, exact 1/chance at
- * luck 1; luck boosts chance>=50 entries in full, commons at quarter rate
- * (Aura RNG rollAura semantics). Returns { species, effectiveLuck }. */
-SFB.rngCore.captureRoll = function (pool, luckStacks, diceProduct, rng, eventMult) {
+/* Wild species are odds-weighted at spawn (SFB.pickWildSpecies in
+ * beasts.js); the beast you hit is the species you catch. Mystery
+ * conversion odds use sizeLuckFactor (see capture.js). */
+
+/* Size roll: rarest-first, odds divide by luck^0.3. */
+SFB.rngCore.sizeRoll = function (luck, rng) {
   rng = rng || SFB.rng;
-  const eff = SFB.rngCore.effectiveLuck(luckStacks, diceProduct, eventMult || 1);
-  const sorted = pool.slice().sort((a, b) => b.chance - a.chance);
-  for (const sp of sorted) {
-    const applyLuck = sp.chance >= SFB.cfg.pityThresholdChance
-      ? eff
-      : 1 + (eff - 1) * 0.25;
-    const adjusted = Math.max(1.5, sp.chance / Math.max(0.1, applyLuck));
-    if (rng() < 1 / adjusted) return { species: sp, effectiveLuck: eff };
+  const f = SFB.rngCore.sizeLuckFactor(luck);
+  for (let i = SFB.cfg.sizes.length - 1; i >= 1; i--) {
+    const s = SFB.cfg.sizes[i];
+    if (rng() < Math.min(1, f / s.baseOdds)) return s;
   }
-  return { species: sorted[sorted.length - 1], effectiveLuck: eff };
+  return SFB.cfg.sizes[0];
 };
 
-/* Pity: +1 stack per low capture, reset on a 50+ capture (Aura RNG). */
-SFB.rngCore.nextPity = function (stacks, species) {
-  if (species && species.chance >= SFB.cfg.pityThresholdChance) return 0;
-  return Math.min(SFB.cfg.maxLuckStacks, (Number(stacks) || 0) + 1);
-};
-
-SFB.rngCore.sizeForLuck = function (effectiveLuck) {
-  let cur = SFB.cfg.sizes[0];
-  for (const s of SFB.cfg.sizes) if (effectiveLuck >= s.minLuck) cur = s;
-  return cur;
-};
-
-SFB.rngCore.rollMutation = function (rng) {
+/* Mutation roll: rarest-first (Rainbow..Silver), odds divide by luck^0.07.
+ * Golden Sun multiplies effective luck for this roll. Frost never rolls. */
+SFB.rngCore.mutationRoll = function (luck, rng, goldenSun) {
   rng = rng || SFB.rng;
-  const r = rng();
-  if (r < SFB.cfg.mutationRainbowChance) return SFB.cfg.mutations[2];
-  if (r < SFB.cfg.mutationGoldChance) return SFB.cfg.mutations[1];
-  return SFB.cfg.mutations[0];
+  const eff = (Number(luck) || 1) * (goldenSun ? SFB.cfg.goldenSunMutationLuckMult : 1);
+  const f = SFB.rngCore.mutationLuckFactor(eff);
+  const order = ["RAINBOW", "RUBY", "GOLD", "SILVER"];
+  for (const id of order) {
+    const m = SFB.rngCore.mutationById(id);
+    if (rng() < Math.min(1, f / m.baseOdds)) return m;
+  }
+  return SFB.rngCore.mutationById("NONE");
 };
 
-/* Sell value: max(2, round(4 * chance^0.85)) — Aura RNG pricing.js. */
-SFB.rngCore.sellValue = function (chance) {
-  const c = Math.max(1, Number(chance) || 1);
-  return Math.max(SFB.cfg.minSellValue, Math.round(SFB.cfg.sellBaseFactor * Math.pow(c, SFB.cfg.sellExponent)));
-};
-
-SFB.rngCore.instanceValue = function (species, size, mutation) {
-  return Math.max(1, Math.round(SFB.rngCore.sellValue(species.chance) * (size ? size.mult : 1) * (mutation ? mutation.mult : 1)));
-};
-
-SFB.rngCore.instanceIncome = function (species, size, mutation) {
-  return SFB.rngCore.instanceValue(species, size, mutation) / SFB.cfg.incomeDivisor;
+/* Scaled egg hatch: independent table, luck does not apply (SFA). */
+SFB.rngCore.scaledHatch = function (rng) {
+  rng = rng || SFB.rng;
+  let acc = 0;
+  for (const sp of SFB.species) {
+    if (sp.kind !== "scaled") continue;
+    acc += sp.hatchChance;
+    if (rng() <= acc) return sp;
+  }
+  return SFB.species.find((s) => s.id === "geco_educato");
 };
 
 SFB.rngCore.sizeById = function (id) {
@@ -86,4 +84,20 @@ SFB.rngCore.sizeById = function (id) {
 };
 SFB.rngCore.mutationById = function (id) {
   return SFB.cfg.mutations.find((m) => m.id === id) || SFB.cfg.mutations[0];
+};
+
+/* SFA income: round(base x size x mutation); boosts applied by state. */
+SFB.rngCore.instanceIncome = function (inst) {
+  const sp = SFB.speciesById[inst.speciesId];
+  if (!sp || sp.kind === "scaled") return 0;
+  const size = SFB.rngCore.sizeById(inst.sizeId);
+  const mut = SFB.rngCore.mutationById(inst.mutationId);
+  return Math.round(sp.baseIncome * size.mult * mut.mult);
+};
+
+/* Sell price: seconds-worth of pen income (scaled animals cannot be sold). */
+SFB.rngCore.sellValue = function (inst) {
+  const sp = SFB.speciesById[inst.speciesId];
+  if (!sp || sp.kind === "scaled") return 0;
+  return Math.max(1, Math.round(SFB.rngCore.instanceIncome(inst) * SFB.cfg.sellSecondsWorth));
 };
