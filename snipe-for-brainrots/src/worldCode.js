@@ -154,6 +154,21 @@ onPlayerChat = (pid, message) => {
         SFB.safe("animtest", () => api.animateEntity(target, arg, 0, 1));
         SFB.send(pid, "Played clip '" + arg + "' on " + target + " (nothing happens if the clip/mob combo doesn't exist).", "#FFFFFF");
       }
+    } else if (cmd === "animtestme" && SFB.cfg.debugCommands) {
+      // Probe whether animateEntity clips play on players (Phase 0).
+      if (!arg) SFB.send(pid, "Usage: !animtestme <clipName> (unknown clips play nothing)", "#F87171");
+      else {
+        SFB.safe("animtestme", () => api.animateEntity(pid, arg, 0, 1));
+        SFB.send(pid, "Played '" + arg + "' on you (watch yourself + ask a friend to confirm).", "#FFFFFF");
+      }
+    } else if (cmd === "pose" && SFB.cfg.debugCommands) {
+      const poses = ["standing", "sitting", "zombie", "gliding", "driving", "sleeping", "riding"];
+      if (!arg || (arg !== "none" && poses.indexOf(arg) < 0)) {
+        SFB.send(pid, "Poses: " + poses.join(", ") + " (or none to clear)", "#F87171");
+      } else {
+        SFB.safe("pose", () => api.setPlayerPose(pid, arg === "none" ? null : arg));
+        SFB.send(pid, "Pose: " + arg, "#FFFFFF");
+      }
     } else if (cmd === "debugbeast" && SFB.cfg.debugCommands) {
       const b = SFB.debugSpawnBeast("farm");
       if (b) SFB.send(pid, "Debug beast spawned: " + b.speciesId + " " + b.mobId, "#FFFFFF");

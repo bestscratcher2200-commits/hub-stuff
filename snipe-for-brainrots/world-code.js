@@ -1504,6 +1504,14 @@ SFB.autoTrainStep = function (pid) {
   if (!pos) return;
   if (SFB.dist(pos, pen.dummy) <= SFB.cfg.autoTrainRadius) {
     SFB.trainDummy(pid, slot, { auto: true });
+    // SFA lock-on: your avatar turns to face the dummy while training.
+    const dx = pen.dummy[0] - pos[0], dz = pen.dummy[2] - pos[2];
+    const len = Math.hypot(dx, dz);
+    if (len > 0.05) {
+      SFB.safe("faceDummy", () => {
+        if (SFB.hasApi("setCameraDirection")) api.setCameraDirection(pid, [dx / len, 0, dz / len]);
+      });
+    }
   }
 };
 
@@ -2362,6 +2370,21 @@ onPlayerChat = (pid, message) => {
       else {
         SFB.safe("animtest", () => api.animateEntity(target, arg, 0, 1));
         SFB.send(pid, "Played clip '" + arg + "' on " + target + " (nothing happens if the clip/mob combo doesn't exist).", "#FFFFFF");
+      }
+    } else if (cmd === "animtestme" && SFB.cfg.debugCommands) {
+      // Probe whether animateEntity clips play on players (Phase 0).
+      if (!arg) SFB.send(pid, "Usage: !animtestme <clipName> (unknown clips play nothing)", "#F87171");
+      else {
+        SFB.safe("animtestme", () => api.animateEntity(pid, arg, 0, 1));
+        SFB.send(pid, "Played '" + arg + "' on you (watch yourself + ask a friend to confirm).", "#FFFFFF");
+      }
+    } else if (cmd === "pose" && SFB.cfg.debugCommands) {
+      const poses = ["standing", "sitting", "zombie", "gliding", "driving", "sleeping", "riding"];
+      if (!arg || (arg !== "none" && poses.indexOf(arg) < 0)) {
+        SFB.send(pid, "Poses: " + poses.join(", ") + " (or none to clear)", "#F87171");
+      } else {
+        SFB.safe("pose", () => api.setPlayerPose(pid, arg === "none" ? null : arg));
+        SFB.send(pid, "Pose: " + arg, "#FFFFFF");
       }
     } else if (cmd === "debugbeast" && SFB.cfg.debugCommands) {
       const b = SFB.debugSpawnBeast("farm");

@@ -56,6 +56,14 @@ SFB.autoTrainStep = function (pid) {
   if (!pos) return;
   if (SFB.dist(pos, pen.dummy) <= SFB.cfg.autoTrainRadius) {
     SFB.trainDummy(pid, slot, { auto: true });
+    // SFA lock-on: your avatar turns to face the dummy while training.
+    const dx = pen.dummy[0] - pos[0], dz = pen.dummy[2] - pos[2];
+    const len = Math.hypot(dx, dz);
+    if (len > 0.05) {
+      SFB.safe("faceDummy", () => {
+        if (SFB.hasApi("setCameraDirection")) api.setCameraDirection(pid, [dx / len, 0, dz / len]);
+      });
+    }
   }
 };
 

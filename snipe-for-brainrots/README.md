@@ -98,7 +98,9 @@ shop spec — all verified. Still live-only:
    Custom in the draft (remastered lane blocks, pink cow, storm bear,
    pixel-font UI). The force-kick (`isUsingCustomGameTexturePack`) only
    triggers in published games — verify after publishing. Compass should
-   point at your plot; right-side box shows next-zone progress.
+   point at your plot; right-side box shows next-zone progress. Probe the
+   player-animation surface with `!animtestme <clip>` and `!pose <name>`
+   (poses: standing/sitting/zombie/gliding/driving/sleeping/riding).
 
 ## Publish checklist
 

@@ -31,6 +31,7 @@ let nextEid = 1000;
 const messages = [];
 let mockPackOk = true; // isUsingCustomGameTexturePack toggle
 const kicks = [];
+const camDirs = [];
 const db = new Map();
 let shopCalls = 0;
 const spawned = [];
@@ -57,7 +58,7 @@ globalThis.api = {
   setTargetedPlayerSettingForEveryone: () => {},
   setLifeformScale: () => {},
   deleteEntity: (id) => positions.delete(id),
-  setCameraDirection: () => {},
+  setCameraDirection: (pid, dir) => camDirs.push({ pid, dir }),
 };
 // Callback globals are bare assignments in worldCode.js. In Bloxd's VM they
 // pre-exist as globals; in ESM strict eval we must pre-declare EVERY one or
@@ -434,6 +435,21 @@ console.log("[clone wander animation]");
   if (first) { first[1].next = 0; first[1].tx = 9999; first[1].tz = 9999; }
   SFB.sampleClones();
   check("sampleClones retargets without throwing", true);
+}
+
+console.log("[player animation]");
+{
+  const pen = SFB.cfg.pens[SFB.penByPlayer.get("p1")];
+  camDirs.length = 0;
+  positions.set("p1", [pen.dummy[0] - 2, pen.dummy[1], pen.dummy[2]]);
+  SFB.autoTrainStep("p1");
+  const last = camDirs[camDirs.length - 1];
+  check("auto-train faces the dummy (+X lock-on)", !!last && Math.abs(last.dir[0] - 1) < 0.01 && Math.abs(last.dir[2]) < 0.01);
+  positions.set("p1", pen.spawn.slice());
+  const r1 = globalThis.onPlayerChat("p1", "!animtestme head_wave");
+  const r2 = globalThis.onPlayerChat("p1", "!pose zombie");
+  const r3 = globalThis.onPlayerChat("p1", "!pose none");
+  check("animtestme/pose debug probes run clean", r1 === false && r2 === false && r3 === false);
 }
 
 console.log("[texture pack force + HUD compass/rightinfo]");
