@@ -1,225 +1,204 @@
-# Bloxd.io + Roblox game ideas — 2026-12-22
+# Bloxd Custom Games to make — stealing Roblox loops (v2, 2026-12-22)
 
-Built from what's actually in this repo, not generic brainstorming.
+**Scope correction:** Bloxd.io **Custom Games** only. Roblox is a *loop source*, not a platform to build for.
+Replaces v1, which wrongly included Roblox development pitches and only skimmed the games.
 
-**Your unfair advantage (the inventory this list reuses):**
+**What was actually looked at this time:**
 
-| Asset in repo | What it really is |
-|---|---|
-| `github-repositories/Souls-equal/Eldoria/` | Action RPG: Lv1–500, 3 classes / 9 evolutions, 7 level-gated regions, contracts, 5 farm plots/player, crafting, single-item-table shop, `PlayerDb` persistence, mock-world tests |
-| `github-repositories/Souls-equal/aura-RNG/` (+ root `Aura-RNG.js`) | 150 auras, 11 rarities `1/2 → 1/100M`, 36 animated 3D aura forms, auto-roll, rotating market, permanent upgrades, native Currency API shop |
-| `github-repositories/Souls-equal/Golf-Rush/` | Real-time golf. Ball = physics NPC (the only thing in Bloxd that rolls/bounces). Fully procedural 256×256 seed courses. Sand slows, ice slides, slime bounces, water = +1 stroke |
-| `github-repositories/Souls-equal/no-exit/` | Anomaly spot-the-difference hotel. `copyChunk`-swaps 1 of 29 room templates per floor, 42% normal / 58% anomaly, party create/join, synthetic narrator voice |
-| `github-repositories/Souls-equal/Tsunami-Game/` (+ `tsunami-test-course/`) | Wave-carrier NPCs walking a target path (10/15/20 dmg), coin pickups along course, equipment shop (buoy/anchor/plank) |
-| `github-repositories/Souls-equal/huss-valley/` | Roblox tag/infection chase between two walls. Hero-vs-Chicken vote, dash with 0.5s capture i-frames, cosmetic shop, persistent score |
-| `github-repositories/Souls-equal/block-pirate_v3/` | 41 devil-fruit-style powers (181 abilities), 4 fighting styles, boats/quests/items doc'd |
-| `github-repositories/Souls-equal/C0NVICT-game/` | Spellcaster boss arena: 7+ spells, fire/frost dragons, pets, weather, quests, leveling, trades |
-| `github-repositories/Souls-equal/Silkbound/` | 3-chapter boss campaign (31 rooms, bosses: Brass Seamer → Tether Widow → Glasswright → Veilmother → Veyra), forge + crate gacha design, 37 MeshForge models |
-| `github-repositories/Souls-equal/christmas-party/` | Minigame *hub* architecture: NPC game select, 6 minigames (Hide&Seek, Snowball Fight, Ice Floor spleef, Gift Rain, Gift Factory, Snow Race karts), leaderboards that **travel between lobbies** |
-| `user-projects/peekaboo/` | Asymmetric horror entity: flashlight battery % literally = light range, presence events (leaves vanish, torches snuff, phantom footsteps), 3-hit kill |
-| `user-projects/paint-a-canvas/` | 50×50 per-player floor-pixel painting, flood bucket, 5 brush sizes, undo/redo |
-| `user-projects/spider-city/` ("Arachnid Kit") | 8 web tools built, **no game around them yet**: slinger-reel swing, tri-shot, lasso, venom fang, impact web, web wings, wall climber |
-| `user-projects/luckys-world/` | 25 lucky blocks, 13 loot families, 8 biomes, 2 leaderboards |
-| `user-projects/mine-for-upgrades/` | Incremental mining-stat game (also: its syntax error is documented — fix before reuse) |
-| `user-projects/verdant-discovery/` | Staged procedural terrain writer with strict per-tick write budgets |
-| Tools | Better World Edit (17 tools + palette editor), `KingCobraTheGreat/cutscenes`, `EPICOO00000/Bmusic-V2` music sequencer, Tridentify plant-growing framework, day-night-cycle-v3 |
-
-**Market signals used (checked 2026-12-22):** Bloxd front page (Dec 17 snapshot) is led by Bedwars, OneBlock (1.5k), Lucky Bedwars (938), Skyblock, Build a Factory 2 — but the largest single lobby in that snapshot is **Containment Breach (8.3k)**, and official modes now include Tsunami Steal Brainrots, Natural Disaster, Horror Hotel, Simon Says, Dress Up, Core Defenders, Evil Tower, and player-crafted winners like Mines Simulator / Lava Shootout. Roblox top-played (Dec 11–12) is dominated by **Steal An Egg, turn-based anime RPG (Anime Pixel Legends ~1.4M playing), Adopt Me, Brookhaven RP, Blox Fruits, Snipe For Animals, RIVALS, Fisch, Steal a Brainrot, Dress To Impress, Forsaken**, and **Grow a Garden** still sits top-5 all-time by visits.
-
-**Honest caveat from this repo's own README:** none of the imported games has been live-tested in Bloxd in this workspace. Every idea below assumes you validate the reused bundle in a disposable test world first (especially `copyChunk` limits, NPC counts, and 512k World Code budget).
-
-Effort key: **S** = prototype in days by reusing a bundle · **M** = 2–4 weeks · **L** = a season. Pop key is a guess at viral ceiling, not a promise.
+- Bloxd front page Custom Games chart (fetched 2026-12-22): Top / Minigames / PvP / Modded Survival / New / Updated / Simulator / Parkour Obby / PvE / Horror / Roleplay / Other, with live player counts.
+- Official **Bloxdy/developedCustomGames** repo — the five Bloxd-developed custom games you can learn/fork from: **Arena PVP, Doors, Granny, Manhunt, Tower Defense**.
+- Every game in this repo, properly: Souls-equal's 13 imported games **plus** the unimported ones in its account inventory (Backrooms, Dungeon-Break, Tower-Defense FR, Conquete, Bloxd-music-player), the 6 user projects, and the full `MESH_TOOL_BOSS_CATALOG.md` (Peekaboo's Grin, hallucination events, vendor economy, the Stag world — none of which I mentioned in v1).
+- Publishing mechanics: official docs (plugins, project schematics, changelog) + the community engine-tested field guide (Sep 2026 probes — flagged where it's community-sourced).
+- GlitchHunterCoder's essay on how custom-game ranking actually works (`github-repositories/GlitchHunterCoder/Bloxd-Essay/Games/`).
 
 ---
 
-## TL;DR — build these first
+## 1. How publishing a Custom Game actually works (design constraints first)
 
-**Bloxd (in order):**
-1. **B1 Grow & Guard** — Grow-a-Garden loop + steal loop + night-defense horror. Reuses 5 existing systems. *Effort M, Pop ★★★★★*
-2. **B3 Containment Shift** — NO EXIT's chunk-swap engine turned into a Containment-Breach-style facility game (the 8.3k-player signal). *Effort M, Pop ★★★★★*
-3. **B2 Aura Heist** — add the missing PvP steal loop to Aura RNG, the #1 Roblox loop right now. *Effort S–M, Pop ★★★★☆*
-4. **B4 Web Swing Showdown** — finally put a game around the finished Arachnid Kit. *Effort S–M, Pop ★★★★☆*
-5. **B10 Meta Hub** — one character/XP/coins across all your minigames. Turns 6 games into 1 retention system. *Effort M, Pop ★★★★☆ (strategic)*
+You don't ship a "world you pasted code into". You ship one of two published formats, and they behave differently:
 
-**Roblox:**
-1. **R1 Turn-based Pixel Legends** (Eldoria → turn-based + Aura RNG gacha) — Roblox's #1 played genre, and turn-based is *easier* in Bloxd/Roblox UI than real-time combat. *Pop ★★★★★*
-2. **R3 Anomaly Hotel** (NO EXIT port) — spot-the-difference horror is novel next to chase horror (DOORS/Forsaken), and floor-packs are a cheap content pipeline. *Pop ★★★★☆*
-3. **R2 Grow & Guard, Roblox edition** — offline growth is a Roblox-native advantage Bloxd can't easily match. *Pop ★★★★★*
+| | **Published schematic** (most games) | **Published world** (`//exportworld`) |
+|---|---|---|
+| What it is | A captured bounding box + its World Code, listed in Custom Games with sequential lobby numbers (`/1`, `/2`, …) | "Altered chunks" auto-detected + paired with the world seed |
+| Best for | Competitive / round-based games — this is the format `sessionBasedGame` games ship in | Persistent SMP-style worlds |
+| Catch | Owner/mod powers do **not** transfer — nobody is staff in-engine. Rebuild ranks/kick/`!`-commands in code (detect owner by `dbId`) | Chunk auto-detection is buggy (chunks can cut off); updating is painful — no schematics-UI updates, player-edited chunks may not refresh |
+| Plugin toggles | Limited set, chosen in the publish dialog (see below) | Same limitation |
 
----
+**Hard publish requirements & traps (engine-tested, Sep 2026 field guide):**
 
-## 🚫 Don't build these (already saturated on Bloxd front page)
+- **Exactly one Spawn Block** (creative menu → "Custom Lobby Block" → set type to Spawn Block) inside the captured region. Zero or two = publish fails. This is the #1 first-publish failure.
+- **Publish dialog choices that matter:** Default Gamemode · **Game Category** (this is your discovery tag — pick deliberately) · Disable Keep Inventory · Disable Lobby Spawn · Void Death Height (set deliberately if you build below y=0) · Disable Mobs · World Border · **Persist Player Data: Global / Per Lobby / None** · Hide Code · toggles for TP Requests, Spawn Protection, Spawn Reset, SMP Marketplace, Survival Guns, Fall Damage, Day & Night.
+- **Persist Player Data scope is your progression design:** in custom games, player DB values and persistent currencies are shared **across all variations** and persist between lobbies/sessions — but only if you set the scope to Global. Per Lobby = resets when they hop lobbies.
+- **Do NOT tick "Persist World"** if your game loads code from code blocks: engine-tested failure where published code blocks/signs break with *"only game created codeblocks/signs are permitted"* on update. This is the single biggest production bug source in the guide.
+- **Spawn reset cuboid is huge:** `(192,192,192)` to `(-192,-99,-192)` — 384×291×384, not centred on your build, lower bound y=-99 catches "safely deep" builds. Keep code-block loaders, template vaults and anything you care about **outside** it, or accept resets.
+- **Spawn Protection side-effect:** `attemptSpawnMob` returns `null` within ~10 blocks of `/spawn` at (0,0,0). Either disable it or keep NPC spawns ≥12 blocks away and retry on null.
+- **Beds and checkpoint blocks set the engine respawn point** — if your game needs a fixed respawn, keep them out of the map or override position in code after respawn.
+- **Thumbnail:** upload via `//schematic list`. Policy: in-game assets/characters/items only, limit text, **no copyrighted content**, no official Bloxd logo/store imagery, cannot claim "popular/limited", must reflect the actual game. Takes a few hours to register. Since Apr 2026 you upload your own — thumbnail is your storefront; design it like Roblox thumbnails (one big readable subject) within those rules.
 
-Plain clones of: Bedwars, OneBlock, Skyblock, Lucky Blocks Battlegrounds, 99 Nights / Escape the Forest, a generic Grow-a-Garden, a generic Blox-Fruits/One-Piece fruit game, Tsunami Steal Brainrots, Natural Disaster. Incumbents have the player counts and the maps. Every idea below instead takes a *proven loop* and adds the one twist the incumbent doesn't have.
+**Variations (Custom-Games-only feature, Aug 2026):** one published game can host multiple variations (`default` + named ones, 1–32 chars, letters/numbers/hyphens/underscores) sharing one codebase. The variation is read **once at load** and branches everything — perfect for map/mode/killer-kit selection. Worlds cannot have variations. Test drafts in a player world via Code Editor → "reload lobby code as variation" or `api.matchmakeToVariation`. Note: Christmas Party (in this repo) is already built this way — NPC click → join variation — which is the pattern to copy.
 
----
+**Round-game plumbing:** `@plugins/sessionBasedGame` (first-party plugin, importable in TS/JS projects) gives you lobby → teams → map voting → map loading (world rect **or** project schematic source) → spectators → auto-reset, and already handles ad-wait joins (`setJoinsWaitForAds(false)`). Project schematics: up to **5** `.bloxdschem` files per project, placeable chunk-by-chunk via `api.setChunkAsSchematic` (Silkbound's pipeline doc in this repo does the maths: chunk copies collapse a 105-second block-by-block build into ~144 calls — but only if your layout is 32-aligned; their lane pitch had to go 88→96 for exactly this reason).
 
-# BLOXD.IO IDEAS
+**Code organisation (2026 rules):** multi-file JS **or TypeScript** projects, 512,000-character total budget (characters, not bytes), callbacks must live in the entry file (`index.js`/`index.ts`) — imported modules can't register them, first-party `@plugins/*` modules are the exception. Code blocks have a separate 32,000-char cap each. The old Bloxdy templates (Arena PVP/Manhunt/Doors/Granny) instead store logic in code blocks inside the world and `eval`-load them from World Code — still valid, and "Hide Code" + block storage stops casual F8 code theft (community loader notes in this repo are honest that a dedicated client can still extract blocks). Runtime: tick is still 50 ms; since Aug 2026 there's no soft runtime limit in custom games/worlds, just a ~10 s runaway backstop — budget expensive work by **iteration count**, not clock checks (`Date.now()`/`api.now()` are frozen within a tick).
 
-## Group 1 — Mashups of your own games (highest reuse, lowest risk)
+**Money (optional):** custom games can sell SuperGems products (Monetise tab in Studio → `api.promptProductPurchase`, testable in your source world, needs Bloxd approval before players can buy). Keep paid stuff cosmetic; paid RNG is an approval/policy risk.
 
-### B1. Grow & Guard 🌿🛡️
-**Hook:** Plant rare crops that grow while you play. At night something comes to steal them — and so do other players.
-**Loop:** Plant (rarity roll seeded like Aura RNG) → tend/water + weather events mutate crops (C0NVICT `weather.js`) → harvest for coins *or* let it keep growing toward a 1-in-a-million mutant → night phase: Peekaboo presence events (torches snuffing is your intrusion alarm) + guardian pets (C0NVICT `pet.js`) defend your plot while you raid ripe neighbours'.
-**Steal from repo:** Eldoria farm plots (`/eld farm`, 5 plots/player) · Tridentify plant-growing stages (`stage_0..N`, `timeTakenPerStage`) · Aura RNG rarity table + shop/market · Peekaboo presence layer · Huss Valley persistent score.
-**MVP cut:** 1 plot, 8 crops, day/night timer, steal = take one ripe crop, owner gets bounty notification. No weather, no pets yet.
-**Why now:** Grow a Garden = top-5 all-time Roblox visits; Steal An Egg = #1 playing Dec 12; 99 Nights is a Bloxd front-page mode. This is the first Bloxd pitch that merges garden + steal + night defense in one loop. The incumbents each only do one leg.
-**Risk:** Offline growth. Bloxd tick-based growth only advances when someone's in the world — sell it as *session* growth (crops grow fast, 3–10 min), don't fake Grow-a-Garden's hours-long offline timers.
+## 2. How Custom Games rank — design for the formula, not the thumbnail alone
 
-### B2. Aura Heist 💎🥷
-**Hook:** Aura RNG, but your rarest auras hang over your base like loot — and anyone can try to grab them.
-**Loop:** Roll auras as today → display your top aura above your plot (drop-chat alerts already exist — make them a *threat*) → thief touches your display during "spotlight" windows to earn a **copy** (you keep yours, you get a bounty + insurance payout) → defend with dash (Huss Valley's 0.5s i-frame dash) and traps.
-**Steal from repo:** Aura RNG market/upgrade systems (insurance upgrades slot straight into permanent upgrades) · shop Currency API · Christmas Party travelling leaderboard for "Richest Heist" board.
-**MVP cut:** Spotlight timer + steal-a-copy button + bounty. Deliberately *not* true theft — copy-theft removes the #1 reason players quit steal games (losing a 1-in-10M pull), while keeping the chase.
-**Why now:** Steal An Egg / Steal a Brainrot dominate Roblox Dec 2026; Bloxd front page has Steal A Lucky Block (421) proving Bloxd players want the loop, but nobody owns "steal auras".
-**Risk:** Griefing/dupe anxiety. Copy-only + spotlight windows (never while offline) + owner bounty ≈ solved by design.
+GlitchHunterCoder's reverse-engineered engagement model (community essay in this repo — treat as a strong model, not official): ranking runs on an `engagementScore` built from plays, activeDays, uniquePlayers, totalPlaytimeMs and playtimeSamples, and the **relationships** matter more than raw totals:
 
-### B3. Containment Shift 🏭👁️
-**Hook:** You work at a facility that rearranges itself. Your job: finish the tasks, don't let the thing out.
-**Loop:** Roles each round (Researcher / Guard / D-Class) → researchers complete task stations (Eldoria contracts reskinned) → the facility *reconfigures between zones* (NO EXIT `copyChunk` swapping room templates mid-run) → one player is the escaped entity (Peekaboo AI/presence: lights die, torches snuff, footsteps) → guards escort survivors to extraction.
-**Steal from repo:** NO EXIT chunk-swap + party system + narrator tutorial · Peekaboo entity + battery-flashlight mechanic (guards' flashlights = shared battery economy) · Silkbound room-library idea (chunks as swappable "wings").
-**MVP cut:** 4 players, 1 facility = 6 room templates, entity = buffed player + Peekaboo taunts/presence via chat+particles. No custom meshes in v1.
-**Why now:** Containment Breach was the biggest lobby in the Dec 17 Bloxd snapshot (8.3k). Official Horror Hotel/Backrooms prove the audience; nobody on the front page does *role + tasks + reconfiguring facility*.
-**Risk:** `copyChunk` overwrites 3 full chunks per swap (NO EXIT README warns about this) — budget swaps per round and only in a disposable zone far from lobby.
+- **Unique-player flood without returns is a drain** (retention = plays/uniquePlayers, exponent ~1): "the brainrot killer". A viral thumbnail that brings 10k one-time joins and no second plays can rank *worse* than a smaller sticky game.
+- **Many tiny sessions are a drain** (avgPlaytime = totalPlaytime/playtimeSamples, exponent ~1): every leave adds a sample. Forced leave-and-rejoin loops actively hurt you.
+- **Returning players across days only help if plays/day rises with them** (activeDays exponent ~0.75 drain otherwise).
 
-### B4. Web Swing Showdown 🕸️🏙️
-**Hook:** The Arachnid Kit is finished. It needs a game, not more tools.
-**Loop:** Checkpoint races through a city canyon (slinger-reel swing physics *is* the movement skill) → package-delivery rounds where couriers race and a "villain" player lassos packages (Huss Valley chase conversion, reskinned) → wall-climb capture-the-flag as the party mode.
-**Steal from repo:** `user-projects/spider-city/` 8 tools 1:1 · Lucky's World city-ish islands as the canyon set (or Better World Edit to raise a canyon in an empty world) · Huss Valley score/shop cosmetics (web-trail particles instead of Huss trails).
-**MVP cut:** One 60-second checkpoint course, 2–8 racers, best-time board. Delivery/villain layer is v2.
-**Why now:** "Steal with Spider Arms" was on Roblox's most-played list Dec 12 — swinging movement is having a moment, and Bloxd has no swing game at all. Movement novelty is the cheapest viral hook there is.
-**Risk:** Swing physics on mobile (Bloxd's audience) — add auto-reel assist and web-wings/glide as the accessible path.
+**Translation into design rules for every idea below:** 8–15 minute sessions with instant rematch; a reason to queue *again in the same session*; a daily rotating hook (seed claim, weather/restock rotation, daily boss) that converts tomorrow's visit into extra plays; progression saved under Persist Player Data = Global so returning is rewarded; first 60 seconds must teach and hook (contrast: a one-time join that leaves in 30 s is a double drain — sample + no playtime).
 
-### B5. Canvas Clash 🎨⚔️
-**Hook:** Drawful, but your drawing becomes the arena everyone fights on next round.
-**Loop:** Timed prompt → everyone paints on their 50×50 floor (Paint a Canvas) → camouflage-guess phase (find the player painted into a teammate's canvas — Huss Valley hide logic) *or* vote → winning canvas is converted into the Spleef/Ice-Floor arena tiles for the next minigame (Christmas Party Ice Floor).
-**Steal from repo:** `user-projects/paint-a-canvas/` brush/bucket/undo code wholesale · Christmas Party hub + spectator + vote flow · Huss map-vote UI pattern.
-**MVP cut:** Prompt + paint (3 min) + vote. The "canvas becomes arena" conversion is the v2 hook — ship votes first.
-**Why now:** Roblox "Draw Me!" also surfaced Dec 12; Bloxd has Doodle Cube but no prompt/vote party painter. User-generated arenas = infinite content with zero map-building.
-**Risk:** Griefing drawings — vote-skip + owner-moderated gallery, and canvases are per-player instanced anyway.
+## 3. What's already taken (front-page chart, fetched 2026-12-22)
 
-### B6. Battle Golf ⛳💥
-**Hook:** Golf Rush, but your ball can be *attacked* — and hitting someone's ball steals their progress.
-**Loop:** Real-time simultaneous holes as today → powerup blocks on course (crater-maker, magnet, wind gust from C0NVICT weather) → "body-block" rule: striking an opponent's ball converts your bad lie into their problem → daily seeded course (seed = date) with a travelling-seed leaderboard.
-**Steal from repo:** Golf Rush NPC-ball physics + procedural course gen + terrain effects · Aura RNG 3D forms as *ball trail skins* (cosmetic shop) · Huss Valley Hero/Chicken round vote for hole rules.
-**MVP cut:** Powerups only. Daily seed is a config change, not code.
-**Why now:** Blade Ball-style "your projectile, my problem" tension is Roblox-proven; Golf Rush's ball is the only physics ball in Bloxd, so Battle Golf is a genre Bloxd is uniquely able to have.
-**Risk:** Ball-on-ball collision reliability — it's still the same NPC physics, test in a disposable world before designing rules around it.
+Custom-game category leaders are much weaker than the official-mode numbers — the top *custom* game overall is Killer Mystery at 512, and most category leaders sit at 50–150. That's the opening: categories like Simulator (leader: 60) are winnable.
 
-### B7. Hollowreach Runs ⚔️🕰️
-**Hook:** Silkbound's campaign, compressed into 10-minute roguelite runs.
-**Loop:** Pick chapter/boss ladder (Seamer → Widow → Glasswright…) → 5 rooms, room-clear drops are *run-only* materials → between rooms: forge one upgrade or risk a crate (Silkbound forge/crate design) → death = keep meta-currency, lose run gear → boss intro cutscene (KingCobra cutscenes library) every boss.
-**Steal from repo:** Silkbound 31-room/boss metadata + forge/crate specs · NO EXIT `copyChunk` lane-instancing for rooms · Eldoria classes as run loadouts · cutscenes repo for boss intros.
-**MVP cut:** Chapter I only (7 rooms, 1 boss), forge = 3 fixed upgrades, no crates. This is also the *test* of whether Silkbound's experimental room system actually integrates — the repo itself flags it as unproven.
-**Why now:** Bloxd's recognised player-crafted list includes Dungeons, but no boss-ladder roguelite. Short-run structure fits Bloxd's hop-in/hop-out player counts.
-**Risk:** Highest integration risk on this list. Scope it as a spike: if the room library doesn't integrate in week 1, fall back to hand-built rooms via copyChunk templates (NO EXIT pattern).
+| Category | Current leaders (players) | Roblox loop already stolen there |
+|---|---|---|
+| Top custom | 🍬Killer Mystery 512, The Cartoon Cat 442, Color Fall 363, Kill For HP 212, 1v1 SIMULATOR 205 | Murder Mystery 2, spring-cleaning color-run, 1v1 duels |
+| Minigames | Lucky Towers 115, Infinite Skyisland 116, Doodle Cube 101 | lucky-block runs |
+| PvP | PvP Civilisation 92, Saber Wars 51 | structured duels are **not** present — Mod­ern PvP/ffa fragments only |
+| Simulator | **Tsunami Steal Brainrots 60**, JUMP TO GET FASTER 57, Shoot For Animals 53, Fishing 43 | Steal a Brainrot, speed training, Snipe For Animals, basic fishing — all shallow versions |
+| Modded Survival | Tame ANY mob 124, Jump = Random Items 93, Beatable Bloxd 78 | pet taming, chaos-jump |
+| Parkour Obby | Parkour Place 382, Evil Tower 149, 2-player-obby 100 | fixed towers; **randomised generation not present** |
+| PvE | Build-A-Home 94, Last Stand 48 (official-ish) | housing; no extraction/roguelite loop |
+| Horror | Mimic Stalker 57, Manfromthefog2.0 39, THE MIST 32 | AI-stalker horror; **player-killer ability horror not present** |
+| Roleplay | School 73, URBAN SCHOOL 59, Dress Up 27 | school RP; jobs/runway not present |
+| New | 🥚Steal An Egg 104, APOCALYPTIC 90, HORROR CAMP 54, Difficulty Tower 43 | Roblox's #1 game, already cloned — *shallower* (new, no guardians/biomes yet) |
 
-### B8. C0NVICT Raids 🐉
-**Hook:** 4-player instanced dragon/boss raids using C0NVICT's spell kit.
-**Loop:** Eldoria-style class pick → queue for a boss (fire/frost dragon variants from `Ice_Fire.js`, named bosses from `bosses.js`) → spell combos matter (Earthquake interrupts, Shadow Sneak revives) → loot = spell unlocks + pet eggs (C0NVICT pet system) → world-boss Saturdays with Christmas-style travelling damage leaderboard.
-**Steal from repo:** C0NVICT spells/bosses/pets/weather wholesale · Eldoria party/persistence patterns · Silkbound boss-ladder UI ideas.
-**MVP cut:** 1 boss, 4 spells, revive mechanic. Dragons are v2.
-**Why now:** Blox Fruits' boss-loop is Roblox's #3 all-time game; Bloxd has no co-op boss-raid mode on the front page (Last Stand is the nearest).
-**Risk:** Boss AI in Bloxd is NPC-pathfinding-limited — design bosses around *targetPos* pressure (Tsunami carrier pattern) instead of clever AI.
+## 4. Forkable templates
 
-### B9. Wavebreak TD 🌊🏰
-**Hook:** Tower defense where you don't place towers on a path — you *reshape the valley* to redirect the wave.
-**Loop:** Build phase (limited block budget, Better-World-Edit-style palette) → waves walk carrier paths toward your core (Tsunami small/medium/large) → spend course coins (Tsunami.coin hooks) on C0NVICT spells as towers → flood/dry terrain mid-round with chunk edits to reroute later waves.
-**Steal from repo:** Tsunami-Game carrier/coin/equipment hooks (`tsunami-test-course/` is a ready test harness) · C0NVICT spell list as tower catalogue · Huss Valley's round structure.
-**MVP cut:** Fixed valley, 5 waves, 3 towers. Player terrain-editing is the v2 differentiator — budget the writes like Verdant does (staged, per-tick caps).
-**Why now:** Core Defenders exists on Bloxd, but water-diversion TD is unclaimed; Tsunami Steal Brainrots players have already proven Bloxd wants wave content.
-**Risk:** Block-edit budget/lag. Verdant Discovery's staged-writer pattern is the template — copy its caps, don't improvise.
+### Official Bloxdy-developed custom games (`Bloxdy/developedCustomGames` on GitHub)
 
-### B10. Meta Hub ⭐ (platform play)
-**Hook:** One character. Every minigame levels it.
-**Loop:** A Christmas-Party-style hub where XP from Snow Race, Golf Rush, Huss Valley, Grow & Guard… all feed one Eldoria-style character sheet (level, coins, aura collection) spendable everywhere. Daily quests = "finish a hole", "steal 3 crops", "spot 5 anomalies".
-**Steal from repo:** Christmas Party travelling-leaderboard sync (the hard part — already solved in that codebase) · Eldoria `PlayerDb` + progression · shop Currency API. Note: PlayerDb values are shared across all variations of a custom game, which is exactly the plumbing this needs.
-**MVP cut:** Hub + 2 existing games sharing one coin only. Add games one at a time.
-**Why now:** Every individual game on this list gets smarter inside a hub; retention compounds. This is the only idea that makes *all the others* worth more.
-**Risk:** It's glue work, not content. Ship it after B1 or B2 proves a loop, not before.
+- **Arena PVP** — zone system, practice dummies, kill-tracking UI, floating item shop, `api.setMaxPlayers(13,15)`, instant respawn, logic in 4 code blocks loaded via `exe`/`eval`, custom tick timers. *Fork for: duels, deflect arena, any PvP.*
+- **Doors** — room-chain generator, fake elevator (particle streams sell motion while rooms build underneath), closets, dark rooms + progressive darkness, entities (Void, A15/A60/A90/A120), guiding light. *Fork for: room-run horror structure. Note Bloxd already has an official Doors — don't clone it, extend the pattern.*
+- **Granny** — `Person`-mesh Granny with patrol/vision runtimes, closet hiding, puzzle-item gating (wire/rod/boards/chest/tripwire), floor handoffs, catch/days/win loop, credits shop, lobby matchmaking displays. *Fork for: asymmetric chase horror — replace AI Granny with a player killer and you're at Forsaken.*
+- **Manhunt** — 1 runner must fetch a rolled item quota (e.g. 80–100 Coal … 1 Moonstone), hunters can't see runner nametag through walls, lobby schematic + code-block managers (scoreboard/queue/shop). *Fork for: fetch-quest race modes.*
+- **Tower Defense** — TypeScript + `@plugins/sessionBasedGame`, five schematic maps (Tutorial/Desert/Pine/Snow/Unlimited), 7 towers (Archer→Sniper), path-walking enemies, endless mode. Publishes via `//exportworld`. *Fork for: any team/map-vote game — the plugin usage is the lesson, not TD itself. (Souls-equal also has an unlicensed French Tower-Defense in its account — inspiration only.)*
 
-## Group 2 — Roblox-trend loops Bloxd hasn't nailed
+### In this repo (all mock-tested, none live-verified — validate in a draft world first)
 
-### B11. Pixel Legends (turn-based party RPG) 🎴
-**Hook:** Summon heroes/pets, build a 3-figure party, auto-battler turns.
-**Loop:** Gacha-lite summon (Aura RNG roll engine reskinned, rates shown) → party of 3 (C0NVICT pets + Eldoria evolutions as figures) → turn-based waves/raids resolved through shop/dialogue UI (mobile-perfect, no aim needed) → guild world-boss with travelling HP/leaderboard (Christmas Party sync).
-**Why now:** Anime Pixel Legends was Roblox's most-played game Dec 11 (~1.4M). Turn-based is the rare genre that's *easier* to build well in Bloxd World Code than in Roblox.
-**Risk:** Gacha monetisation rules differ per platform — keep Bloxd version earn-only (rolls from playtime), no paid random items.
-
-### B12. Catch a Mythic 🎣
-**Hook:** Fisch's loop, Bloxd-native: cast, timing bar, rarity explosion.
-**Loop:** Fish spots around Verdant/Lucky islands → timing minigame (QTE API exists in Bloxd docs) → rarity table = Aura RNG tiers (1-in-X fish, bestiary % complete) → sell/board boats (Block Pirate boat items, Snow Race kart→boat physics) → rare-fish *steal/auction* events tie back to B2.
-**MVP cut:** 1 dock, timing bar, 20 fish, bestiary shop page. Boats v2.
-**Why now:** Fisch ~106k playing Dec 11; Bloxd has a Fishing mode but no rarity-collecting simulator. Aura RNG's rarity/market machinery is 90% of this game already built.
-
-### B13. Pocket Jobs 🏙️
-**Hook:** Brookhaven-lite where every job is a real Eldoria contract.
-**Loop:** Small Verdant-generated town with plots → pick a job board: delivery driver (contracts), shopkeeper (Eldoria shop table, NPC customers), farmer (B1 plots), builder (Better World Edit palettes for clients) → earn, buy house plots, decorate, roleplay.
-**Why now:** Brookhaven RP is Roblox's #1 all-time visits; Bloxd's Greenville proves city RP works here, but job-sim depth is the unclaimed niche.
-**Risk:** Map/content-heavy. This is an L that only makes sense *after* B1/B10 exist to plug into.
-
-### B14. Runway / Build-Off 👗
-**Hook:** Dress To Impress meets Paint a Canvas: design it, walk it, vote it.
-**Loop:** Theme + timer → paint a canvas *or* apply texture-pack generator skins to a mannequin → runway vote (Huss Valley vote flow) → winner's design becomes a purchasable cosmetic in the hub (B10).
-**Why now:** Dress To Impress ~57k Dec 11; Bloxd official Dress Up exists, but UGC-winner-becomes-shop-item is the Roblox DTI engine Bloxd hasn't copied.
-**Risk:** Moderation. Prompt-filter voting (star-only, no free text) from day one.
-
-### B15. Beat Blocks 🎵
-**Hook:** A rhythm game where the chart is a Bmusic sequencer pattern.
-**Loop:** Bmusic-V2 exports a pattern → blocks ride a 4-lane course (survive by breaking/stepping them on-beat; Paint-style click/break mechanics) → co-op: one player plays melody lanes, partner holds bass lanes.
-**Why now:** Nobody in this repo's world has a rhythm game, and you own the sequencer. Even if it's only ever a Christmas-Party-style minigame, it's the most defensible "only we could build this" entry on the list.
-**Risk:** Audio/network sync in Bloxd. Prototype the timing feel before building lanes.
-
-### B16. Lucky Expedition 🎁🗺️
-**Hook:** Dead-Rails structure, Lucky's World loot: go out, break lucky blocks, get back before the run ends.
-**Loop:** Party expedition vehicle (Snow Race kart physics) stops at Verdant POIs → break lucky blocks (13 families/tiers already defined) → hazards/bosses escalate (C0NVICT mobs) → bank loot at base or push deeper → lose unbanked loot on wipe (B2's copy-economy lesson inverted: here stakes are real because loot is *new*).
-**Why now:** Lucky Bedwars (938) proves Bloxd's lucky appetite; extraction structure is proven on Roblox (Dead Rails) and unclaimed on Bloxd's front page.
-**MVP cut:** One route, 10 blocks, 1 boss guardian. Vehicle is cosmetic until the loop proves out.
+- **Christmas Party** — the variation-based hub pattern: shared spawn, NPCs teleport you into per-game variations, per-game music, spectator mode, and a leaderboard that **merges across lobbies** (top-20 carried player-to-player). Copy this architecture for any multi-mode custom game.
+- **Eldoria** — persistent RPG spine: PlayerDb save repair, Lv1–500 curve, classes/evolutions, contracts, farm plots, single-item-table shop. Copy for: persistent progression (Persist Data = Global).
+- **Aura RNG** — rarity engine: 150 auras, 11 tiers to 1-in-100M, rotating market, permanent upgrades, Currency API shop. Copy for: any roll/hatch/bestiary economy.
+- **NO EXIT / Dungeon-Break lineage** — `copyChunk` room templates swapped at runtime, party create/join in-lobby. Copy for: generated rooms/towers (mind the 32-alignment + spawn-reset cuboid rules above).
+- **Golf Rush** — the only physics ball in Bloxd (NPC with collision), fully code-generated seeded courses from an empty world (no hand-built schematic needed), terrain-material effects. Copy for: ball-deflect and ball-race games.
+- **Tsunami-Game** — wave-carrier NPCs whose hitbox follows the carrier walking a target path, coin hooks, equipment shop. Copy for: chases, horde pressure, train runs.
+- **Huss Valley** — tag-conversion with Hero/Chicken draft vote, dash with 0.5 s capture i-frames, cosmetic shop. Copy for: round votes and chase rules.
+- **Peekaboo** (deeper than v1 credited) — boss **"Null"/the Grin** in two stages (Smoke Stalker 1,000 HP → Drift Wraith 3,000 HP; burst/freeze/commit ranges, pull-grapple, 3 hits to kill), battery-drives-light-range flashlight, vendor stall selling gear for scare tokens (up to M1911+ammo), free rations kit that can *release the entity yourself* on a 15-min cooldown, one-time death saves (Bone Charm/Totem), −20% damage armour, and a weighted hallucination-event table: **Mirror You** (exact copy puppeteering you in real time, damage shared), **Watchers** ring wearing other players' names, **Mimic** (your clone chats in your name), **Doppelganger**, 20-clone swarms, corpse meshes. Plus the Stag Test World described in the catalog (93-box patronus mesh, aurora event) — catalog only, source not in repo. *This is your horror asset mine.*
+- **Spider City / Arachnid Kit** — 8 finished web tools (slinger-reel, tri-shot, lasso, venom fang, impact web, web wings, wall climber), still no game. **Lucky's World** — 25 lucky blocks / 13 loot families / 8 biomes / 2 leaderboards. **Paint a Canvas** — 50×50 per-player painting with brush/bucket/undo, and the hard-learned lesson that most items are stripped in lobbies. **Verdant Discovery** — staged terrain writer with strict per-tick write budgets. **Mine for Upgrades** — incremental stat game (fix its documented syntax error before reuse). **C0NVICT** — spells/dragons/pets/weather/trades toolkit. **Silkbound** — boss-ladder campaign + forge/crate economy design + schematic pipeline maths. **Block Pirate** — 41-power ability catalogue (IP: reskin original, don't ship One-Piece-named powers). **Bmusic-V2** — browser music sequencer that exports patterns as game callbacks. Small parts bin: hackrband's custom items (Moonstone armour set, Knockback Stick, Speed Boots, mythical crate).
 
 ---
 
-# ROBLOX IDEAS
+## 5. The ideas — Roblox loop → Bloxd Custom Game
 
-Two flavours: **(R-A)** your Bloxd games rebuilt where Roblox tech wins, and **(R-B)** Roblox-native attempts at the trends above. Roblox advantages to exploit: DataStores (true offline progress), TeleportService hub-and-place architecture, Trading (real item economy), and UGC/avatar cosmetics. Roblox disadvantages vs Bloxd: build cost is higher, discovery is brutal — every pitch below needs a *short-form-videoable* 10-second hook.
+Format per idea: **Category to publish under** · Roblox loop stolen · the Bloxd gap · fork from · loop · session/engagement hook · thumbnail (policy-safe) · publish format · MVP cut.
 
-### R1. Pixel Legends ⚔️🎴 *(R-A: Eldoria + Aura RNG, rebuilt turn-based)*
-Party-of-3 turn-based RPG: gacha summons with shown rates, pets/figures, endless waves, guild world boss. **Why Roblox wins here:** accounts, trading of figures, and Roblox's avatar/cosmetic economy. **Hook for TikTok:** "I pulled 1-in-100M and my whole server fought it." **Effort L, Pop ★★★★★** — this is the #1-played genre on the platform right now; even a small competent entry rides the trend.
+### C1. Steal an Aura 🥚💎 — *Simulator*
+- **Steal from Roblox:** Steal An Egg's full loop (it's been Roblox's #1 most-played; treadmill speed gates 9 biomes from Forest to Cosmic at 900 → 700M speed, each biome has a guardian, carried eggs slow you down by weight, caught-in-biome = egg returns to nest, pets in your pen print income, mutations/sizes, 78 to collect).
+- **Bloxd gap:** Bloxd's own `🥚Steal An Egg` (104, New) is brand new and shallow — no guardians/biome gating yet. Nobody owns steal-the-*aura*.
+- **Fork from:** Aura RNG (rarity tiers → egg weights, rotating market, permanent upgrades, 3D aura forms for pen display) + Huss Valley dash (escape tool) + Tsunami carrier as biome guardian (hitbox follows it).
+- **Loop:** Train speed on your pen's treadmill pad (Mine-for-Upgrades stat curve) → biome gates check speed → grab an egg from a nest (heavier = rarer = slower) → guardian chases, rivals dash-block you → hatch at pen into an aura that both displays (Aura RNG mesh forms) and earns coins → rivals can steal **unhatched eggs** from pens during spotlight windows (your auras themselves are never stealable — no grief-deletion of a 1-in-100M pull).
+- **Engagement:** treadmill sessions are the 10-minute unit; next-biome goal + daily "golden nest" biome pulls tomorrow's plays.
+- **Thumbnail:** player sprinting with a huge glowing egg, guardian silhouette behind, pen of shining auras beyond. All in-game assets.
+- **Publish:** published schematic (pen plots + biome ring in one bounding box), Persist Player Data = Global (collection/treadmill carry across lobbies), category Simulator.
 
-### R2. Grow & Guard 🌿🛡️ *(R-A: B1 port)*
-Same loop as B1, plus the killer feature Bloxd can't do: **crops grow offline** (DataStore timestamps), steal-protection windows while offline, and a live "your garden was raided 4m ago" feed. If B1 validates the loop in Bloxd cheaply, this is the monetisable version. **Effort M, Pop ★★★★★**
+### C2. Deflect ⚔️🏓 — *PvP*
+- **Steal from Roblox:** Blade Ball — a homing ball targets a random player; parry/click to deflect it at someone else; ball speed rises every deflect; touching it (undeflected) kills you; ability unlocks (dash, teleport, grapple) bought with wins.
+- **Bloxd gap:** no deflect arena exists. PvP category leader is PvP Civilisation (92) — a soft target.
+- **Fork from:** Arena PVP template (zones, practice dummies become parry trainers, floating-item ability shop, kill UI) + Golf Rush NPC-ball physics / Tsunami carrier targeting (ball must be an NPC whose targetPos *is* the mechanic — retarget on deflect, speed scalar per bounce; hitbox follows carrier exactly like wave carriers).
+- **Loop:** 8-player arena → ball locks a target (red nametag + ground arrow in their colour, Golf Rush pattern) → target parries by click-timing (Peekaboo click handling) → speed ↑, target re-rolls → last one standing wins; abilities between rounds from floating shop.
+- **Engagement:** 2–3 minute rounds, instant rematch queue — high plays, low samples-per-play waste.
+- **Thumbnail:** ball streaking at camera, player mid-parry. **Publish:** published schematic, one arena map built-in (small schematic), `sessionBasedGame` optional — manual roster (Arena PVP) is simpler; set max players in code.
 
-### R3. Anomaly Hotel 🏨 *(R-A: NO EXIT port)*
-Spot-the-difference floors for 1–4 players, DOORS-style floor progression, new floor packs monthly. **Why it works on Roblox:** chase-horror is saturated (DOORS, Forsaken ~76k Dec 11 and rising +118% day-over-day in one snapshot), but *observation* horror is nearly empty — and it's cheap: one room, 30 anomaly swaps, endless content. **Effort M, Pop ★★★★☆**
+### C3. The Killer Is a Player 👑🔦 — *Horror*
+- **Steal from Roblox:** Forsaken — asymmetric horror: one player is the killer with an ability kit and stamina management, survivors loop objectives, buy items, and gamble on last-man-standing.
+- **Bloxd gap:** Horror chart is AI stalkers (Mimic Stalker 57, Manfromthefog 39). Official Granny *is* Bloxdy's own custom game, but it's AI-run. Player-killer horror is unclaimed.
+- **Fork from:** Granny systems (Person-mesh chase, vision/patrol logic *becomes* the killer's vision cone UI, closet hiding, puzzle items as generators, lobby matchmaking) + Peekaboo (Grin stages as killer forms, hallucination clones as killer abilities, vendor death-saves/string items, battery flashlights) + Huss dash i-frames for survivors + NO EXIT room-swap so the facility layout changes per run.
+- **Loop:** draft (killer kit vote — Huss Hero/Chicken pattern, weekly rotation) → survivors power 3 puzzle stations (Granny wire/rod) while battery drains → killer hunts, can spend a "hallucination" charge to spawn a Mirror/mimic decoy → escape elevator or be the last one standing.
+- **Engagement:** killer queue politics (everyone wants a turn — rotate fairly, bonus plays for survivor wins) + daily killer rotation = tomorrow's reason to return.
+- **Publish:** published schematic facility map; variations = killer kits (read-at-load branching fits perfectly). **Risk:** killer griefing — cap kit power early, tune with the vendor price curve (Peekaboo already priced a whole economy).
 
-### R4. Huss Valley: original 🏃💨 *(R-A: the original Roblox game already exists — do the sequel angle)*
-Huss Valley is itself a Roblox game (your repo ports it *to* Bloxd). A Roblox-native entry needs a twist the original lacks: Hero/Chicken draft *plus* class abilities (dash charges, decoy chickens), seasonal maps, and a proper ranked ladder. **Effort M, Pop ★★★☆☆** — crowded tag genre; only build if B10-style meta-progression is the twist.
+### C4. Grow a Garden 🌻 — *Simulator* (winnable chart)
+- **Steal from Roblox:** Grow a Garden — seed shop restocks on a timer, crops grow through stages, weather events mutate value, sprinklers/boosts, harvest-and-sell, gardens as social display spaces. Still top-5 all-time Roblox by visits.
+- **Bloxd gap:** Simulator's #1 is Tsunami Steal Brainrots at **60 players**. A garden sim with mutation weather is wide open (the old recognised Grow & Farm isn't charting).
+- **Fork from:** Tridentify plant-growing stages (configurable `stage_0..N` + `timeTakenPerStage`) + Eldoria plots/shop + C0NVICT weather (rain = fast growth, gold storm = mutation ×value) + C1's steal-ripe-crops rule + C0NVICT pets as garden guards.
+- **Loop:** buy seeds at restock → plant → weather rolls every few minutes mutate/grow → harvest for coins or push for the 1-in-X rainbow mutant → sell, upgrade sprinklers, display in your plot; ripe crops can be grabbed by visitors (bounty to owner).
+- **Engagement:** restock + weather rotation is a stay-in-session metronome; daily mutant = return hook. **Publish:** published schematic (plot grid map), Persist Player Data = Global. Small schematic = easy capture.
 
-### R5. Web Heist 🕸️💰 *(R-A/B: Arachnid Kit + Steal loop)*
-Swing through a city stealing packages (Spider-Arms games trended Dec 12). Roblox swinging is easier than Bloxd's reel physics; add hero/villain roles across rounds. **Effort M, Pop ★★★★☆** — pairs naturally with B4: prototype movement in Bloxd, monetise in Roblox.
+### C5. Pixel Legends 🎴 — *PvE*
+- **Steal from Roblox:** Anime Pixel Legends — summon figures, build a 3-figure party, turn-based waves/raids, guild world boss. Most-played Roblox game on Dec 11 (~1.4M concurrent).
+- **Bloxd gap:** PvE chart is Build-A-Home (94) and Last Stand (48); Jujutsu Bloxd (action) sits at 17. Turn-based party RPG is empty — and it's the genre that fits Bloxd UI (shop/dialogue turns) and mobile best.
+- **Fork from:** Aura RNG summon engine (rates shown, collection %) → figures; Peekaboo mesh-gallery Person skins + C0NVICT pets as the figure roster; Eldoria attribute/enemy numbers converted to strict turn order; Christmas Party travelling leaderboard for the world-boss damage board.
+- **Loop:** summon (earned currency only) → pick 3 → auto-resolved turn battles you tactically order (skills via alt-action buttons, C0NVICT customButtons pattern) → endless waves + weekly world boss.
+- **Engagement:** collection completion + daily boss = activeDays driver, exactly what the ranking formula rewards. **Publish:** published schematic (one battle arena bounds box), Persist Data = Global. Paid summons only as cosmetics — paid *power* RNG risks monetisation approval.
 
-### R6. Battle Golf ⛳ *(R-A: Golf Rush port)*
-Roblox physics makes the ball trivial; the game is in powerups, ball-versus-ball rules, and daily-seed leaderboards. Blade Ball's audience proves projectile-anxiety is a retention engine. **Effort M, Pop ★★★☆☆**
+### C6. Duel Strike 🔫 — *PvP*
+- **Steal from Roblox:** RIVALS — short round-based duels (1v1→5v5), first to 5 rounds, loadouts, weapon-skin cases opened with earned keys.
+- **Bloxd gap:** 1v1 SIMULATOR already pulls 205 on the Top chart with (presumably) barebones structure; Modern PvP V2 is 101. A *structured ladder* is the upgrade.
+- **Fork from:** Arena PVP template verbatim (zones/dummies/kill-tracking/floating items/instant respawn) + `@plugins/sessionBasedGame` for teams/map-vote/spectators + Peekaboo vendor gun pricing as the economy anchor (M1911+ammo was 1,600 scare tokens) + Block Pirate fighting styles reskinned as original elemental ability kits + Huss cosmetic shop for case skins (keys earned from wins, skins tradeable-looking via nametag/trails).
+- **Loop:** queue → map vote → first-to-5 rounds, loadout locked per round set → win keys → open case → rematch instantly.
+- **Thumbnail:** two duelists face-to-face over a gun. **Publish:** published schematic, sessionBasedGame (this is exactly what it's for), category PvP.
 
-### R7. Canvas Clash 🎨 *(R-A: Paint a Canvas port)*
-Roblox has proper drawing surfaces and the "Draw Me!" trend — but the *canvas-becomes-arena* twist is still yours. **Effort S–M, Pop ★★★☆☆** — cheapest Roblox entry on this list; good first Roblox experiment.
+### C7. Random Tower 🗼 — *Parkour Obby*
+- **Steal from Roblox:** Tower of Hell — a fresh random tower assembled from section chunks every attempt, strict timer.
+- **Bloxd gap:** Evil Tower (149) is a fixed tower; Difficulty Tower (43, New) ditto. *Generated* towers are the unclaimed differentiator — and generation = infinite replay without building content.
+- **Fork from:** NO EXIT `copyChunk` templates / `api.setChunkAsSchematic` section vault + Golf Rush seed discipline (seed per attempt, daily seed leaderboard) + Silkbound's 32-alignment lesson (pitch sections in multiples of 32 so chunk pastes never eat neighbours).
+- **Loop:** lobby → 10-minute timer → tower stacks 8–12 random sections → fall = restart section (or run) → finish boards by seed.
+- **Publish gotcha:** section templates must live **inside** the published schematic region and **outside** the spawn-reset cuboid — design a tall "vault column" layout at publish time; prototype chunk-swapping in a draft world first (`copyChunk` on cold chunks is the known flaky bit — warm chunks via `getBlock` probes like NO EXIT does).
 
-### R8. Elemental Seas 🌊 *(R-B: Blox Fruits loop, IP-safe)*
-Blox Fruits is #3 all-time Roblox visits — but Block Pirate's fruit system is One-Piece-flavoured. Build the *loop* (sea voyage → island bosses → elemental powers → bounty PvP zones) with original elements/powers, never naming fruits after the anime. **Effort L, Pop ★★★★☆ if executed, ★☆☆☆☆ legally if you copy the IP.** Treat as a long-term flagship, not a first Roblox project.
+### C8. Catch a Mythic 🎣 — *Simulator*
+- **Steal from Roblox:** Fisch — cast timing games, rod/bait progression, bestiary completion, mutations, rare-xp fish economy.
+- **Bloxd gap:** Fishing sits at 43 — last place in its own top-8. The incumbent is a minigame wearing a simulator's clothes.
+- **Fork from:** Aura RNG *as the fish table* (rarity tiers, bestiary %, market sell prices, permanent rod upgrades in Eldoria's single-table shop pattern) + C0NVICT weather (storm = mutation odds up) + Snow Race kart physics reskinned as a boat hull between spots + QTE API for catch timing.
+- **Loop:** buy rod → cast (timing bar) → fish rolls rarity/mutation → bestiary fills, doubles sell for big coins → boat to next biome-lake, rarer table.
+- **Engagement:** bestiary % is a completion hook that pulls daily returns; doubles economy funds rods. **Publish:** published schematic lake map, Persist Data = Global.
+
+### C9. Last Train 🚂 — *PvE* (tag PvE, plays like horror)
+- **Steal from Roblox:** Dead Rails — vehicle expedition: ride, scavenge stops, night monsters swarm, money/class perks, decide bank-or-push-deeper.
+- **Bloxd gap:** no extraction-loop game charts; PvE leaders are housing and a wave-defense mode.
+- **Fork from:** Tsunami carriers as the night swarm (their target **is** the train — hitbox follows carrier, no pathfinding cleverness needed) + Verdant POI generation for stops + Snow Race vehicle physics for the cart on a fixed track + Manhunt's quota maths for fuel (coal 80–100-style runs) + Eldoria classes as train roles.
+- **Loop:** depart → stops spawn loot/bosses → nights get faster → final station banks run money, looping deeper pays multipliers, wiping loses the unbanked haul.
+- **Publish:** published schematic track + stop templates; Persist Data = Global for banked money/classes only (run loot resets — that's the genre).
+
+### C10. Who's the Mimic? 🪞 — *Horror*
+- **Steal from Roblox:** social-deduction tasks (the Among Us loop that Murder Mystery/Roblox derivatives run on), with Peekaboo's twist instead of a knife.
+- **Bloxd gap:** Killer Mystery (512) owns detective-vote murder; Mimic Stalker (57) is AI. A *clone* mimic — exact cosmetics copy that chats scripted lines in your name — is Peekaboo-native and unclaimed as a multiplayer deduction mode.
+- **Fork from:** Peekaboo `spawnClone` (exact cosmetics + nametag), `MIMIC_CHAT` scripted lines, Mirror damage-share as the tell/mechanic, Granny task stations, NO EXIT party flow. Players finish contract tasks (Eldoria pattern); the mimic's kill is a "mirror exchange" that also hurts the mimic — deduction from who was where, via corpse meshes (`buildCorpse` keeps the victim's skin).
+- **Safety design:** mimic chat = **scripted lines only**, never free-text impersonation. Vote meetings via dialogue UI. **Publish:** published schematic facility, variations = mimic count.
+
+### C11. Runway 🎨👗 — *Roleplay*
+- **Steal from Roblox:** Dress To Impress — theme + timer, build an outfit, runway vote, winners drive the economy.
+- **Bloxd gap:** official Dress Up sits at 27 in Roleplay. UGC-winner-becomes-shop-item is the missing engine.
+- **Fork from:** Paint a Canvas (outfit = painted canvas applied to a `Person` mannequin mesh; Peekaboo gallery shows exactly how to dress Person meshes) + texture-pack generator for pattern skins + Huss Valley vote/shop (winner's design listed as a cosmetic skin next round).
+- **Publish:** one schematic studio; Persist Data = Global for wardrobe. Thumbnail writes itself (mannequin lineup) and is fully in-game-asset compliant.
+
+### C12. Hatch, Jump, Fly 🥚🪽 — *Simulator*
+- **Steal from Roblox:** Bubble Gum Simulator Infinity + Throw An Egg Into Space + Grow Wings (all surfaced on Roblox's most-played Dec 12): train a stat on pads, hatch eggs whose pets multiply gains, launch/climb height zones, unlock wings to glide the next zone, rebirth.
+- **Bloxd gap:** JUMP TO GET FASTER (57) proves speed-training works here — but it's one stat, no pets, no flight, no rebirth. The full loop is open.
+- **Fork from:** Mine for Upgrades numbers curve (fix its syntax error first) + Aura RNG eggs/pets (C0NVICT pet system) + Spider City web-wings glider as the flight unlock + Golf Rush terrain pads as training zones.
+- **Publish:** published schematic vertical zone tower; Persist Data = Global (rebirth multipliers must survive lobby hops).
 
 ---
 
-## Recommended build order (portfolio logic)
+## 6. Build order (custom-game-specific)
 
-1. **Validate the platform first (1 week):** run Eldoria + NO EXIT + Golf Rush bundles in disposable Bloxd worlds. Half this list assumes `copyChunk`/NPC-ball/`PlayerDb` behaviour the repo flags as mock-tested only. Kill or keep ideas based on what survives contact with the real game.
-2. **Ship B2 (Aura Heist) or B1 (Grow & Guard) as the first new game:** both are S–M effort, ride Dec 2026's two biggest loops (steal + garden), and reuse your best-tested code (Aura RNG, Christmas Party sync).
-3. **B4 Web Swing Showdown next** — smallest scope, screenshots/movement clips market themselves.
-4. **B10 Meta Hub once two games are live** — glue after content, never before.
-5. **B3 Containment Shift as the flagship swing** — biggest signal (8.3k lobby), biggest chunk-swap risk; attempt only after step 1 validates copyChunk.
-6. **Roblox in parallel as R7 (cheap experiment) → R2/R3 (validated loops)** — don't start Roblox with the L-effort flagships (R1/R8) until a loop is proven in Bloxd, where testing is free.
+1. **Fork one template, don't start blank:** Arena PVP → C2/C6 · Granny → C3/C10 · sessionBasedGame (Tower Defense repo) → C6/C9 · Christmas Party hub → anything multi-mode · Aura RNG/Eldoria bundles → C1/C4/C5/C8/C12 persistent sims.
+2. **Draft in a player world, test variations there** (editor reload-as-variation) before any publish attempt. Validate the risky primitive first: `copyChunk` (C3/C7), NPC-ball retargeting (C2), carrier-guardian chase (C1).
+3. **Publish checklist:** exactly one Spawn Block inside the region → category tag → Persist Player Data = Global for persistent games → **Persist World OFF** for code-block loaders → code blocks/templates outside the spawn-reset cuboid → NPC spawns clear of spawn-protection radius → no stray beds/checkpoints (or respawn override in code) → `setMaxPlayers` → thumbnail uploaded (in-game assets, one big subject, minimal text) → Hide Code decision made deliberately.
+4. **Tune for ranking:** hook in the first 60 s, rematch without leaving, a daily rotation (seed/weather/killer/restock) so activeDays convert into plays, and progress that survives lobby hops.
 
-## Sources / signals
+**Fastest first ship:** C2 Deflect or C6 Duel Strike (Arena PVP fork, one small schematic, no persistence to get wrong). **Best chart odds:** C1 Steal an Aura or C4 Grow a Garden (Simulator leader is only 60 players). **Biggest swing:** C3 (player-killer horror) — highest ceiling, most tuning risk.
 
-- Bloxd front page & mode list, Dec 17–19 2026 snapshots: <https://bloxd.io/> — Bedwars/OneBlock/Lucky Bedwars player counts, Containment Breach 8.3k, official modes incl. Tsunami Steal Brainrots, Natural Disaster, Core Defenders.
-- Bloxd custom-games taxonomy (Minigames/PvP/Simulator/Parkour/Survival tags, recognised winners Mines Simulator etc.): Bloxd.io Wiki, *Custom Games*.
-- Roblox top-played Dec 11–12 2026 (Anime Pixel Legends ~1.4M, Steal An Egg #1 averaged, Forsaken surge, Spider Arms / Draw Me! surfacing): MobileGamingHub best-of-December roundup; Trendoday playing-now history 2026-12-12; Bloxism most-visited chart 2026-12-12.
-- All Bloxd mechanic claims (copyChunk hazards, NPC-ball physics, travelling leaderboards, 512k budget, plant stages, dash i-frames, battery=range) trace to the READMEs/source in this repo, cited per-idea above.
+## Sources
+
+- Bloxd front page + custom-game category charts, fetched 2026-12-22: <https://bloxd.io/> · Custom Games categories/history: <https://bloxd-io.fandom.com/wiki/Custom_Games>
+- Official templates: <https://github.com/Bloxdy/developedCustomGames> (Arena PVP, Doors, Granny, Manhunt, Tower Defense READMEs/source)
+- Publishing/variations/plugins: <https://bloxd.io/docs/changelog> · <https://bloxd.io/docs/how-to-plugins> · <https://bloxd.io/docs/how-to-project-schematics> · engine-tested community field guide (Sep 2026 probes): <https://gist.github.com/Oreo-belt25/234ae26b9990eb594b996002f02059f9>
+- Ranking model: `github-repositories/GlitchHunterCoder/Bloxd-Essay/Games/README.md` in this repo
+- Roblox loops: Steal An Egg game page + biome/speed guides (Dec 2026) <https://www.roblox.com/games/107778070777162/Steal-An-Egg> · <https://www.eldorado.gg/blog/steal-an-egg/steal-an-egg-biomes-and-speed-requirements/> · top-played charts Dec 11–12 2026: <https://mobilegaminghub.com/best-roblox-games/> · <https://trendoday.com/roblox/playing-now/2026/12/12>
+- All Bloxd mechanic claims trace to READMEs/source in this repo (cited per-idea); repo games are mock-tested upstream, not live-verified.
