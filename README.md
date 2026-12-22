@@ -10,6 +10,7 @@ A starting point for a Bloxdhub workshop and tools collection. **This is not a c
 - [User-supplied catalog and tool links](references/user-supplied/README.md)
 - [User's own games and projects](user-projects/README.md)
 - [Bloxd Custom Game ideas — Roblox loops (2026-12-22)](game-ideas/2026-12-22-bloxd-roblox-ideas.md)
+- [Snipe for Brainrots — playable Custom Game build](snipe-for-brainrots/README.md) (Snipe For Animals loop, original creatures)
 
 ## Current limitations
 
