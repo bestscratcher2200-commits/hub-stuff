@@ -142,6 +142,18 @@ onPlayerChat = (pid, message) => {
       } else {
         SFB.send(pid, "Invalid code.", "#F87171");
       }
+    } else if (cmd === "animtest" && SFB.cfg.debugCommands) {
+      // Probe a built-in/pack animation clip on your dummy (or a beast):
+      // !animtest head_wave — unknown clips silently play nothing.
+      const slot = SFB.penByPlayer.get(pid);
+      const target = (slot !== undefined && SFB.dummyBySlot.get(slot)) ||
+        (SFB.beasts.size ? SFB.beasts.keys().next().value : null);
+      if (!target) { SFB.send(pid, "No target to animate.", "#F87171"); }
+      else if (!arg) { SFB.send(pid, "Usage: !animtest <clipName>", "#F87171"); }
+      else {
+        SFB.safe("animtest", () => api.animateEntity(target, arg, 0, 1));
+        SFB.send(pid, "Played clip '" + arg + "' on " + target + " (nothing happens if the clip/mob combo doesn't exist).", "#FFFFFF");
+      }
     } else if (cmd === "debugbeast" && SFB.cfg.debugCommands) {
       const b = SFB.debugSpawnBeast("farm");
       if (b) SFB.send(pid, "Debug beast spawned: " + b.speciesId + " " + b.mobId, "#FFFFFF");
@@ -199,6 +211,7 @@ tick = () => {
         }
       }
       SFB.maintainBeasts();
+      if (SFB.sampleClones) SFB.sampleClones(); // pen clones ambling about
       // Online pen income: 1 second of accrual for every online player.
       for (const pid of ids) {
         const st = SFB.players.get(pid);

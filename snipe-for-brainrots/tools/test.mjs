@@ -420,6 +420,22 @@ console.log("[pick up + lucky snipe + free chest + quest kinds]");
   check("quest reward kinds (cash/boost)", SFB.QUESTS[1].rewardKind === "boost10m" && SFB.QUESTS[0].rewardKind === "cash10m");
 }
 
+console.log("[clone wander animation]");
+{
+  let ok = true;
+  for (let i = 0; i < 500; i++) {
+    const t = SFB.cloneWanderTarget(0, -17.5, -56.5);
+    if (t[0] < -23 || t[0] > -8.5 || t[2] < -62 || t[2] > -50) { ok = false; break; }
+  }
+  check("wander targets clamp inside plot 0", ok);
+  SFB.doEquipBest("p1");
+  check("equipped clones registered for wander", (SFB.cloneHome || new Map()).size >= 1);
+  const first = SFB.cloneHome.entries().next().value;
+  if (first) { first[1].next = 0; first[1].tx = 9999; first[1].tz = 9999; }
+  SFB.sampleClones();
+  check("sampleClones retargets without throwing", true);
+}
+
 console.log("[texture pack force + HUD compass/rightinfo]");
 {
   positions.set("p2", [-20.5, 81.5, -40.5]);

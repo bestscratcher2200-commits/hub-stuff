@@ -225,6 +225,7 @@ SFB.handleKilledMob = function (pid, mobId) {
   if (SFB.cloneOwner.has(mobId)) {
     const owner = SFB.cloneOwner.get(mobId);
     SFB.cloneOwner.delete(mobId);
+    if (SFB.cloneHome) SFB.cloneHome.delete(mobId);
     const mine = SFB.clones.get(owner);
     if (mine) for (const [uid, mid] of Array.from(mine.entries())) if (mid === mobId) mine.delete(uid);
   }

@@ -1223,11 +1223,39 @@ SFB.refreshDummyName = function (slot, st) {
 };
 
 /* --- pen display clones: placed animals standing in your plot --- */
+/* Clone wander: pen displays amble around their display spot (stock walk
+ * animation plays) instead of standing frozen. Targets clamp to the plot. */
+SFB.cloneHome = new Map(); // mobId -> { plot, hx, hz, tx, tz, next }
+SFB.cloneWanderTarget = function (plotIdx, hx, hz) {
+  const pen = SFB.cfg.pens[plotIdx];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  return [
+    clamp(hx + (SFB.rng() * 2 - 1) * 1.8, -23, -8.5),
+    SFB.cfg.entY,
+    pen ? clamp(hz + (SFB.rng() * 2 - 1) * 1.8, pen.z - 6, pen.z + 6) : hz,
+  ];
+};
+SFB.sampleClones = function () {
+  for (const [mobId, info] of Array.from(SFB.cloneHome.entries())) {
+    if (SFB.tickCount < info.next) continue;
+    const pos = SFB.safe("getPosition", () => api.getPosition(mobId), null);
+    if (!pos) { SFB.cloneHome.delete(mobId); continue; }
+    const arrived = Math.abs(pos[0] - info.tx) < 1.2 && Math.abs(pos[2] - info.tz) < 1.2;
+    const stuck = SFB.tickCount > info.next + 600;
+    if (!arrived && !stuck) continue;
+    const t = SFB.cloneWanderTarget(info.plot, info.hx, info.hz);
+    info.tx = t[0]; info.tz = t[2];
+    info.next = SFB.tickCount + 40 + Math.floor(SFB.rng() * 140);
+    SFB.safe("cloneWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: t }, { hold: true }));
+  }
+};
+
 SFB.clearClones = function (pid) {
   const mine = SFB.clones.get(pid);
   if (!mine) return;
   for (const mobId of mine.values()) {
     SFB.cloneOwner.delete(mobId);
+    if (SFB.cloneHome) SFB.cloneHome.delete(mobId);
     SFB.safe("deleteClone", () => { if (SFB.hasApi("deleteEntity")) api.deleteEntity(mobId); });
   }
   SFB.clones.delete(pid);
@@ -1284,7 +1312,14 @@ SFB.refreshPenClones = function (pid, force) {
     const label = (mut.id !== "NONE" ? mut.label + " " : "") + sp.name;
     SFB.setBeastNameTag(mobId, label, mut.tint || SFB.rarityColor(sp.rarity),
       "$" + SFB.fmt$(SFB.instanceIncomeDynamic(inst, bestAll)) + "/s");
-    SFB.safe("cloneAi", () => api.setMobAiState(mobId, "disabled", null, { hold: true }));
+    // Wander the plot (plays the stock walk cycle) + a greeting head-wave
+    // on equip. animateEntity no-ops cleanly on mobs without that clip.
+    const home = { plot, hx: at[0], hz: at[2], tx: at[0], tz: at[2], next: SFB.tickCount + 40 };
+    if (SFB.cloneHome) SFB.cloneHome.set(mobId, home);
+    const first = SFB.cloneWanderTarget(plot, at[0], at[2]);
+    home.tx = first[0]; home.tz = first[2];
+    SFB.safe("cloneWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: first }, { hold: true }));
+    SFB.safe("cloneWave", () => { if (SFB.hasApi("animateEntity")) api.animateEntity(mobId, "head_wave", 0, 1); });
   }
 };
 
@@ -1638,6 +1673,7 @@ SFB.handleKilledMob = function (pid, mobId) {
   if (SFB.cloneOwner.has(mobId)) {
     const owner = SFB.cloneOwner.get(mobId);
     SFB.cloneOwner.delete(mobId);
+    if (SFB.cloneHome) SFB.cloneHome.delete(mobId);
     const mine = SFB.clones.get(owner);
     if (mine) for (const [uid, mid] of Array.from(mine.entries())) if (mid === mobId) mine.delete(uid);
   }
@@ -2315,6 +2351,18 @@ onPlayerChat = (pid, message) => {
       } else {
         SFB.send(pid, "Invalid code.", "#F87171");
       }
+    } else if (cmd === "animtest" && SFB.cfg.debugCommands) {
+      // Probe a built-in/pack animation clip on your dummy (or a beast):
+      // !animtest head_wave — unknown clips silently play nothing.
+      const slot = SFB.penByPlayer.get(pid);
+      const target = (slot !== undefined && SFB.dummyBySlot.get(slot)) ||
+        (SFB.beasts.size ? SFB.beasts.keys().next().value : null);
+      if (!target) { SFB.send(pid, "No target to animate.", "#F87171"); }
+      else if (!arg) { SFB.send(pid, "Usage: !animtest <clipName>", "#F87171"); }
+      else {
+        SFB.safe("animtest", () => api.animateEntity(target, arg, 0, 1));
+        SFB.send(pid, "Played clip '" + arg + "' on " + target + " (nothing happens if the clip/mob combo doesn't exist).", "#FFFFFF");
+      }
     } else if (cmd === "debugbeast" && SFB.cfg.debugCommands) {
       const b = SFB.debugSpawnBeast("farm");
       if (b) SFB.send(pid, "Debug beast spawned: " + b.speciesId + " " + b.mobId, "#FFFFFF");
@@ -2372,6 +2420,7 @@ tick = () => {
         }
       }
       SFB.maintainBeasts();
+      if (SFB.sampleClones) SFB.sampleClones(); // pen clones ambling about
       // Online pen income: 1 second of accrual for every online player.
       for (const pid of ids) {
         const st = SFB.players.get(pid);

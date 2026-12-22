@@ -164,11 +164,39 @@ SFB.refreshDummyName = function (slot, st) {
 };
 
 /* --- pen display clones: placed animals standing in your plot --- */
+/* Clone wander: pen displays amble around their display spot (stock walk
+ * animation plays) instead of standing frozen. Targets clamp to the plot. */
+SFB.cloneHome = new Map(); // mobId -> { plot, hx, hz, tx, tz, next }
+SFB.cloneWanderTarget = function (plotIdx, hx, hz) {
+  const pen = SFB.cfg.pens[plotIdx];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  return [
+    clamp(hx + (SFB.rng() * 2 - 1) * 1.8, -23, -8.5),
+    SFB.cfg.entY,
+    pen ? clamp(hz + (SFB.rng() * 2 - 1) * 1.8, pen.z - 6, pen.z + 6) : hz,
+  ];
+};
+SFB.sampleClones = function () {
+  for (const [mobId, info] of Array.from(SFB.cloneHome.entries())) {
+    if (SFB.tickCount < info.next) continue;
+    const pos = SFB.safe("getPosition", () => api.getPosition(mobId), null);
+    if (!pos) { SFB.cloneHome.delete(mobId); continue; }
+    const arrived = Math.abs(pos[0] - info.tx) < 1.2 && Math.abs(pos[2] - info.tz) < 1.2;
+    const stuck = SFB.tickCount > info.next + 600;
+    if (!arrived && !stuck) continue;
+    const t = SFB.cloneWanderTarget(info.plot, info.hx, info.hz);
+    info.tx = t[0]; info.tz = t[2];
+    info.next = SFB.tickCount + 40 + Math.floor(SFB.rng() * 140);
+    SFB.safe("cloneWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: t }, { hold: true }));
+  }
+};
+
 SFB.clearClones = function (pid) {
   const mine = SFB.clones.get(pid);
   if (!mine) return;
   for (const mobId of mine.values()) {
     SFB.cloneOwner.delete(mobId);
+    if (SFB.cloneHome) SFB.cloneHome.delete(mobId);
     SFB.safe("deleteClone", () => { if (SFB.hasApi("deleteEntity")) api.deleteEntity(mobId); });
   }
   SFB.clones.delete(pid);
@@ -225,7 +253,14 @@ SFB.refreshPenClones = function (pid, force) {
     const label = (mut.id !== "NONE" ? mut.label + " " : "") + sp.name;
     SFB.setBeastNameTag(mobId, label, mut.tint || SFB.rarityColor(sp.rarity),
       "$" + SFB.fmt$(SFB.instanceIncomeDynamic(inst, bestAll)) + "/s");
-    SFB.safe("cloneAi", () => api.setMobAiState(mobId, "disabled", null, { hold: true }));
+    // Wander the plot (plays the stock walk cycle) + a greeting head-wave
+    // on equip. animateEntity no-ops cleanly on mobs without that clip.
+    const home = { plot, hx: at[0], hz: at[2], tx: at[0], tz: at[2], next: SFB.tickCount + 40 };
+    if (SFB.cloneHome) SFB.cloneHome.set(mobId, home);
+    const first = SFB.cloneWanderTarget(plot, at[0], at[2]);
+    home.tx = first[0]; home.tz = first[2];
+    SFB.safe("cloneWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: first }, { hold: true }));
+    SFB.safe("cloneWave", () => { if (SFB.hasApi("animateEntity")) api.animateEntity(mobId, "head_wave", 0, 1); });
   }
 };
 
