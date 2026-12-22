@@ -95,12 +95,39 @@ SFB.rngCore.mutationById = function (id) {
 };
 
 /* SFA income: round(base x size x mutation); boosts applied by state. */
+/* SFA income stacking is ADDITIVE (verified against in-game catch cards,
+ * e.g. Rainbow Titanic Antenna Elk $63.7Qa = 50x base): pen income =
+ * base x (sizeMult + mutationMult), rounding to whole dollars. A NONE
+ * mutation adds 0, so Normal+None = x1, Normal+Silver = x2.5, Titanic+
+ * Frost = x55. Boosts/trails multiply afterwards (penIncome). */
 SFB.rngCore.instanceIncome = function (inst) {
   const sp = SFB.speciesById[inst.speciesId];
   if (!sp || sp.kind === "scaled") return 0;
   const size = SFB.rngCore.sizeById(inst.sizeId);
   const mut = SFB.rngCore.mutationById(inst.mutationId);
-  return Math.round(sp.baseIncome * size.mult * mut.mult);
+  const mutBonus = mut.id === "NONE" ? 0 : mut.mult;
+  return Math.round(sp.baseIncome * (size.mult + mutBonus));
+};
+
+/* Lucky Snipe fixed tables (SFA): guaranteed >=Gold mutation and >=Huge
+ * size, rolled from dedicated tables instead of gun dice. */
+SFB.rngCore.luckyMutationRoll = function (rng) {
+  rng = rng || SFB.rng;
+  let r = rng();
+  for (const [id, p] of SFB.cfg.luckyMutationTable) {
+    r -= p;
+    if (r <= 0) return SFB.rngCore.mutationById(id);
+  }
+  return SFB.rngCore.mutationById("RAINBOW");
+};
+SFB.rngCore.luckySizeRoll = function (rng) {
+  rng = rng || SFB.rng;
+  let r = rng();
+  for (const [id, p] of SFB.cfg.luckySizeTable) {
+    r -= p;
+    if (r <= 0) return SFB.rngCore.sizeById(id);
+  }
+  return SFB.rngCore.sizeById("TITANIC");
 };
 
 /* Sell price: seconds-worth of pen income (scaled animals cannot be sold). */

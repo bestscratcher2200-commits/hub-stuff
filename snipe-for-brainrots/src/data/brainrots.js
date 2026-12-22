@@ -138,6 +138,18 @@ for (const sc of SFB_SCALED) {
   SFB.species.push(sp);
   SFB.speciesById[sp.id] = sp;
 }
+/* Blizzard Yeti (SFA Frost Rewards milestone 30): event species, not in any
+ * zone pool. Base $37.5B/s so the milestone Huge+Frost roll pays $750B/s
+ * (additive: 37.5B x (5+15)) — the SFA figure. */
+{
+  const yeti = {
+    kind: "event", zone: "snow", slot: 0,
+    id: "blizzard_yeti", name: "Blizzard Yeti", mob: "Frost Golem",
+    odds: 1, rarity: "Secret", baseIncome: 37500000000,
+  };
+  SFB.species.push(yeti);
+  SFB.speciesById[yeti.id] = yeti;
+}
 
 SFB.zonePool = function (zoneId) {
   return SFB.species.filter((s) => s.kind === "zone" && s.zone === zoneId);

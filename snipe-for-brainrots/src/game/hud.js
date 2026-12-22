@@ -55,7 +55,7 @@ SFB.sendStats = function (pid) {
     " | Pen $" + SFB.fmt$(SFB.penIncome(st)) + "/s (" + SFB.placedCount(st) + "/" + SFB.penSlotsOf(st) + " slots, Farm Lv " + st.farmLevel + ")" +
     " | Backpack " + st.instances.length + " | Shards " + (st.frostShards || 0).toLocaleString() +
     " (tries " + (st.frostTries || 0) + ", boost tokens " + (st.frostBoostTokens || 0) + ") | Lucky Snipes " + (st.luckySnipes || 0) +
-    " | Index " + seenCount + "/168" +
+    " | Index " + seenCount + "/" + SFB.species.length +
     " | Trails +" + b.cashPct + "% cash +" + b.rangePct + "% Range" +
     " | Captures " + st.stats.captures, "#FFFFFF");
 };

@@ -92,6 +92,7 @@ onPlayerAltAction = (pid, _x, _y, _z, _block, targetEId) => {
     inst.placed = false;
     const sp = SFB.speciesById[inst.speciesId];
     SFB.send(pid, "Picked up " + (sp ? sp.name : "animal") + " (backpack). Equip Best places your best lineup.", "#FFFFFF");
+    SFB.sound(pid, "pickUp", 1.2);
     SFB.saveState(pid);
     if (SFB.refreshPenClones) SFB.refreshPenClones(pid);
     if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
@@ -175,6 +176,7 @@ onPlayerChat = (pid, message) => {
 tick = () => {
   SFB.tickCount++;
   try {
+    if (SFB.ensureZoneSigns) SFB.ensureZoneSigns(); // once (flag-guarded)
     SFB.sampleBeasts();
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).
@@ -182,6 +184,12 @@ tick = () => {
       for (const pid of ids) SFB.autoTrainStep(pid);
     }
     if (SFB.tickCount % 20 === 0) {
+      // Dialogue auto-hide.
+      if (SFB._dialogueHideAt && SFB._dialogueHideAt.size) {
+        for (const [pid, hideAt] of Array.from(SFB._dialogueHideAt.entries())) {
+          if (SFB.tickCount >= hideAt) SFB.hideDialogue(pid);
+        }
+      }
       SFB.maintainBeasts();
       // Online pen income: 1 second of accrual for every online player.
       for (const pid of ids) {
@@ -192,10 +200,19 @@ tick = () => {
       const active = SFB.goldenSunActive();
       if (active && !SFB._goldenSunWasActive) {
         SFB.broadcast("The GOLDEN SUN rises! At least half of all catches will be Gold or better!", "#FFD34D");
-        for (const pid of ids) SFB.updateHud(pid);
+        for (const pid of ids) {
+          SFB.updateHud(pid);
+          SFB.sound(pid, "Epic1", 1);
+          SFB.sayDialogue(pid, "The Golden Sun rises! At least half of all catches will be Gold or better!", "Golden Sun", "#FFD34D");
+          const pen = SFB.penOf(pid);
+          if (pen) SFB.fx(pen.spawn, "yellowFirecrackerLarge");
+        }
       } else if (!active && SFB._goldenSunWasActive) {
         SFB.broadcast("The Golden Sun sets.", "#FFD34D");
-        for (const pid of ids) SFB.updateHud(pid);
+        for (const pid of ids) {
+          SFB.updateHud(pid);
+          SFB.sayDialogue(pid, "The Golden Sun sets. Back to normal luck.", "Golden Sun", "#FFD34D");
+        }
       }
       SFB._goldenSunWasActive = active;
       if (!active && SFB.tickCount >= SFB._nextGoldenSunTick) {
@@ -205,7 +222,14 @@ tick = () => {
       // Blizzard schedule (SFA: 30 min cycle offset from Golden Sun, 5 min).
       if (SFB.blizzardActive) {
         const bliz = SFB.blizzardActive();
-        if (bliz && !SFB._blizzardWasActive) SFB.startBlizzard();
+        if (bliz && !SFB._blizzardWasActive) {
+          SFB.startBlizzard();
+          const znames = SFB._blizzardZones.map((id) => SFB.zoneById(id).name).join(", ");
+          for (const pid of ids) {
+            SFB.sound(pid, "snow1", 1);
+            SFB.sayDialogue(pid, "BLIZZARD! " + znames + " are frozen — hunt Frost Moths for shards!", "Blizzard", "#BFEFFF");
+          }
+        }
         else if (!bliz && SFB._blizzardWasActive) SFB.endBlizzard();
         SFB._blizzardWasActive = bliz;
         if (!bliz && SFB.tickCount >= SFB._nextBlizzardTick) {

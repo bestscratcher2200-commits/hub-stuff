@@ -230,6 +230,7 @@ SFB.buyGun = function (pid, gunId) {
   SFB.addCoins(st, -gun.cost);
   st.ownedGuns.push(gun.id);
   SFB.send(pid, "Bought " + gun.name + "!", gun.cost === 0 ? "#FFFFFF" : "#4ADE80");
+  if (gun.cost > 0) SFB.sound(pid, "cashRegister", 1);
   return SFB.equipGun(pid, gun.id);
 };
 
@@ -246,6 +247,14 @@ SFB.buyNextDummy = function (pid) {
   const slot = SFB.penByPlayer.get(pid);
   if (slot !== undefined) SFB.refreshDummyName(slot, st);
   SFB.send(pid, next.name + " installed: +" + SFB.fmt(next.gain) + " Range per hit!", "#4ADE80");
+  SFB.sound(pid, "cashRegister", 1);
+  if (slot !== undefined) {
+    const dPos = SFB.safe("getPosition", () => api.getPosition(SFB.dummyBySlot.get(slot)), null);
+    if (dPos) {
+      SFB.fx(dPos, "boardShopSuccess");
+      SFB.fxBurst(dPos, "glint", "#4ADE80", 22);
+    }
+  }
   SFB.saveState(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
   return true;
@@ -262,6 +271,11 @@ SFB.buyFarmLevel = function (pid) {
   SFB.addCoins(st, -cost);
   st.farmLevel++;
   SFB.send(pid, "Farm Level " + st.farmLevel + "! Pen slots: " + SFB.penSlotsOf(st) + ". Equip Best to fill them!", "#4ADE80");
+  SFB.sound(pid, "coinsDrop", 1);
+  {
+    const pen = SFB.penOf(pid);
+    if (pen) SFB.fx(pen.spawn, "whiteFirecrackerSmall");
+  }
   SFB.saveState(pid);
   if (SFB.refreshPenClones) SFB.refreshPenClones(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
@@ -298,9 +312,18 @@ SFB.frostAttempt = function (pid, tierKey) {
     cand.mutationId = "FROST";
     st.stats.frosts = (st.stats.frosts || 0) + 1;
     SFB.send(pid, sp.name + " froze over - FROST mutation (x15)! Now worth $" + SFB.fmt$(SFB.rngCore.instanceIncome(cand)) + "/s." + (useBoost ? " (2x token used)" : ""), "#BFEFFF");
-    SFB.sound(pid, "magicAccent1", 1);
+    SFB.sound(pid, "snow2", 1);
+    SFB.sound(pid, "magicAccent3", 1);
+    const ppos = SFB.safe("getPosition", () => api.getPosition(pid), null);
+    if (ppos) {
+      SFB.fxBurst([ppos[0], ppos[1] + 1, ppos[2]], "snowflake", "#BFEFFF", 44);
+      SFB.fx([ppos[0], ppos[1], ppos[2]], "aura");
+    }
+    if (SFB.sayDialogue) SFB.sayDialogue(pid, sp.name + " is FROST! x15 income.", "Frost Machine", "#BFEFFF");
   } else {
     SFB.send(pid, "The Frost Machine sputters... " + sp.name + " stays unfrozen (animal kept). Chance was " + Math.round(chance * 100) + "%.", "#F87171");
+    const ppos2 = SFB.safe("getPosition", () => api.getPosition(pid), null);
+    if (ppos2) SFB.fxBurst([ppos2[0], ppos2[1] + 1, ppos2[2]], "pixel_puff_6", "#9CA3AF", 14);
   }
   if (SFB.frostMilestones) SFB.frostMilestones(pid, st);
   SFB.saveState(pid);

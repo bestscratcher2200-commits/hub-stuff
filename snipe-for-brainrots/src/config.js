@@ -135,13 +135,20 @@ SFB.cfg.zones = [
 // Slot base-income multipliers within a zone (SFA): slots 1..8.
 SFB.cfg.slotMults = [1, 1.5, 2.5, 4, 6, 10, 15, 25];
 
-// Training dummies (SFA): [id, name, cost $, Range/shot, shop icon].
-// Wood..Electric are guide-documented; Plasma..Void reconstructed on the
-// same exponential curve to the documented Void anchor ($400Qi, +100M/hit).
+// Training dummies (SFA has 32 tiers, Wood $1 -> Void $400Qi MAX):
+// [id, name, cost $, Range/shot, shop icon]. Documented anchors (cost from
+// plot signs, gain from on-screen hits): Wood $1/+1, Straw $1.5K, Stone
+// $5K/+2, Cactus $15K/+10, Knight $60K/+15, Pirate $250K/+25, Gold $1M/+50,
+// Candy $4M/+100, Ice $15M/+150, Coral $60M/+250, Electric $250M, Pumpkin
+// $15B, Fire $60B/+10K, Samurai $250B, Robot $1T, Dragon $200T, Galaxy
+// $200Qa (~+2.5M base inferred from +5M boosted hits), Eclipse $25Qi, Void
+// $400Qi (~+150M base inferred from +344M boosted hit). Rows flagged (i)
+// are geometric interpolations between anchors — the full gain table is
+// JS-rendered on guide sites and not statically published.
 SFB.cfg.dummies = [
   ["wood", "Wood Dummy", 1, 1, "Stick"],
-  ["straw", "Straw Dummy", 1500, 2, "Gold Coin"],
-  ["stone", "Stone Dummy", 5000, 5, "Stone Pickaxe"],
+  ["straw", "Straw Dummy", 1500, 2, "Gold Coin"], // (i) gain
+  ["stone", "Stone Dummy", 5000, 2, "Stone Pickaxe"],
   ["cactus", "Cactus Dummy", 15000, 10, "Iron Bar"],
   ["knight", "Knight Dummy", 60000, 15, "Iron Crossbow"],
   ["pirate", "Pirate Dummy", 250000, 25, "Diamond Sword"],
@@ -149,18 +156,54 @@ SFB.cfg.dummies = [
   ["candy", "Candy Dummy", 4000000, 100, "Diamond"],
   ["ice", "Ice Dummy", 15000000, 150, "Astral Crossbow"],
   ["coral", "Coral Dummy", 60000000, 250, "M1911"],
-  ["electric", "Electric Dummy", 250000000, 500, "MP40"],
-  ["plasma", "Plasma Dummy", 2500000000, 2500, "M16"],
-  ["laser", "Laser Dummy", 25000000000, 12500, "AK-47"],
-  ["storm", "Storm Dummy", 250000000000, 62500, "Astral Crossbow"],
-  ["crystal", "Crystal Dummy", 2500000000000, 312500, "Diamond"],
-  ["diamond", "Diamond Dummy", 25000000000000, 1562500, "Diamond Sword"],
-  ["mythic", "Mythic Dummy", 250000000000000, 7812500, "M16"],
-  ["cosmic", "Cosmic Dummy", 20000000000000000, 39062500, "MP40"],
-  ["void", "Void Dummy", 400000000000000000, 100000000, "Astral Crossbow"],
+  ["electric", "Electric Dummy", 250000000, 500, "MP40"], // (i) gain
+  ["volt", "Volt Dummy", 1000000000, 1100, "M16"], // (i) name/cost/gain
+  ["obsidian", "Obsidian Dummy", 3800000000, 2300, "AK-47"], // (i) cost/gain
+  ["pumpkin", "Pumpkin Dummy", 15000000000, 4800, "Gold Crossbow"], // (i) gain
+  ["fire", "Fire Dummy", 60000000000, 10000, "Diamond Crossbow"],
+  ["samurai", "Samurai Dummy", 250000000000, 16000, "Diamond Sword"], // (i) gain
+  ["robot", "Robot Dummy", 1000000000000, 25000, "Iron Bar"], // (i) gain
+  ["crystal", "Crystal Dummy", 4000000000000, 40000, "Diamond"], // (i) cost/gain
+  ["nebula", "Nebula Dummy", 16000000000000, 63000, "Astral Crossbow"], // (i)
+  ["pulsar", "Pulsar Dummy", 63000000000000, 100000, "M16"], // (i)
+  ["dragon", "Dragon Dummy", 200000000000000, 158000, "MP40"], // (i) gain
+  ["meteor", "Meteor Dummy", 844000000000000, 251000, "AK-47"], // (i)
+  ["zenith", "Zenith Dummy", 3560000000000000, 398000, "Gold Bar"], // (i)
+  ["aurora", "Aurora Dummy", 15000000000000000, 631000, "Diamond"], // (i) gain
+  ["comet", "Comet Dummy", 50000000000000000, 1000000, "Gold Crossbow"], // (i) gain
+  ["quasar", "Quasar Dummy", 100000000000000000, 1580000, "Diamond Crossbow"], // (i)
+  ["galaxy", "Galaxy Dummy", 200000000000000000, 2500000, "Astral Crossbow"], // (i) gain
+  ["stellar", "Stellar Dummy", 669000000000000000, 5680000, "Diamond Sword"], // (i)
+  ["supernova", "Supernova Dummy", 2230000000000000000, 12900000, "M1911"], // (i) cost/gain
+  ["hypernova", "Hypernova Dummy", 7460000000000000000, 29300000, "MP40"], // (i)
+  ["eclipse", "Eclipse Dummy", 25000000000000000000, 66500000, "Diamond"], // (i) gain
+  ["void", "Void Dummy", 400000000000000000000, 150000000, "Astral Crossbow"], // (i) gain; $400Qi = 4e20
 ].map(function (r) {
   return { id: r[0], name: r[1], cost: r[2], gain: r[3], image: r[4] };
 });
+
+/* Frost Moth shard economy (SFA data-mined): spawn weights Normal 70 /
+ * Gold 18 / Ruby 8 / Rainbow 4; pay multipliers x1/x1/x1.5/x2; base drop
+ * tiers (shards, weight) 24/45.4, 40/28, 64/15, 110/8, 240/3, 400/0.5,
+ * 700/0.1. Ruby/Rainbow also fly faster in SFA (speeds 88/98 vs 78). */
+SFB.cfg.mothVariants = {
+  NORMAL: { weight: 70, mult: 1, tint: "#BFEFFF", label: "" },
+  GOLD: { weight: 18, mult: 1, tint: "#FFD34D", label: "Gold " },
+  RUBY: { weight: 8, mult: 1.5, tint: "#F87171", label: "Ruby " },
+  RAINBOW: { weight: 4, mult: 2, tint: "#E879F9", label: "Rainbow " },
+};
+SFB.cfg.mothDrops = [
+  [24, 45.4], [40, 28], [64, 15], [110, 8], [240, 3], [400, 0.5], [700, 0.1],
+];
+
+/* Lucky Snipe fixed tables (SFA): instead of gun dice, one Lucky Snipe
+ * guarantees >=Gold mutation and >=Huge size from its own roll tables. */
+SFB.cfg.luckyMutationTable = [
+  ["GOLD", 0.30], ["RUBY", 0.30], ["RAINBOW", 0.40],
+];
+SFB.cfg.luckySizeTable = [
+  ["HUGE", 0.10], ["MASSIVE", 0.45], ["GIGANTIC", 0.30], ["COLOSSAL", 0.12], ["TITANIC", 0.03],
+];
 
 // Guns (SFA 21): dice letters n=Normal(1-6) g=Golden(2-6) r=Rainbow(3-6).
 // Bloxd item names verified in ITEM_NAMES (code-api audit); display name is
@@ -218,6 +261,61 @@ SFB.broadcast = function (text, color) {
 };
 SFB.sound = function (pid, name, pitch) {
   SFB.safe("broadcastSound", () => api.broadcastSound(name, 0.9, pitch || 1, { playerIdOrPos: pid, maxHearDist: 40 }));
+};
+/* --- juice: particles (api.playParticleEffect) + dialogue panel --- */
+SFB._hexRgb = function (hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+  if (!m) return [255, 255, 255];
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+SFB.fx = function (pos, presetId) {
+  if (!pos || !SFB.hasApi("playParticleEffect")) return;
+  SFB.safe("fx", () => api.playParticleEffect({
+    presetId, pos1: pos.slice(), pos2: [pos[0] + 1, pos[1] + 1, pos[2] + 1],
+  }));
+};
+SFB.fxBurst = function (pos, texture, hex, count) {
+  if (!pos || !SFB.hasApi("playParticleEffect")) return;
+  const c = SFB._hexRgb(hex);
+  SFB.safe("fxBurst", () => api.playParticleEffect({
+    dir1: [-1, -1, -1], dir2: [1, 1, 1],
+    pos1: pos.slice(), pos2: [pos[0] + 1, pos[1] + 1.5, pos[2] + 1],
+    texture: texture || "glint",
+    minLifeTime: 0.3, maxLifeTime: 0.9,
+    minEmitPower: 2, maxEmitPower: 4,
+    minSize: 0.2, maxSize: 0.45,
+    manualEmitCount: count || 24,
+    gravity: [0, -6, 0],
+    colorGradients: [{
+      timeFraction: 0,
+      minColor: [c[0], c[1], c[2], 1],
+      maxColor: [255, 255, 255, 1],
+    }],
+    velocityGradients: [{ timeFraction: 0, factor: 1, factor2: 1 }],
+    blendMode: 1,
+  }));
+};
+/* Dialogue panel (client option "dialogue"): styled announcement line with
+ * speaker name; auto-hides via the tick checker in worldCode.js. */
+SFB._dialogueHideAt = new Map(); // pid -> tickCount to clear
+SFB.sayDialogue = function (pid, line, speaker, color) {
+  SFB.safe("dialogue", () => {
+    if (!SFB.hasApi("setClientOption")) return;
+    api.setClientOption(pid, "dialogue", {
+      line,
+      speakerName: { str: speaker, style: { color: color || "#FFFFFF", fontWeight: "bold" } },
+      voice: "lively",
+      animateIn: true,
+    });
+    SFB._dialogueHideAt.set(pid, SFB.tickCount + 160); // ~8s at 20tps
+  });
+};
+SFB.hideDialogue = function (pid) {
+  SFB.safe("dialogueHide", () => {
+    if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "dialogue", null);
+  });
+  SFB._dialogueHideAt.delete(pid);
 };
 SFB.fmt = function (n) {
   n = Math.floor(Number(n) || 0);

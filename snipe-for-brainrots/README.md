@@ -2,7 +2,7 @@
 
 A playable Bloxd.io Custom Game recreating **Snipe For Animals** (Marde
 Studios, Roblox) system-for-system, reskinned with **original brainrot
-creatures** (40→168 invented species; no canonical animals, names, or art).
+creatures** (169 invented species incl. the Blizzard Yeti; no canonical animals, names, or art).
 All SFA numbers are literal: 18 zones (Farm 0 → Alien Planet 2T Range),
 stage-cash incomes, 21 guns, dice-luck size/mutation rolls, pen/farm
 economy, Index trails, Mystery + Scaled collections, Golden Sun and
@@ -14,7 +14,8 @@ Blizzard events, Frost Shard machine. Servers hold 6 players, like SFA.
 2. Sandbox: `node tools/build.mjs` → paste `world-code.js` into **World Code**
    (F8) in your draft world → run. (~104k chars — well under the 512k budget.)
 3. Verify (mock tests): `node tools/build.mjs && node tools/test.mjs`.
-4. Live-check the Phase 0 items below, then publish.
+4. Live-check the Phase 0 items below, then publish (listing copy + final
+   checklist in **PUBLISH.md**, build recipes in **MAP-BUILD.md**).
 
 **Draft-world debug commands** (disable with `debugCommands:false` in
 `src/config.js` before publishing): `!debugcoins <n>`, `!debugrange <n>`,
@@ -28,20 +29,21 @@ Player commands: `!help !stats !board !equipbest !selldup !sellall !farm
 
 | SFA system | SFA spec | Here |
 |---|---|---|
-| Training dummy | Stand on circle: auto-fire every 0.5s, +Range/hit; 11 documented tiers Wood (+1) → Electric, Void anchor $400Qi / +100M | Auto-train in circle + manual hits; 19 tiers (`config.js`) |
+| Training dummy | Stand on circle: auto-fire every 0.5s, +Range/hit; 32 tiers Wood ($1/+1) → Void ($400Qi MAX) | Auto-train in circle + manual hits; all 32 tiers, documented anchors exact, gaps interpolated (flagged `(i)` in config) |
 | Zones | 18 biomes, Range gates 0 → 2T, 8 animals each, stage cash ×slot [1…25] | Same gates/incomes; bands compressed to 14 blocks each |
 | Catch | Hit within Range; beasts walk 3 lanes | Hit must pass Range-gate check; 3 lanes z=−8/0/+8 |
 | Dice → Luck | Normal 1–6, Golden 2–6, Rainbow 3–6 (+Void/Glitch); product = Luck | Same, uniform faces |
 | Species | Per-animal "1 in X" odds; beast you aim at is the catch | Wild spawns odds-weighted; hit = that species |
 | Size | Normal…Titanic ×1–×40; base odds 1/4…1/15,000 ÷ luck^0.3 | Same (`rng.js`) |
-| Mutation | Silver ×1.5, Gold ×3, Ruby ×5, Rainbow ×10; odds ÷ luck^0.07 | Same (+Frost ×15 machine-only) |
+| Mutation | Silver ×1.5, Gold ×3, Ruby ×5, Rainbow ×10; odds ÷ luck^0.07 | Same (+Frost ×15 machine-only); income stacks **additively**: base × (size + mutation), NONE = +0 — verified against catch-card math (Rainbow Titanic Antenna Elk $63.7Qa = 50× base) |
 | Mystery | 18 Mystery animals, 1/50→1/560 per zone, Luck helps; all 18 → Mystic Trail +20% | Conversion roll: effective odds = base/sizeLuck + base/mutationLuck |
 | Pen/plot | 8 slots +2/farm level ($20K→$40M→$50B→$30T→$10Qa); backpack 1,000; catches go to backpack, EQUIP BEST fills pen, PICK UP removes one | Same (shop button + E/right-click a pen clone); animals visibly stand in the plot |
 | Offline | 3.34% after 60s away, 24h cap | Same |
 | Index trails | Complete a biome's 8 → trail (+2%…+18% Cash/Range alternating) | Same names/bonuses, stacking |
 | Scaled eggs | 6 animals, % of best pen income, unsellable; all 6 → +18% Range | Coin-priced egg in Plot shop |
 | Golden Sun | Every 30 min × 5 min: ≥half of catches Gold+ | Same cycle; mutation luck ×50 AND sub-Gold results bumped so ≥half land Gold+ |
-| Blizzard | Every 30 min × 5 min; 3 zones freeze, Frost Moths drop Frost Shards (24–700 by variant) | Same; moths respawn ~2s, Gold/Ruby/Rainbow variants drop more |
+| Blizzard | Every 30 min × 5 min; 3 zones freeze, Frost Moths drop Frost Shards | Exact economy: drop tiers 24/40/64/110/240/400/700 (weights 45.4/28/15/8/3/0.5/0.1), variant spawns 70/18/8/4, pay ×1/×1/×1.5/×2; moths respawn ~2s |
+| Lucky Snipe | Fixed tables, no gun dice: ≥Gold mutation (Gold 30% / Ruby 30% / Rainbow 40%), ≥Huge size (Huge 10% / Massive 45% / Gigantic 30% / Colossal 12% / Titanic 3%) | Same tables (`rng.js`); banked from Frost milestone 10 |
 | Frost Machine | Snow (50K) unlock; spend 1K/2K/5K shards (×1/×2/×5 chance); per-slot base 33%…4% (Mystery 1%), existing mutation ×2/×4/×6/×8 (33% cap @1K); 30-try reward track | Same model; auto-targets best backpack animal, 2× Chance tokens auto-apply |
 | Free chest | Gun Shop: 2× Training 10 min, every 10 min | Same (shop tile / `!chest`) |
 | Daily quests | Bounty Hunter, unlock at Desert (15K); rewards = minutes of income, 2× Training boost | Same reward kinds/counters |
@@ -59,9 +61,12 @@ Player commands: `!help !stats !board !equipbest !selldup !sellall !farm
   (display names carry the SFA name); no scope mechanic (Bushwhacker+ in SFA).
 - **Sell price** = 60s of pen income (SFA-verified from live catch screens).
 - **Reconstructed data** (guides silent/conflicting, flagged in code):
-  mid-zone catch odds log-interpolated Farm→Alien; dummy tiers
-  Plasma→Cosmic interpolated to the documented Void anchor (Stone gain is
-  +5 here vs +2 reported — kept monotonic).
+  mid-zone catch odds log-interpolated Farm→Alien; dummy tiers beyond the
+  documented anchors (Wood…Coral, Fire +10K, Samurai/Robot/Dragon/Galaxy/
+  Eclipse/Void costs) are geometric interpolations, flagged `(i)` in
+  `config.js` — the full gain table is JS-rendered on guide sites.
+  Blizzard clock times conflict between guides (:00/:30 vs :15/:45);
+  Bloxd uses a 30-min tick cycle offset from Golden Sun.
 - **Numbers** use JS floats — beyond ~$9 quadrillion precision is approximate.
 - Event animals (13 in SFA) not implemented — they are limited-time by design.
 
@@ -82,6 +87,9 @@ shop spec — all verified. Still live-only:
    `!goldensun` to eyeball the mutation bump.
 6. **Frost Moth** mob type (`Bat` → `Bee` → `Chicken` fallbacks) and
    **PICK UP** (E/right-click a pen clone; AltAction debounce ~0.5s).
+   Also eyeball: particle presets (catch/firecracker/frost bursts),
+   glow-border nametags with income subtitles, zone-greeter NPCs (z=−16),
+   and dialogue-panel event announcements.
 
 ## Publish checklist
 
@@ -115,7 +123,7 @@ src/game/shop.js         Gun Shop/Dummies/Plot/Sell/Index + purchases, Frost, Sc
 src/game/hud.js          tutorial, help/stats/board, HUD line
 src/worldCode.js         entry callbacks: join/offline, tick loops, Golden Sun, codes
 tools/build.mjs          bundle src/ -> world-code.js
-tools/test.mjs           mock-Bloxd logic tests (100+ checks)
+tools/test.mjs           mock-Bloxd logic tests (121 checks)
 MAP-BUILD.md             exact block layout the code expects
 TOOLING.md               tool/link triage for this project + API audit
 ```

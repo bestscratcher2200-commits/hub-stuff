@@ -79,14 +79,18 @@ console.log("[setup]");
 positions.set("p1", [-20.5, 81.5, -55.5]);
 names.set("p1", "Tester1");
 check("bundle loads, namespace exists", typeof SFB === "object");
-check("168 species (144 zone + 18 mystery + 6 scaled)", SFB.species.length === 168);
+check("169 species (144 zone + 18 mystery + 6 scaled + Blizzard Yeti event)", SFB.species.length === 169 &&
+  SFB.speciesById["blizzard_yeti"].kind === "event" && SFB.speciesById["blizzard_yeti"].baseIncome === 37500000000 &&
+  SFB.zonePool("snow").length === 8);
 check("18 zones", SFB.cfg.zones.length === 18);
 check("farm gate 0 / alien gate 2T", SFB.zoneById("farm").gate === 0 && SFB.zoneById("alien").gate === 2000000000000);
 check("farm stage cash $1, alien slot8 base $1.275Qa", SFB.zoneById("farm").stageCash === 1 && SFB.zonePool("alien")[7].baseIncome === 51000000000000 * 25);
 check("farm slot8 base $25, mystery $125", SFB.zonePool("farm")[7].baseIncome === 25 && SFB.mysteryOf("farm").baseIncome === 125);
-check("21 guns, 19 dummies", SFB.cfg.guns.length === 21 && SFB.cfg.dummies.length === 19);
+check("21 guns, 32 dummies (SFA tiers)", SFB.cfg.guns.length === 21 && SFB.cfg.dummies.length === 32 &&
+  SFB.cfg.dummies[2].gain === 2 && SFB.cfg.dummies[14].gain === 10000 && SFB.cfg.dummies[15].cost === 250000000000);
 check("8 sizes, 6 mutations", SFB.cfg.sizes.length === 8 && SFB.cfg.mutations.length === 6);
-check("void dummy $400Qi +100M", SFB.cfg.dummies[18].cost === 400000000000000000 && SFB.cfg.dummies[18].gain === 100000000);
+check("void dummy T32 $400Qi (gain inferred ~+150M)", SFB.cfg.dummies[31].id === "void" && SFB.cfg.dummies[31].cost === 400000000000000000000 && SFB.cfg.dummies[31].gain === 150000000);
+check("dummy costs+gains monotonic across 32 tiers", SFB.cfg.dummies.every((d, i, a) => i === 0 || (d.cost > a[i-1].cost && d.gain >= a[i-1].gain)));
 check("alien slot8 rarity Eternal", SFB.zonePool("alien")[7].rarity === "Eternal");
 
 console.log("[dice]");
@@ -138,10 +142,14 @@ console.log("[income math]");
   const inst = { uid: "t", speciesId: toro.id, sizeId: "NORMAL", mutationId: "NONE", placed: true };
   check("toro normal income $25/s", SFB.rngCore.instanceIncome(inst) === 25);
   const inst2 = { uid: "t2", speciesId: toro.id, sizeId: "HUGE", mutationId: "GOLD", placed: true };
-  check("huge gold toro $375/s", SFB.rngCore.instanceIncome(inst2) === 375);
-  check("sell = 60s of income", SFB.rngCore.sellValue(inst2) === 375 * 60);
+  check("huge gold toro additive 25x(5+3)=$200/s", SFB.rngCore.instanceIncome(inst2) === 200);
+  check("sell = 60s of income", SFB.rngCore.sellValue(inst2) === 200 * 60);
   const frost = { uid: "t3", speciesId: toro.id, sizeId: "NORMAL", mutationId: "FROST", placed: true };
-  check("frost toro $375/s (x15)", SFB.rngCore.instanceIncome(frost) === 375);
+  check("frost toro additive 25x(1+15)=$400/s", SFB.rngCore.instanceIncome(frost) === 400);
+  const titFrost = { uid: "t4", speciesId: toro.id, sizeId: "TITANIC", mutationId: "FROST", placed: true };
+  check("titanic frost 25x(40+15)=$1375/s", SFB.rngCore.instanceIncome(titFrost) === 1375);
+  const silv = { uid: "t5", speciesId: toro.id, sizeId: "NORMAL", mutationId: "SILVER", placed: true };
+  check("silver normal 25x(1+1.5)=$63/s", SFB.rngCore.instanceIncome(silv) === 63);
 }
 
 console.log("[join + pens]");
@@ -271,6 +279,19 @@ console.log("[chat commands + codes]");
   check("bad code rejected (boost window unchanged)", lastMsgContaining("Invalid code") !== "");
 }
 
+console.log("[lucky snipe fixed tables]");
+{
+  const at = (r) => () => r;
+  check("lucky mutation: .1 GOLD", SFB.rngCore.luckyMutationRoll(at(0.1)).id === "GOLD");
+  check("lucky mutation: .5 RUBY", SFB.rngCore.luckyMutationRoll(at(0.5)).id === "RUBY");
+  check("lucky mutation: .9 RAINBOW", SFB.rngCore.luckyMutationRoll(at(0.9)).id === "RAINBOW");
+  check("lucky size: .05 HUGE", SFB.rngCore.luckySizeRoll(at(0.05)).id === "HUGE");
+  check("lucky size: .3 MASSIVE", SFB.rngCore.luckySizeRoll(at(0.3)).id === "MASSIVE");
+  check("lucky size: .8 GIGANTIC", SFB.rngCore.luckySizeRoll(at(0.8)).id === "GIGANTIC");
+  check("lucky size: .97 COLOSSAL", SFB.rngCore.luckySizeRoll(at(0.97)).id === "COLOSSAL");
+  check("lucky size: .99 TITANIC", SFB.rngCore.luckySizeRoll(at(0.99)).id === "TITANIC");
+}
+
 console.log("[1:1 exactness — servers, farm ladder, golden sun]");
 {
   check("servers hold 6 players", SFB.cfg.maxPlayersSoft === 6 && SFB.cfg.maxPlayersHard === 6);
@@ -343,8 +364,21 @@ console.log("[blizzard + frost moths]");
   SFB.handleKilledMob("p1", mids[0]);
   check("moth kill awards shards (>=24)", (st.frostShards || 0) >= shardsBefore + 24);
   check("dead moth removed", !SFB.moths.has(mids[0]));
-  SFB.mothDrop("RAINBOW") >= 400 && SFB.mothDrop("NORMAL") <= 60;
-  check("moth drop ranges sane", SFB.mothDrop("NORMAL") >= 24 && SFB.mothDrop("NORMAL") <= 60 && SFB.mothDrop("RAINBOW") <= 700);
+  check("moth drops are exact SFA tiers (24..700)", (() => {
+    const tiers = [24, 40, 64, 110, 240, 400, 700];
+    for (let i = 0; i < 2000; i++) if (!tiers.includes(SFB.mothDrop("NORMAL"))) return false;
+    return true;
+  })());
+  check("rainbow moth pays x2 (max 1400)", (() => {
+    let mx = 0;
+    for (let i = 0; i < 4000; i++) mx = Math.max(mx, SFB.mothDrop("RAINBOW"));
+    return mx > 700 && mx <= 1400;
+  })());
+  check("moth variant weights ~70/18/8/4", (() => {
+    const counts = {};
+    for (let i = 0; i < 4000; i++) { const v = SFB.rollMothVariant(); counts[v] = (counts[v] || 0) + 1; }
+    return counts.NORMAL > 2400 && counts.RAINBOW < 320 && counts.GOLD > 480 && counts.GOLD < 1000;
+  })());
   SFB.endBlizzard();
   check("blizzard end clears moths", SFB.moths.size === 0);
 }
@@ -370,6 +404,10 @@ console.log("[pick up + lucky snipe + free chest + quest kinds]");
   SFB.handleDamagingMob("p1", beast.mobId, 1);
   check("lucky snipe consumed on catch", st.luckySnipes === 0);
   check("lucky snipe noted in catch chat", lastMsgContaining("LUCKY SNIPE") !== "");
+  const luckyCaught = st.instances[st.instances.length - 1];
+  check("lucky catch guarantees >=Gold mutation, >=Huge size",
+    ["GOLD", "RUBY", "RAINBOW"].includes(luckyCaught.mutationId) &&
+    SFB.rngCore.sizeById(luckyCaught.sizeId).mult >= 5);
   // Free chest cooldown.
   st.lastChestMs = 0;
   check("free chest claims", SFB.claimFreeChest("p1") === true);

@@ -138,13 +138,20 @@ SFB.cfg.zones = [
 // Slot base-income multipliers within a zone (SFA): slots 1..8.
 SFB.cfg.slotMults = [1, 1.5, 2.5, 4, 6, 10, 15, 25];
 
-// Training dummies (SFA): [id, name, cost $, Range/shot, shop icon].
-// Wood..Electric are guide-documented; Plasma..Void reconstructed on the
-// same exponential curve to the documented Void anchor ($400Qi, +100M/hit).
+// Training dummies (SFA has 32 tiers, Wood $1 -> Void $400Qi MAX):
+// [id, name, cost $, Range/shot, shop icon]. Documented anchors (cost from
+// plot signs, gain from on-screen hits): Wood $1/+1, Straw $1.5K, Stone
+// $5K/+2, Cactus $15K/+10, Knight $60K/+15, Pirate $250K/+25, Gold $1M/+50,
+// Candy $4M/+100, Ice $15M/+150, Coral $60M/+250, Electric $250M, Pumpkin
+// $15B, Fire $60B/+10K, Samurai $250B, Robot $1T, Dragon $200T, Galaxy
+// $200Qa (~+2.5M base inferred from +5M boosted hits), Eclipse $25Qi, Void
+// $400Qi (~+150M base inferred from +344M boosted hit). Rows flagged (i)
+// are geometric interpolations between anchors — the full gain table is
+// JS-rendered on guide sites and not statically published.
 SFB.cfg.dummies = [
   ["wood", "Wood Dummy", 1, 1, "Stick"],
-  ["straw", "Straw Dummy", 1500, 2, "Gold Coin"],
-  ["stone", "Stone Dummy", 5000, 5, "Stone Pickaxe"],
+  ["straw", "Straw Dummy", 1500, 2, "Gold Coin"], // (i) gain
+  ["stone", "Stone Dummy", 5000, 2, "Stone Pickaxe"],
   ["cactus", "Cactus Dummy", 15000, 10, "Iron Bar"],
   ["knight", "Knight Dummy", 60000, 15, "Iron Crossbow"],
   ["pirate", "Pirate Dummy", 250000, 25, "Diamond Sword"],
@@ -152,18 +159,54 @@ SFB.cfg.dummies = [
   ["candy", "Candy Dummy", 4000000, 100, "Diamond"],
   ["ice", "Ice Dummy", 15000000, 150, "Astral Crossbow"],
   ["coral", "Coral Dummy", 60000000, 250, "M1911"],
-  ["electric", "Electric Dummy", 250000000, 500, "MP40"],
-  ["plasma", "Plasma Dummy", 2500000000, 2500, "M16"],
-  ["laser", "Laser Dummy", 25000000000, 12500, "AK-47"],
-  ["storm", "Storm Dummy", 250000000000, 62500, "Astral Crossbow"],
-  ["crystal", "Crystal Dummy", 2500000000000, 312500, "Diamond"],
-  ["diamond", "Diamond Dummy", 25000000000000, 1562500, "Diamond Sword"],
-  ["mythic", "Mythic Dummy", 250000000000000, 7812500, "M16"],
-  ["cosmic", "Cosmic Dummy", 20000000000000000, 39062500, "MP40"],
-  ["void", "Void Dummy", 400000000000000000, 100000000, "Astral Crossbow"],
+  ["electric", "Electric Dummy", 250000000, 500, "MP40"], // (i) gain
+  ["volt", "Volt Dummy", 1000000000, 1100, "M16"], // (i) name/cost/gain
+  ["obsidian", "Obsidian Dummy", 3800000000, 2300, "AK-47"], // (i) cost/gain
+  ["pumpkin", "Pumpkin Dummy", 15000000000, 4800, "Gold Crossbow"], // (i) gain
+  ["fire", "Fire Dummy", 60000000000, 10000, "Diamond Crossbow"],
+  ["samurai", "Samurai Dummy", 250000000000, 16000, "Diamond Sword"], // (i) gain
+  ["robot", "Robot Dummy", 1000000000000, 25000, "Iron Bar"], // (i) gain
+  ["crystal", "Crystal Dummy", 4000000000000, 40000, "Diamond"], // (i) cost/gain
+  ["nebula", "Nebula Dummy", 16000000000000, 63000, "Astral Crossbow"], // (i)
+  ["pulsar", "Pulsar Dummy", 63000000000000, 100000, "M16"], // (i)
+  ["dragon", "Dragon Dummy", 200000000000000, 158000, "MP40"], // (i) gain
+  ["meteor", "Meteor Dummy", 844000000000000, 251000, "AK-47"], // (i)
+  ["zenith", "Zenith Dummy", 3560000000000000, 398000, "Gold Bar"], // (i)
+  ["aurora", "Aurora Dummy", 15000000000000000, 631000, "Diamond"], // (i) gain
+  ["comet", "Comet Dummy", 50000000000000000, 1000000, "Gold Crossbow"], // (i) gain
+  ["quasar", "Quasar Dummy", 100000000000000000, 1580000, "Diamond Crossbow"], // (i)
+  ["galaxy", "Galaxy Dummy", 200000000000000000, 2500000, "Astral Crossbow"], // (i) gain
+  ["stellar", "Stellar Dummy", 669000000000000000, 5680000, "Diamond Sword"], // (i)
+  ["supernova", "Supernova Dummy", 2230000000000000000, 12900000, "M1911"], // (i) cost/gain
+  ["hypernova", "Hypernova Dummy", 7460000000000000000, 29300000, "MP40"], // (i)
+  ["eclipse", "Eclipse Dummy", 25000000000000000000, 66500000, "Diamond"], // (i) gain
+  ["void", "Void Dummy", 400000000000000000000, 150000000, "Astral Crossbow"], // (i) gain; $400Qi = 4e20
 ].map(function (r) {
   return { id: r[0], name: r[1], cost: r[2], gain: r[3], image: r[4] };
 });
+
+/* Frost Moth shard economy (SFA data-mined): spawn weights Normal 70 /
+ * Gold 18 / Ruby 8 / Rainbow 4; pay multipliers x1/x1/x1.5/x2; base drop
+ * tiers (shards, weight) 24/45.4, 40/28, 64/15, 110/8, 240/3, 400/0.5,
+ * 700/0.1. Ruby/Rainbow also fly faster in SFA (speeds 88/98 vs 78). */
+SFB.cfg.mothVariants = {
+  NORMAL: { weight: 70, mult: 1, tint: "#BFEFFF", label: "" },
+  GOLD: { weight: 18, mult: 1, tint: "#FFD34D", label: "Gold " },
+  RUBY: { weight: 8, mult: 1.5, tint: "#F87171", label: "Ruby " },
+  RAINBOW: { weight: 4, mult: 2, tint: "#E879F9", label: "Rainbow " },
+};
+SFB.cfg.mothDrops = [
+  [24, 45.4], [40, 28], [64, 15], [110, 8], [240, 3], [400, 0.5], [700, 0.1],
+];
+
+/* Lucky Snipe fixed tables (SFA): instead of gun dice, one Lucky Snipe
+ * guarantees >=Gold mutation and >=Huge size from its own roll tables. */
+SFB.cfg.luckyMutationTable = [
+  ["GOLD", 0.30], ["RUBY", 0.30], ["RAINBOW", 0.40],
+];
+SFB.cfg.luckySizeTable = [
+  ["HUGE", 0.10], ["MASSIVE", 0.45], ["GIGANTIC", 0.30], ["COLOSSAL", 0.12], ["TITANIC", 0.03],
+];
 
 // Guns (SFA 21): dice letters n=Normal(1-6) g=Golden(2-6) r=Rainbow(3-6).
 // Bloxd item names verified in ITEM_NAMES (code-api audit); display name is
@@ -221,6 +264,61 @@ SFB.broadcast = function (text, color) {
 };
 SFB.sound = function (pid, name, pitch) {
   SFB.safe("broadcastSound", () => api.broadcastSound(name, 0.9, pitch || 1, { playerIdOrPos: pid, maxHearDist: 40 }));
+};
+/* --- juice: particles (api.playParticleEffect) + dialogue panel --- */
+SFB._hexRgb = function (hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+  if (!m) return [255, 255, 255];
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+SFB.fx = function (pos, presetId) {
+  if (!pos || !SFB.hasApi("playParticleEffect")) return;
+  SFB.safe("fx", () => api.playParticleEffect({
+    presetId, pos1: pos.slice(), pos2: [pos[0] + 1, pos[1] + 1, pos[2] + 1],
+  }));
+};
+SFB.fxBurst = function (pos, texture, hex, count) {
+  if (!pos || !SFB.hasApi("playParticleEffect")) return;
+  const c = SFB._hexRgb(hex);
+  SFB.safe("fxBurst", () => api.playParticleEffect({
+    dir1: [-1, -1, -1], dir2: [1, 1, 1],
+    pos1: pos.slice(), pos2: [pos[0] + 1, pos[1] + 1.5, pos[2] + 1],
+    texture: texture || "glint",
+    minLifeTime: 0.3, maxLifeTime: 0.9,
+    minEmitPower: 2, maxEmitPower: 4,
+    minSize: 0.2, maxSize: 0.45,
+    manualEmitCount: count || 24,
+    gravity: [0, -6, 0],
+    colorGradients: [{
+      timeFraction: 0,
+      minColor: [c[0], c[1], c[2], 1],
+      maxColor: [255, 255, 255, 1],
+    }],
+    velocityGradients: [{ timeFraction: 0, factor: 1, factor2: 1 }],
+    blendMode: 1,
+  }));
+};
+/* Dialogue panel (client option "dialogue"): styled announcement line with
+ * speaker name; auto-hides via the tick checker in worldCode.js. */
+SFB._dialogueHideAt = new Map(); // pid -> tickCount to clear
+SFB.sayDialogue = function (pid, line, speaker, color) {
+  SFB.safe("dialogue", () => {
+    if (!SFB.hasApi("setClientOption")) return;
+    api.setClientOption(pid, "dialogue", {
+      line,
+      speakerName: { str: speaker, style: { color: color || "#FFFFFF", fontWeight: "bold" } },
+      voice: "lively",
+      animateIn: true,
+    });
+    SFB._dialogueHideAt.set(pid, SFB.tickCount + 160); // ~8s at 20tps
+  });
+};
+SFB.hideDialogue = function (pid) {
+  SFB.safe("dialogueHide", () => {
+    if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "dialogue", null);
+  });
+  SFB._dialogueHideAt.delete(pid);
 };
 SFB.fmt = function (n) {
   n = Math.floor(Number(n) || 0);
@@ -403,6 +501,18 @@ for (const sc of SFB_SCALED) {
   SFB.species.push(sp);
   SFB.speciesById[sp.id] = sp;
 }
+/* Blizzard Yeti (SFA Frost Rewards milestone 30): event species, not in any
+ * zone pool. Base $37.5B/s so the milestone Huge+Frost roll pays $750B/s
+ * (additive: 37.5B x (5+15)) — the SFA figure. */
+{
+  const yeti = {
+    kind: "event", zone: "snow", slot: 0,
+    id: "blizzard_yeti", name: "Blizzard Yeti", mob: "Frost Golem",
+    odds: 1, rarity: "Secret", baseIncome: 37500000000,
+  };
+  SFB.species.push(yeti);
+  SFB.speciesById[yeti.id] = yeti;
+}
 
 SFB.zonePool = function (zoneId) {
   return SFB.species.filter((s) => s.kind === "zone" && s.zone === zoneId);
@@ -526,12 +636,39 @@ SFB.rngCore.mutationById = function (id) {
 };
 
 /* SFA income: round(base x size x mutation); boosts applied by state. */
+/* SFA income stacking is ADDITIVE (verified against in-game catch cards,
+ * e.g. Rainbow Titanic Antenna Elk $63.7Qa = 50x base): pen income =
+ * base x (sizeMult + mutationMult), rounding to whole dollars. A NONE
+ * mutation adds 0, so Normal+None = x1, Normal+Silver = x2.5, Titanic+
+ * Frost = x55. Boosts/trails multiply afterwards (penIncome). */
 SFB.rngCore.instanceIncome = function (inst) {
   const sp = SFB.speciesById[inst.speciesId];
   if (!sp || sp.kind === "scaled") return 0;
   const size = SFB.rngCore.sizeById(inst.sizeId);
   const mut = SFB.rngCore.mutationById(inst.mutationId);
-  return Math.round(sp.baseIncome * size.mult * mut.mult);
+  const mutBonus = mut.id === "NONE" ? 0 : mut.mult;
+  return Math.round(sp.baseIncome * (size.mult + mutBonus));
+};
+
+/* Lucky Snipe fixed tables (SFA): guaranteed >=Gold mutation and >=Huge
+ * size, rolled from dedicated tables instead of gun dice. */
+SFB.rngCore.luckyMutationRoll = function (rng) {
+  rng = rng || SFB.rng;
+  let r = rng();
+  for (const [id, p] of SFB.cfg.luckyMutationTable) {
+    r -= p;
+    if (r <= 0) return SFB.rngCore.mutationById(id);
+  }
+  return SFB.rngCore.mutationById("RAINBOW");
+};
+SFB.rngCore.luckySizeRoll = function (rng) {
+  rng = rng || SFB.rng;
+  let r = rng();
+  for (const [id, p] of SFB.cfg.luckySizeTable) {
+    r -= p;
+    if (r <= 0) return SFB.rngCore.sizeById(id);
+  }
+  return SFB.rngCore.sizeById("TITANIC");
 };
 
 /* Sell price: seconds-worth of pen income (scaled animals cannot be sold). */
@@ -896,8 +1033,8 @@ SFB.frostMilestones = function (pid, st) {
     }
   } else if (t === 30) {
     if (st.instances.length < SFB.cfg.backpackCap) {
-      st.instances.push({ uid: "i" + (++SFB.uid) + "_" + SFB.now(), speciesId: "yeti_yogurt", sizeId: "HUGE", mutationId: "FROST", placed: false });
-      SFB.send(pid, "Frost Rewards: the BLIZZARD YETI (Huge Frost) joins your backpack!", "#BFEFFF");
+      st.instances.push({ uid: "i" + (++SFB.uid) + "_" + SFB.now(), speciesId: "blizzard_yeti", sizeId: "HUGE", mutationId: "FROST", placed: false });
+      SFB.send(pid, "Frost Rewards: the BLIZZARD YETI (Huge Frost, $750B/s) joins your backpack!", "#BFEFFF");
     }
   }
 };
@@ -938,13 +1075,16 @@ SFB.goldenSunActive = function () {
   return SFB.tickCount < SFB._goldenSunUntilTick;
 };
 
-SFB.setBeastNameTag = function (mobId, text, color) {
+SFB.setBeastNameTag = function (mobId, text, color, subtitle) {
   SFB.safe("nameTag", () => {
     if (SFB.hasApi("setTargetedPlayerSettingForEveryone")) {
-      api.setTargetedPlayerSettingForEveryone(mobId, "nameTagInfo", {
+      const info = {
         content: [{ str: text, style: { color: color || "#FFFFFF", fontWeight: "bold" } }],
+        border: { colour: color || "#FFFFFF", style: "glow", applyTo: "nametag" },
         healthbar: { display: "always" },
-      }, true);
+      };
+      if (subtitle) info.subtitle = [{ str: subtitle, style: { color: "#E5E7EB" } }];
+      api.setTargetedPlayerSettingForEveryone(mobId, "nameTagInfo", info, true);
     }
   });
 };
@@ -1009,7 +1149,8 @@ SFB.spawnBeast = function (zoneId, opts) {
     captured: false, bornTick: SFB.tickCount,
   };
   SFB.beasts.set(mobId, beast);
-  SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.odds) + "]", SFB.rarityColor(species.rarity));
+  SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.odds) + "]", SFB.rarityColor(species.rarity),
+    "$" + SFB.fmt$(species.baseIncome) + "/s");
   SFB.tintEntity(mobId, zone.tint);
   SFB.safe("beastWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
   return beast;
@@ -1140,7 +1281,8 @@ SFB.refreshPenClones = function (pid, force) {
     const mut = SFB.rngCore.mutationById(inst.mutationId);
     SFB.tintEntity(mobId, mut.tint || (sp.zone ? SFB.zoneById(sp.zone).tint : null));
     const label = (mut.id !== "NONE" ? mut.label + " " : "") + sp.name;
-    SFB.setBeastNameTag(mobId, label, mut.tint || SFB.rarityColor(sp.rarity));
+    SFB.setBeastNameTag(mobId, label, mut.tint || SFB.rarityColor(sp.rarity),
+      "$" + SFB.fmt$(SFB.instanceIncomeDynamic(inst, bestAll)) + "/s");
     SFB.safe("cloneAi", () => api.setMobAiState(mobId, "disabled", null, { hold: true }));
   }
 };
@@ -1152,21 +1294,27 @@ SFB.refreshPenClones = function (pid, force) {
 SFB.moths = new Map(); // mobId -> { zoneId, variant }
 SFB._blizzardUntilTick = 0;
 SFB._blizzardZones = [];
-SFB.MOTH_VARIANTS = {
-  NORMAL: { p: 0.85, tint: "#BFEFFF", drop: [24, 60], label: "" },
-  GOLD: { p: 0.10, tint: "#FFD34D", drop: [80, 160], label: "Gold " },
-  RUBY: { p: 0.04, tint: "#F87171", drop: [180, 350], label: "Ruby " },
-  RAINBOW: { p: 0.01, tint: "#E879F9", drop: [400, 700], label: "Rainbow " },
-};
+SFB.MOTH_VARIANTS = SFB.cfg.mothVariants; // weights/mult/tint/label (config)
 SFB.blizzardActive = function () { return SFB.tickCount < SFB._blizzardUntilTick; };
+/* Base drop: weighted tier roll (24..700), then variant pay multiplier. */
 SFB.mothDrop = function (variant) {
   const v = SFB.MOTH_VARIANTS[variant] || SFB.MOTH_VARIANTS.NORMAL;
-  return v.drop[0] + Math.floor(SFB.rng() * (v.drop[1] - v.drop[0] + 1));
+  let total = 0;
+  for (const [, w] of SFB.cfg.mothDrops) total += w;
+  let r = SFB.rng() * total;
+  let tier = SFB.cfg.mothDrops[0][0];
+  for (const [shards, w] of SFB.cfg.mothDrops) {
+    r -= w;
+    if (r <= 0) { tier = shards; break; }
+  }
+  return Math.max(1, Math.round(tier * v.mult));
 };
 SFB.rollMothVariant = function () {
-  let r = SFB.rng();
+  let total = 0;
+  for (const key of Object.keys(SFB.MOTH_VARIANTS)) total += SFB.MOTH_VARIANTS[key].weight;
+  let r = SFB.rng() * total;
   for (const key of Object.keys(SFB.MOTH_VARIANTS)) {
-    r -= SFB.MOTH_VARIANTS[key].p;
+    r -= SFB.MOTH_VARIANTS[key].weight;
     if (r <= 0) return key;
   }
   return "NORMAL";
@@ -1188,7 +1336,7 @@ SFB.spawnMoth = function (zoneId) {
   if (mobId === null || mobId === undefined) return null;
   SFB.moths.set(mobId, { zoneId, variant });
   const v = SFB.MOTH_VARIANTS[variant];
-  SFB.setBeastNameTag(mobId, v.label + "Frost Moth", v.tint);
+  SFB.setBeastNameTag(mobId, v.label + "Frost Moth", v.tint, "drops Frost Shards");
   SFB.tintEntity(mobId, v.tint);
   SFB.safe("mothWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: SFB.bandTarget(zone, SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)]) }, { hold: true }));
   return mobId;
@@ -1217,6 +1365,34 @@ SFB.startBlizzard = function () {
   const names = picked.map((id) => SFB.zoneById(id).name).join(", ");
   SFB.broadcast("A BLIZZARD freezes " + names + "! Hunt Frost Moths for Frost Shards!", "#BFEFFF");
   SFB.maintainMoths(true);
+  for (const id of picked) {
+    const zone = SFB.zoneById(id);
+    for (let k = 0; k < 2; k++) {
+      SFB.fxBurst(SFB.bandTarget(zone, SFB.cfg.lanes[k % SFB.cfg.lanes.length]), "snowflake", "#BFEFFF", 36);
+    }
+  }
+};
+
+/* --- zone entrance signs: one stationary NPC per zone band (from Forest
+ * on; Farm is the obvious start). Name + Range gate as subtitle. Spawned
+ * once, north side of the lane (z=-16) clear of lanes and plots. --- */
+SFB._zoneSignsSpawned = false;
+SFB.ensureZoneSigns = function () {
+  if (SFB._zoneSignsSpawned) return;
+  SFB._zoneSignsSpawned = true;
+  if (!SFB.hasApi("attemptSpawnMob")) return;
+  for (const zone of SFB.cfg.zones) {
+    if (zone.idx === 0) continue;
+    const at = [zone.x0 + 2, SFB.cfg.entY, -16];
+    const mobId = SFB.safe("zoneSign", () => api.attemptSpawnMob("NPC", at[0], at[1], at[2], {
+      playSoundOnSpawn: false,
+      physicsOpts: { width: 1, height: 2, collidesEntities: false },
+    }), null);
+    if (mobId === null || mobId === undefined) continue;
+    SFB.safe("zoneSignAi", () => api.setMobAiState(mobId, "disabled", null, { hold: true }));
+    SFB.setBeastNameTag(mobId, zone.name, zone.tint,
+      zone.gate > 0 ? SFB.fmt(zone.gate) + " Range to reach" : "starting area");
+  }
 };
 SFB.endBlizzard = function () {
   for (const mobId of Array.from(SFB.moths.keys())) {
@@ -1270,7 +1446,13 @@ SFB.trainDummy = function (pid, slot, opts) {
   const nz = SFB.nextZone(st);
   if (nz && effBefore < nz.gate && effAfter >= nz.gate) {
     SFB.send(pid, nz.name + " unlocked! Beasts within " + SFB.fmt(nz.gate) + " Range are in reach.", "#FACC15");
-    SFB.sound(pid, "exp_levelup", 1);
+    SFB.sound(pid, "levelup", 1);
+    const pen = SFB.cfg.pens[slot];
+    if (pen) {
+      SFB.fx(pen.dummy, "whiteFirecrackerSmall");
+      SFB.fxBurst(pen.dummy, "glint", nz.tint, 28);
+    }
+    if (SFB.sayDialogue) SFB.sayDialogue(pid, nz.name + " is now in reach — " + SFB.fmt(nz.gate) + " Range!", "NEW AREA", nz.tint);
   }
   if (SFB.tickCount % 5 === 0) SFB.saveState(pid);
   if (SFB.checkQuests) SFB.checkQuests(pid, st);
@@ -1293,12 +1475,14 @@ SFB.doCapture = function (pid, beast) {
   const st = SFB.loadState(pid);
   const gun = SFB.gunById(st.gunId);
   const dice = SFB.rngCore.diceRoll(gun);
-  let luck = dice.product;
+  const luck = dice.product; // gun Luck (still drives Mystery conversion)
   let luckyNote = "";
+  let useLucky = false;
   if ((st.luckySnipes || 0) > 0) {
+    // SFA Lucky Snipe: fixed tables guaranteeing >=Gold and >=Huge.
     st.luckySnipes--;
-    luck *= 10;
-    luckyNote = " LUCKY SNIPE x10";
+    useLucky = true;
+    luckyNote = " LUCKY SNIPE";
   }
   let species = SFB.speciesById[beast.speciesId] || SFB.pickWildSpecies(beast.zoneId);
 
@@ -1313,8 +1497,9 @@ SFB.doCapture = function (pid, beast) {
     if (SFB.rng() < p) { species = mystery; isMystery = true; }
   }
 
-  const size = SFB.rngCore.sizeRoll(luck);
-  const mutation = SFB.rngCore.mutationRoll(luck, SFB.rng, SFB.goldenSunActive());
+  const size = useLucky ? SFB.rngCore.luckySizeRoll() : SFB.rngCore.sizeRoll(luck);
+  const mutation = useLucky ? SFB.rngCore.luckyMutationRoll()
+    : SFB.rngCore.mutationRoll(luck, SFB.rng, SFB.goldenSunActive());
   const inst = {
     uid: "i" + (++SFB.uid) + "_" + SFB.now(),
     speciesId: species.id, sizeId: size.id, mutationId: mutation.id,
@@ -1359,10 +1544,37 @@ SFB.doCapture = function (pid, beast) {
     (isMystery ? " MYSTERY!" : "") + (luckyNote ? " [LUCKY SNIPE]" : "") +
     (stored ? " (backpack — Equip Best places it)" : ""), SFB.rarityColor(species.rarity));
   const rareTier = ["Secret", "Ancient", "Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
-  SFB.sound(pid, rareTier ? "magicAccent1" : "exp_collect", 1);
+  const divineTier = ["Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
+  const bigMoment = divineTier || size.id === "TITANIC" || mutation.id === "FROST";
+  // --- catch celebration FX ---
+  const catchPos = SFB.safe("getPosition", () => api.getPosition(beast.mobId), null) ||
+    SFB.bandTarget(SFB.zoneById(beast.zoneId), beast.laneZ);
+  SFB.fx(catchPos, "mobCatch");
+  if (mutation.id !== "NONE" || size.mult >= 5) {
+    SFB.fxBurst(catchPos, "glint", mutation.tint || SFB.rarityColor(species.rarity),
+      bigMoment ? 48 : 26);
+  }
+  if (bigMoment) {
+    const fc = {
+      NONE: "defaultFirecrackerLarge", SILVER: "lightGrayFirecrackerLarge",
+      GOLD: "yellowFirecrackerLarge", RUBY: "redFirecrackerLarge",
+      RAINBOW: "magentaFirecrackerLarge", FROST: "lightBlueFirecrackerLarge",
+    }[mutation.id] || "defaultFirecrackerLarge";
+    SFB.fx(catchPos, fc);
+    SFB.sound(pid, "Epic1", 1);
+  } else if (rareTier || mutation.id === "RAINBOW") {
+    SFB.sound(pid, "Epic2", 1);
+  } else if (mutation.id !== "NONE") {
+    SFB.sound(pid, "magicAccent2", 1);
+  } else {
+    SFB.sound(pid, "exp_collect", 1);
+  }
   if (isMystery) {
     const pname = SFB.safe("getEntityName", () => api.getEntityName(pid), "Someone");
     SFB.broadcast("MYSTERY! " + pname + " caught " + species.name + " [" + SFB.fmtChance(species.odds) + "]!", "#FFE066");
+  } else if (bigMoment) {
+    const pname = SFB.safe("getEntityName", () => api.getEntityName(pid), "Someone");
+    SFB.broadcast(pname + " caught " + mutTxt + sizeTxt + species.name + " — $" + SFB.fmt$(inc) + "/s!", "#FFE066");
   }
   SFB.checkQuests(pid, st);
   SFB.saveState(pid);
@@ -1410,8 +1622,10 @@ SFB.handleKilledMob = function (pid, mobId) {
     const drop = SFB.mothDrop(moth.variant);
     st.frostShards = (st.frostShards || 0) + drop;
     const v = SFB.MOTH_VARIANTS[moth.variant] || SFB.MOTH_VARIANTS.NORMAL;
+    const mothPos = SFB.safe("getPosition", () => api.getPosition(mobId), null);
+    if (mothPos) SFB.fxBurst(mothPos, "glint", v.tint || "#BFEFFF", moth.variant === "NORMAL" ? 16 : 30);
     SFB.send(pid, "+" + drop.toLocaleString() + " Frost Shards (" + v.label + "Frost Moth) - total " + st.frostShards.toLocaleString() + ".", "#BFEFFF");
-    SFB.sound(pid, "exp_collect", 1);
+    SFB.sound(pid, "coinsDrop", moth.variant === "RAINBOW" ? 1.5 : 1.1);
     SFB.saveState(pid);
     if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
     if (SFB.updateHud) SFB.updateHud(pid);
@@ -1662,6 +1876,7 @@ SFB.buyGun = function (pid, gunId) {
   SFB.addCoins(st, -gun.cost);
   st.ownedGuns.push(gun.id);
   SFB.send(pid, "Bought " + gun.name + "!", gun.cost === 0 ? "#FFFFFF" : "#4ADE80");
+  if (gun.cost > 0) SFB.sound(pid, "cashRegister", 1);
   return SFB.equipGun(pid, gun.id);
 };
 
@@ -1678,6 +1893,14 @@ SFB.buyNextDummy = function (pid) {
   const slot = SFB.penByPlayer.get(pid);
   if (slot !== undefined) SFB.refreshDummyName(slot, st);
   SFB.send(pid, next.name + " installed: +" + SFB.fmt(next.gain) + " Range per hit!", "#4ADE80");
+  SFB.sound(pid, "cashRegister", 1);
+  if (slot !== undefined) {
+    const dPos = SFB.safe("getPosition", () => api.getPosition(SFB.dummyBySlot.get(slot)), null);
+    if (dPos) {
+      SFB.fx(dPos, "boardShopSuccess");
+      SFB.fxBurst(dPos, "glint", "#4ADE80", 22);
+    }
+  }
   SFB.saveState(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
   return true;
@@ -1694,6 +1917,11 @@ SFB.buyFarmLevel = function (pid) {
   SFB.addCoins(st, -cost);
   st.farmLevel++;
   SFB.send(pid, "Farm Level " + st.farmLevel + "! Pen slots: " + SFB.penSlotsOf(st) + ". Equip Best to fill them!", "#4ADE80");
+  SFB.sound(pid, "coinsDrop", 1);
+  {
+    const pen = SFB.penOf(pid);
+    if (pen) SFB.fx(pen.spawn, "whiteFirecrackerSmall");
+  }
   SFB.saveState(pid);
   if (SFB.refreshPenClones) SFB.refreshPenClones(pid);
   if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
@@ -1730,9 +1958,18 @@ SFB.frostAttempt = function (pid, tierKey) {
     cand.mutationId = "FROST";
     st.stats.frosts = (st.stats.frosts || 0) + 1;
     SFB.send(pid, sp.name + " froze over - FROST mutation (x15)! Now worth $" + SFB.fmt$(SFB.rngCore.instanceIncome(cand)) + "/s." + (useBoost ? " (2x token used)" : ""), "#BFEFFF");
-    SFB.sound(pid, "magicAccent1", 1);
+    SFB.sound(pid, "snow2", 1);
+    SFB.sound(pid, "magicAccent3", 1);
+    const ppos = SFB.safe("getPosition", () => api.getPosition(pid), null);
+    if (ppos) {
+      SFB.fxBurst([ppos[0], ppos[1] + 1, ppos[2]], "snowflake", "#BFEFFF", 44);
+      SFB.fx([ppos[0], ppos[1], ppos[2]], "aura");
+    }
+    if (SFB.sayDialogue) SFB.sayDialogue(pid, sp.name + " is FROST! x15 income.", "Frost Machine", "#BFEFFF");
   } else {
     SFB.send(pid, "The Frost Machine sputters... " + sp.name + " stays unfrozen (animal kept). Chance was " + Math.round(chance * 100) + "%.", "#F87171");
+    const ppos2 = SFB.safe("getPosition", () => api.getPosition(pid), null);
+    if (ppos2) SFB.fxBurst([ppos2[0], ppos2[1] + 1, ppos2[2]], "pixel_puff_6", "#9CA3AF", 14);
   }
   if (SFB.frostMilestones) SFB.frostMilestones(pid, st);
   SFB.saveState(pid);
@@ -1898,7 +2135,7 @@ SFB.sendStats = function (pid) {
     " | Pen $" + SFB.fmt$(SFB.penIncome(st)) + "/s (" + SFB.placedCount(st) + "/" + SFB.penSlotsOf(st) + " slots, Farm Lv " + st.farmLevel + ")" +
     " | Backpack " + st.instances.length + " | Shards " + (st.frostShards || 0).toLocaleString() +
     " (tries " + (st.frostTries || 0) + ", boost tokens " + (st.frostBoostTokens || 0) + ") | Lucky Snipes " + (st.luckySnipes || 0) +
-    " | Index " + seenCount + "/168" +
+    " | Index " + seenCount + "/" + SFB.species.length +
     " | Trails +" + b.cashPct + "% cash +" + b.rangePct + "% Range" +
     " | Captures " + st.stats.captures, "#FFFFFF");
 };
@@ -2014,6 +2251,7 @@ onPlayerAltAction = (pid, _x, _y, _z, _block, targetEId) => {
     inst.placed = false;
     const sp = SFB.speciesById[inst.speciesId];
     SFB.send(pid, "Picked up " + (sp ? sp.name : "animal") + " (backpack). Equip Best places your best lineup.", "#FFFFFF");
+    SFB.sound(pid, "pickUp", 1.2);
     SFB.saveState(pid);
     if (SFB.refreshPenClones) SFB.refreshPenClones(pid);
     if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
@@ -2097,6 +2335,7 @@ onPlayerChat = (pid, message) => {
 tick = () => {
   SFB.tickCount++;
   try {
+    if (SFB.ensureZoneSigns) SFB.ensureZoneSigns(); // once (flag-guarded)
     SFB.sampleBeasts();
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).
@@ -2104,6 +2343,12 @@ tick = () => {
       for (const pid of ids) SFB.autoTrainStep(pid);
     }
     if (SFB.tickCount % 20 === 0) {
+      // Dialogue auto-hide.
+      if (SFB._dialogueHideAt && SFB._dialogueHideAt.size) {
+        for (const [pid, hideAt] of Array.from(SFB._dialogueHideAt.entries())) {
+          if (SFB.tickCount >= hideAt) SFB.hideDialogue(pid);
+        }
+      }
       SFB.maintainBeasts();
       // Online pen income: 1 second of accrual for every online player.
       for (const pid of ids) {
@@ -2114,10 +2359,19 @@ tick = () => {
       const active = SFB.goldenSunActive();
       if (active && !SFB._goldenSunWasActive) {
         SFB.broadcast("The GOLDEN SUN rises! At least half of all catches will be Gold or better!", "#FFD34D");
-        for (const pid of ids) SFB.updateHud(pid);
+        for (const pid of ids) {
+          SFB.updateHud(pid);
+          SFB.sound(pid, "Epic1", 1);
+          SFB.sayDialogue(pid, "The Golden Sun rises! At least half of all catches will be Gold or better!", "Golden Sun", "#FFD34D");
+          const pen = SFB.penOf(pid);
+          if (pen) SFB.fx(pen.spawn, "yellowFirecrackerLarge");
+        }
       } else if (!active && SFB._goldenSunWasActive) {
         SFB.broadcast("The Golden Sun sets.", "#FFD34D");
-        for (const pid of ids) SFB.updateHud(pid);
+        for (const pid of ids) {
+          SFB.updateHud(pid);
+          SFB.sayDialogue(pid, "The Golden Sun sets. Back to normal luck.", "Golden Sun", "#FFD34D");
+        }
       }
       SFB._goldenSunWasActive = active;
       if (!active && SFB.tickCount >= SFB._nextGoldenSunTick) {
@@ -2127,7 +2381,14 @@ tick = () => {
       // Blizzard schedule (SFA: 30 min cycle offset from Golden Sun, 5 min).
       if (SFB.blizzardActive) {
         const bliz = SFB.blizzardActive();
-        if (bliz && !SFB._blizzardWasActive) SFB.startBlizzard();
+        if (bliz && !SFB._blizzardWasActive) {
+          SFB.startBlizzard();
+          const znames = SFB._blizzardZones.map((id) => SFB.zoneById(id).name).join(", ");
+          for (const pid of ids) {
+            SFB.sound(pid, "snow1", 1);
+            SFB.sayDialogue(pid, "BLIZZARD! " + znames + " are frozen — hunt Frost Moths for shards!", "Blizzard", "#BFEFFF");
+          }
+        }
         else if (!bliz && SFB._blizzardWasActive) SFB.endBlizzard();
         SFB._blizzardWasActive = bliz;
         if (!bliz && SFB.tickCount >= SFB._nextBlizzardTick) {

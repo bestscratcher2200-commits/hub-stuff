@@ -351,8 +351,8 @@ SFB.frostMilestones = function (pid, st) {
     }
   } else if (t === 30) {
     if (st.instances.length < SFB.cfg.backpackCap) {
-      st.instances.push({ uid: "i" + (++SFB.uid) + "_" + SFB.now(), speciesId: "yeti_yogurt", sizeId: "HUGE", mutationId: "FROST", placed: false });
-      SFB.send(pid, "Frost Rewards: the BLIZZARD YETI (Huge Frost) joins your backpack!", "#BFEFFF");
+      st.instances.push({ uid: "i" + (++SFB.uid) + "_" + SFB.now(), speciesId: "blizzard_yeti", sizeId: "HUGE", mutationId: "FROST", placed: false });
+      SFB.send(pid, "Frost Rewards: the BLIZZARD YETI (Huge Frost, $750B/s) joins your backpack!", "#BFEFFF");
     }
   }
 };

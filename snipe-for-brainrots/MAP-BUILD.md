@@ -47,10 +47,32 @@ Netherrack/Basalt/Glowstone exist in Bloxd).
 ## 3. Lane rails + decor
 - Low rails (1 block high) along z = −13 and z = +13 the whole lane, with a
   walking gap at each zone divider. Beasts stay inside; players can hop in.
-- Decor per zone beside the rails: fences/trees (forest), cacti (desert),
-  ice spikes (snow), lava pools beside the rails (volcano — lane stays safe),
-  pillars (myth/alien). Keep the 3 lane lines (z −8/0/+8) clear of obstacles
-  so beasts don't path-block.
+- Keep the 3 lane lines (z −8/0/+8) clear of obstacles so beasts don't path-block.
+- **Entrance arches**: at every zone divider (x = zone x0), two planks/bricks
+  posts at z = −13 and z = +13 up to y=85 with a lintel across at y=85
+  (beasts walk under it). The code already spawns a named NPC sign at
+  [x0+2, z=−16] for every zone from Forest on — put a 3×3 plinth under that
+  spot so the NPC reads as a zone greeter. Gate sign goes on the south post.
+- **Per-zone accent palette** (place behind the rails, z beyond ±13 or on
+  the divider plinths; every name below is in the official block list):
+  - Farm: Pumpkin + Melon patches, Jungle Wood Planks posts
+  - Forest: Jungle Wood Planks + Cherry Wood Planks groves (stacks 3–4 high)
+  - Savanna: Sandstone pillars, Melon patches
+  - Jungle: Jungle Wood Planks + Sandstone Bricks ruins
+  - Desert: Sandstone Bricks pillars, Glass accent slabs on lintels
+  - Snow: Ice spikes (Ice stacked 2–4) + Ice Bricks drifts
+  - Swamp: Stone Bricks ruins half-buried in Grass Block
+  - Ocean: Sand banks + Glass "tidepool" panels behind the south rail
+  - Deep Sea: Stone Bricks + Ice Bricks abyss columns
+  - Dino: Sandstone fossil arches (two stacks + lintel) over the rails' gaps
+  - Circus: Bricks + Glass + alternating Pumpkin/Melon confetti rows
+  - Spooky: Stone Bricks + Obsidian spike clusters
+  - Volcano: Magma + Obsidian teeth, Lava pools BESIDE the rails (lane safe)
+  - Sakura: Cherry Wood Planks frames + Ice Bricks accents
+  - Robot City: Stone Bricks + Glass panel walls behind the north rail
+  - Kingdom: Sandstone Bricks towers flanking the divider arch
+  - Myth: Obsidian + Ice Bricks crystal pillars (3–5 high, tapered)
+  - Alien Planet: Obsidian monoliths + Glass shards + Ice Bricks slabs
 
 ## 4. Player plots (8 plots)
 For `i` in 0..7, plot center z = −56 + i·16 (−56, −40, −24, −8, 8, 24, 40, 56):
@@ -64,8 +86,8 @@ For `i` in 0..7, plot center z = −56 + i·16 (−56, −40, −24, −8, 8, 24
   Keep that whole rectangle furniture-free above floor level.
 - Low fence around the back/sides of the plot; front (east) open to the lane.
 
-16 players max but only 8 plots — overflow players get no plot/dummy (draft
-limit; they can still walk the lane and shoot). Raise plots to 16 later if needed.
+Servers hold **6 players** (SFA lobby size, set in code) but there are 8
+plots — deliberate headroom so a full lobby always finds a free plot.
 
 ## 5. Spawn Block
 - Exactly **one Spawn Block** (required to publish). Place it at the lobby
@@ -75,12 +97,24 @@ limit; they can still walk the lane and shoot). Raise plots to 16 later if neede
   still fail, move the Spawn Block to x = −34.
 
 ## 6. Signs
-- At plots: "Stand in the circle to train Range!"
+- At plots: "Stand in the circle to train Range!", "EQUIP BEST fills your pen",
+  "E / Right-click a pen animal to PICK UP", plus a plot number (PLOT 1…8).
 - At each zone divider: gate sign, e.g. "SNOW — 50,000 Range". The 18 gates:
   0 / 25 / 750 / 3K / 15K / 50K / 200K / 750K / 2.5M / 10M / 40M / 200M /
-  750M / 3B / 15B / 75B / 300B / 2T.
+  750M / 3B / 15B / 75B / 300B / 2T. (The code-spawned zone NPCs show the
+  same gates as floating nameplates — signs are the backup/readable layer.)
 
-## 7. What NOT to place
+## 7. Spawn plaza (the lobby read)
+Players teleport straight to their plot on join, so the plaza is mostly
+seen on respawn paths and when walking back west. Keep it simple and
+on-theme: Stone Bricks floor x −34…−24, z −14…14 at y=80, two Jungle Wood
+Planks notice pillars flanking the Spawn Block with these signs:
+- "SNIPE FOR BRAINROTS — shoot beasts in the lane, fill your pen!"
+- "Open the Shop: Guns / Dummies / Plot / Sell / Index"
+- "Blizzards freeze 3 zones — Frost Moths drop Frost Shards!"
+- "Golden Sun: half of all catches turn Gold or better!"
+
+## 8. What NOT to place
 - No beds/checkpoint blocks (code controls respawn to your plot).
 - No code-block sign loaders (Persist World breaks them on publish).
 - Keep loaders outside the spawn-reset cuboid (192,192,192) … (−192,−99,−192) — the lane fits, but the far end (x→258) is outside ±192: fine for blocks, just don't rely on chunk-paste loaders out there.

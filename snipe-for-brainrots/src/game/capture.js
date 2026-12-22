@@ -34,7 +34,13 @@ SFB.trainDummy = function (pid, slot, opts) {
   const nz = SFB.nextZone(st);
   if (nz && effBefore < nz.gate && effAfter >= nz.gate) {
     SFB.send(pid, nz.name + " unlocked! Beasts within " + SFB.fmt(nz.gate) + " Range are in reach.", "#FACC15");
-    SFB.sound(pid, "exp_levelup", 1);
+    SFB.sound(pid, "levelup", 1);
+    const pen = SFB.cfg.pens[slot];
+    if (pen) {
+      SFB.fx(pen.dummy, "whiteFirecrackerSmall");
+      SFB.fxBurst(pen.dummy, "glint", nz.tint, 28);
+    }
+    if (SFB.sayDialogue) SFB.sayDialogue(pid, nz.name + " is now in reach — " + SFB.fmt(nz.gate) + " Range!", "NEW AREA", nz.tint);
   }
   if (SFB.tickCount % 5 === 0) SFB.saveState(pid);
   if (SFB.checkQuests) SFB.checkQuests(pid, st);
@@ -57,12 +63,14 @@ SFB.doCapture = function (pid, beast) {
   const st = SFB.loadState(pid);
   const gun = SFB.gunById(st.gunId);
   const dice = SFB.rngCore.diceRoll(gun);
-  let luck = dice.product;
+  const luck = dice.product; // gun Luck (still drives Mystery conversion)
   let luckyNote = "";
+  let useLucky = false;
   if ((st.luckySnipes || 0) > 0) {
+    // SFA Lucky Snipe: fixed tables guaranteeing >=Gold and >=Huge.
     st.luckySnipes--;
-    luck *= 10;
-    luckyNote = " LUCKY SNIPE x10";
+    useLucky = true;
+    luckyNote = " LUCKY SNIPE";
   }
   let species = SFB.speciesById[beast.speciesId] || SFB.pickWildSpecies(beast.zoneId);
 
@@ -77,8 +85,9 @@ SFB.doCapture = function (pid, beast) {
     if (SFB.rng() < p) { species = mystery; isMystery = true; }
   }
 
-  const size = SFB.rngCore.sizeRoll(luck);
-  const mutation = SFB.rngCore.mutationRoll(luck, SFB.rng, SFB.goldenSunActive());
+  const size = useLucky ? SFB.rngCore.luckySizeRoll() : SFB.rngCore.sizeRoll(luck);
+  const mutation = useLucky ? SFB.rngCore.luckyMutationRoll()
+    : SFB.rngCore.mutationRoll(luck, SFB.rng, SFB.goldenSunActive());
   const inst = {
     uid: "i" + (++SFB.uid) + "_" + SFB.now(),
     speciesId: species.id, sizeId: size.id, mutationId: mutation.id,
@@ -123,10 +132,37 @@ SFB.doCapture = function (pid, beast) {
     (isMystery ? " MYSTERY!" : "") + (luckyNote ? " [LUCKY SNIPE]" : "") +
     (stored ? " (backpack — Equip Best places it)" : ""), SFB.rarityColor(species.rarity));
   const rareTier = ["Secret", "Ancient", "Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
-  SFB.sound(pid, rareTier ? "magicAccent1" : "exp_collect", 1);
+  const divineTier = ["Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
+  const bigMoment = divineTier || size.id === "TITANIC" || mutation.id === "FROST";
+  // --- catch celebration FX ---
+  const catchPos = SFB.safe("getPosition", () => api.getPosition(beast.mobId), null) ||
+    SFB.bandTarget(SFB.zoneById(beast.zoneId), beast.laneZ);
+  SFB.fx(catchPos, "mobCatch");
+  if (mutation.id !== "NONE" || size.mult >= 5) {
+    SFB.fxBurst(catchPos, "glint", mutation.tint || SFB.rarityColor(species.rarity),
+      bigMoment ? 48 : 26);
+  }
+  if (bigMoment) {
+    const fc = {
+      NONE: "defaultFirecrackerLarge", SILVER: "lightGrayFirecrackerLarge",
+      GOLD: "yellowFirecrackerLarge", RUBY: "redFirecrackerLarge",
+      RAINBOW: "magentaFirecrackerLarge", FROST: "lightBlueFirecrackerLarge",
+    }[mutation.id] || "defaultFirecrackerLarge";
+    SFB.fx(catchPos, fc);
+    SFB.sound(pid, "Epic1", 1);
+  } else if (rareTier || mutation.id === "RAINBOW") {
+    SFB.sound(pid, "Epic2", 1);
+  } else if (mutation.id !== "NONE") {
+    SFB.sound(pid, "magicAccent2", 1);
+  } else {
+    SFB.sound(pid, "exp_collect", 1);
+  }
   if (isMystery) {
     const pname = SFB.safe("getEntityName", () => api.getEntityName(pid), "Someone");
     SFB.broadcast("MYSTERY! " + pname + " caught " + species.name + " [" + SFB.fmtChance(species.odds) + "]!", "#FFE066");
+  } else if (bigMoment) {
+    const pname = SFB.safe("getEntityName", () => api.getEntityName(pid), "Someone");
+    SFB.broadcast(pname + " caught " + mutTxt + sizeTxt + species.name + " — $" + SFB.fmt$(inc) + "/s!", "#FFE066");
   }
   SFB.checkQuests(pid, st);
   SFB.saveState(pid);
@@ -174,8 +210,10 @@ SFB.handleKilledMob = function (pid, mobId) {
     const drop = SFB.mothDrop(moth.variant);
     st.frostShards = (st.frostShards || 0) + drop;
     const v = SFB.MOTH_VARIANTS[moth.variant] || SFB.MOTH_VARIANTS.NORMAL;
+    const mothPos = SFB.safe("getPosition", () => api.getPosition(mobId), null);
+    if (mothPos) SFB.fxBurst(mothPos, "glint", v.tint || "#BFEFFF", moth.variant === "NORMAL" ? 16 : 30);
     SFB.send(pid, "+" + drop.toLocaleString() + " Frost Shards (" + v.label + "Frost Moth) - total " + st.frostShards.toLocaleString() + ".", "#BFEFFF");
-    SFB.sound(pid, "exp_collect", 1);
+    SFB.sound(pid, "coinsDrop", moth.variant === "RAINBOW" ? 1.5 : 1.1);
     SFB.saveState(pid);
     if (SFB.renderShopForPlayer) SFB.renderShopForPlayer(pid);
     if (SFB.updateHud) SFB.updateHud(pid);

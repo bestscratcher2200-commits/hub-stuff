@@ -17,13 +17,16 @@ SFB.goldenSunActive = function () {
   return SFB.tickCount < SFB._goldenSunUntilTick;
 };
 
-SFB.setBeastNameTag = function (mobId, text, color) {
+SFB.setBeastNameTag = function (mobId, text, color, subtitle) {
   SFB.safe("nameTag", () => {
     if (SFB.hasApi("setTargetedPlayerSettingForEveryone")) {
-      api.setTargetedPlayerSettingForEveryone(mobId, "nameTagInfo", {
+      const info = {
         content: [{ str: text, style: { color: color || "#FFFFFF", fontWeight: "bold" } }],
+        border: { colour: color || "#FFFFFF", style: "glow", applyTo: "nametag" },
         healthbar: { display: "always" },
-      }, true);
+      };
+      if (subtitle) info.subtitle = [{ str: subtitle, style: { color: "#E5E7EB" } }];
+      api.setTargetedPlayerSettingForEveryone(mobId, "nameTagInfo", info, true);
     }
   });
 };
@@ -88,7 +91,8 @@ SFB.spawnBeast = function (zoneId, opts) {
     captured: false, bornTick: SFB.tickCount,
   };
   SFB.beasts.set(mobId, beast);
-  SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.odds) + "]", SFB.rarityColor(species.rarity));
+  SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.odds) + "]", SFB.rarityColor(species.rarity),
+    "$" + SFB.fmt$(species.baseIncome) + "/s");
   SFB.tintEntity(mobId, zone.tint);
   SFB.safe("beastWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
   return beast;
@@ -219,7 +223,8 @@ SFB.refreshPenClones = function (pid, force) {
     const mut = SFB.rngCore.mutationById(inst.mutationId);
     SFB.tintEntity(mobId, mut.tint || (sp.zone ? SFB.zoneById(sp.zone).tint : null));
     const label = (mut.id !== "NONE" ? mut.label + " " : "") + sp.name;
-    SFB.setBeastNameTag(mobId, label, mut.tint || SFB.rarityColor(sp.rarity));
+    SFB.setBeastNameTag(mobId, label, mut.tint || SFB.rarityColor(sp.rarity),
+      "$" + SFB.fmt$(SFB.instanceIncomeDynamic(inst, bestAll)) + "/s");
     SFB.safe("cloneAi", () => api.setMobAiState(mobId, "disabled", null, { hold: true }));
   }
 };
@@ -231,21 +236,27 @@ SFB.refreshPenClones = function (pid, force) {
 SFB.moths = new Map(); // mobId -> { zoneId, variant }
 SFB._blizzardUntilTick = 0;
 SFB._blizzardZones = [];
-SFB.MOTH_VARIANTS = {
-  NORMAL: { p: 0.85, tint: "#BFEFFF", drop: [24, 60], label: "" },
-  GOLD: { p: 0.10, tint: "#FFD34D", drop: [80, 160], label: "Gold " },
-  RUBY: { p: 0.04, tint: "#F87171", drop: [180, 350], label: "Ruby " },
-  RAINBOW: { p: 0.01, tint: "#E879F9", drop: [400, 700], label: "Rainbow " },
-};
+SFB.MOTH_VARIANTS = SFB.cfg.mothVariants; // weights/mult/tint/label (config)
 SFB.blizzardActive = function () { return SFB.tickCount < SFB._blizzardUntilTick; };
+/* Base drop: weighted tier roll (24..700), then variant pay multiplier. */
 SFB.mothDrop = function (variant) {
   const v = SFB.MOTH_VARIANTS[variant] || SFB.MOTH_VARIANTS.NORMAL;
-  return v.drop[0] + Math.floor(SFB.rng() * (v.drop[1] - v.drop[0] + 1));
+  let total = 0;
+  for (const [, w] of SFB.cfg.mothDrops) total += w;
+  let r = SFB.rng() * total;
+  let tier = SFB.cfg.mothDrops[0][0];
+  for (const [shards, w] of SFB.cfg.mothDrops) {
+    r -= w;
+    if (r <= 0) { tier = shards; break; }
+  }
+  return Math.max(1, Math.round(tier * v.mult));
 };
 SFB.rollMothVariant = function () {
-  let r = SFB.rng();
+  let total = 0;
+  for (const key of Object.keys(SFB.MOTH_VARIANTS)) total += SFB.MOTH_VARIANTS[key].weight;
+  let r = SFB.rng() * total;
   for (const key of Object.keys(SFB.MOTH_VARIANTS)) {
-    r -= SFB.MOTH_VARIANTS[key].p;
+    r -= SFB.MOTH_VARIANTS[key].weight;
     if (r <= 0) return key;
   }
   return "NORMAL";
@@ -267,7 +278,7 @@ SFB.spawnMoth = function (zoneId) {
   if (mobId === null || mobId === undefined) return null;
   SFB.moths.set(mobId, { zoneId, variant });
   const v = SFB.MOTH_VARIANTS[variant];
-  SFB.setBeastNameTag(mobId, v.label + "Frost Moth", v.tint);
+  SFB.setBeastNameTag(mobId, v.label + "Frost Moth", v.tint, "drops Frost Shards");
   SFB.tintEntity(mobId, v.tint);
   SFB.safe("mothWalk", () => api.setMobAiState(mobId, "walkingToPosition", { pos: SFB.bandTarget(zone, SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)]) }, { hold: true }));
   return mobId;
@@ -296,6 +307,34 @@ SFB.startBlizzard = function () {
   const names = picked.map((id) => SFB.zoneById(id).name).join(", ");
   SFB.broadcast("A BLIZZARD freezes " + names + "! Hunt Frost Moths for Frost Shards!", "#BFEFFF");
   SFB.maintainMoths(true);
+  for (const id of picked) {
+    const zone = SFB.zoneById(id);
+    for (let k = 0; k < 2; k++) {
+      SFB.fxBurst(SFB.bandTarget(zone, SFB.cfg.lanes[k % SFB.cfg.lanes.length]), "snowflake", "#BFEFFF", 36);
+    }
+  }
+};
+
+/* --- zone entrance signs: one stationary NPC per zone band (from Forest
+ * on; Farm is the obvious start). Name + Range gate as subtitle. Spawned
+ * once, north side of the lane (z=-16) clear of lanes and plots. --- */
+SFB._zoneSignsSpawned = false;
+SFB.ensureZoneSigns = function () {
+  if (SFB._zoneSignsSpawned) return;
+  SFB._zoneSignsSpawned = true;
+  if (!SFB.hasApi("attemptSpawnMob")) return;
+  for (const zone of SFB.cfg.zones) {
+    if (zone.idx === 0) continue;
+    const at = [zone.x0 + 2, SFB.cfg.entY, -16];
+    const mobId = SFB.safe("zoneSign", () => api.attemptSpawnMob("NPC", at[0], at[1], at[2], {
+      playSoundOnSpawn: false,
+      physicsOpts: { width: 1, height: 2, collidesEntities: false },
+    }), null);
+    if (mobId === null || mobId === undefined) continue;
+    SFB.safe("zoneSignAi", () => api.setMobAiState(mobId, "disabled", null, { hold: true }));
+    SFB.setBeastNameTag(mobId, zone.name, zone.tint,
+      zone.gate > 0 ? SFB.fmt(zone.gate) + " Range to reach" : "starting area");
+  }
 };
 SFB.endBlizzard = function () {
   for (const mobId of Array.from(SFB.moths.keys())) {
