@@ -16,7 +16,7 @@ the C0NVICT `onPlayerDamagingMob` hook, and Tsunami's carrier-NPC movement.
 
 1. Build the lane from **MAP-BUILD.md** (coordinates in `src/config.js`).
 2. Sandbox: `node tools/build.mjs` → paste `world-code.js` into **World Code**
-   (F8) in your draft world → run.
+   (F8) in your draft world → run. (~51k chars — well under the 512k budget.)
 3. Verify (mock tests): `node tools/build.mjs && node tools/test.mjs`.
 4. Live-check the Phase 0 items below in your draft world, then publish.
 
@@ -66,6 +66,13 @@ Sell Brainrots) mirrors the same actions.
 - [ ] Category: **Simulator**. Name e.g. `🎯Snipe For Brainrots!`
 - [ ] Thumbnail from in-game assets (lane + a golden beast), minimal text.
 - [ ] `setMaxPlayers(12, 16)` already in `worldCode.js`.
+
+## Bloxd resources
+
+- [Official World Code docs](https://bloxd.io/docs) — the API authority. Key pages for this game: [Callbacks](https://bloxd.io/docs/callbacks) · [Client options](https://bloxd.io/docs/client-options) · [Mesh entities](https://bloxd.io/docs/mesh-entities) · [Particles](https://bloxd.io/docs/particles) · [Item names](https://bloxd.io/docs/item-names) · [Block names](https://bloxd.io/docs/block-names) · [Project schematics](https://bloxd.io/docs/how-to-project-schematics) · [Changelog](https://bloxd.io/docs/changelog). Source reference: [Bloxdy/code-api](https://github.com/Bloxdy/code-api).
+- [MeshForge](https://mesh-forge.web.app/) — community model/NPC tool (phase-2 custom brainrot meshes).
+- [Bloxd Tools](https://bloxdtools.pages.dev/) — community tools site.
+- Full link index (docs family, Bloxdhub Studio tools, schematic/image converters, animation tools): [references/user-supplied/Tool Websites and Game JS Links.md](../references/user-supplied/Tool%20Websites%20and%20Game%20JS%20Links.md).
 
 ## Structure
 
