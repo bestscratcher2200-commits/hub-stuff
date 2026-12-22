@@ -1,5 +1,12 @@
 # Snipe for Brainrots — map build instructions
 
+> **AUTO-BUILT (2026-12-22 fix):** `world-code.js` now places this entire
+> layout itself on first tick (`SFB.ensureWorldBuilt` in `src/game/beasts.js`)
+> — floors, rails, arches, plots, plaza. This file remains the reference spec
+> the code builds from. In an empty draft world just paste the code and wait
+> ~10 ticks; do NOT hand-build (you'd be doubling placements).
+
+
 The code expects this exact layout (all coordinates match `src/config.js`).
 Build it in a Creative/Worlds draft world with commands or the Better World
 Edit cube tool, then paste `world-code.js` into World Code and test.

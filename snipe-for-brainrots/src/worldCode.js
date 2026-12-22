@@ -233,6 +233,8 @@ onPlayerChat = (pid, message) => {
 tick = () => {
   SFB.tickCount++;
   try {
+    if (SFB.ensureWorldBuilt) SFB.ensureWorldBuilt(); // self-building map (queued once)
+    if (SFB.stepWorldBuild) SFB.stepWorldBuild(); // place ~80 rects/tick until done
     if (SFB.ensureZoneSigns) SFB.ensureZoneSigns(); // once (flag-guarded)
     if (SFB.ensurePlazaNpcs) SFB.ensurePlazaNpcs(); // once (flag-guarded)
     SFB.sampleBeasts();

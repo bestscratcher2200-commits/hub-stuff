@@ -10,9 +10,11 @@ Blizzard events, Frost Shard machine. Servers hold 6 players, like SFA.
 
 ## Play it
 
-1. Build the lane from **MAP-BUILD.md** (coordinates in `src/config.js`).
-2. Sandbox: `node tools/build.mjs` → paste `world-code.js` into **World Code**
-   (F8) in your draft world → run. (~104k chars — well under the 512k budget.)
+1. Sandbox: `node tools/build.mjs` → paste `world-code.js` into **World Code**
+   (F8) in your draft world → run. **The map builds itself** on first tick
+   (zone floors, lane rails/arches, 8 plots, plaza — spec in MAP-BUILD.md);
+   give it ~10 ticks, then take a walk down the lane. Joining teleports you
+   to your plot. (~138k chars — well under the 512k budget.)
 3. Verify (mock tests): `node tools/build.mjs && node tools/test.mjs`.
 4. Live-check the Phase 0 items below, then publish (listing copy + final
    checklist in **PUBLISH.md**, build recipes in **MAP-BUILD.md**).

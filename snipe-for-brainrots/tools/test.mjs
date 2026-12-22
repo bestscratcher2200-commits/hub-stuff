@@ -35,6 +35,7 @@ const camDirs = [];
 const db = new Map();
 let shopCalls = 0;
 const spawned = [];
+const placedRects = []; // setBlockRect calls {a, b, name}
 globalThis.api = {
   setMaxPlayers: () => {},
   isUsingCustomGameTexturePack: () => mockPackOk,
@@ -57,6 +58,8 @@ globalThis.api = {
   setMobAiState: () => {},
   setTargetedPlayerSettingForEveryone: () => {},
   setLifeformScale: () => {},
+  setBlockRect: (a, b, name) => placedRects.push({ a, b, name }),
+  setBlock: () => {},
   deleteEntity: (id) => positions.delete(id),
   setCameraDirection: (pid, dir) => camDirs.push({ pid, dir }),
 };
@@ -525,6 +528,35 @@ console.log("[texture pack force + HUD compass/rightinfo]");
   SFB.ensurePlazaNpcs();
   check("plaza NPC stations spawn (3)", SFB.plazaNpcs.size === 3);
   check("plaza NPC bounty action runs clean", (() => { try { SFB.plazaNpcAction("p1", "bounty"); return true; } catch { return false; } })());
+}
+
+
+// --- self-building world: code places the whole map (no manual build) ---
+{
+  const r0 = placedRects.length;
+  SFB._worldBuildQueued = false;
+  SFB._buildQueue.length = 0;
+  SFB.ensureWorldBuilt();
+  check("world build queues rect fills", SFB._buildQueue.length > 100);
+  for (let i = 0; i < 60 && SFB._buildQueue.length; i++) SFB.stepWorldBuild();
+  check("world build queue drains", SFB._buildQueue.length === 0);
+  const rects = placedRects.slice(r0);
+  const has = (x1, y, z1, x2, z2, name) => rects.some((r) =>
+    r.a[0] === x1 && r.a[1] === y && r.a[2] === z1 && r.b[0] === x2 && r.b[2] === z2 &&
+    (name === undefined || r.name === name));
+  check("bedrock safety net at y=60", has(-34, 60, -70, 268, 70));
+  check("underlayer at y=79 Stone", has(-34, 79, -70, 268, 70, "Stone"));
+  check("farm floor Grass Block x6..19", has(6, 80, -24, 19, 24, "Grass Block"));
+  check("snow floor Snow x76..89", has(76, 80, -24, 89, 24, "Snow"));
+  check("alien floor Obsidian x244..257", has(244, 80, -24, 257, 24, "Obsidian"));
+  check("lane strips Stone Bricks in farm", has(6, 80, -1, 19, 1, "Stone Bricks"));
+  check("plot 0 platform Grass x-24..-8 z-63..-49", has(-24, 80, -63, -8, -49, "Grass Block"));
+  check("training circle ring y81 around dummy", has(-19, 81, -58, -15, -58, "Stone Bricks"));
+  check("plaza floor Stone Bricks x-34..-24", has(-34, 80, -14, -24, 14, "Stone Bricks"));
+  check("snow arch lintel at y85 spans rails", has(76, 85, -13, 76, 13));
+  check("lane rail y81 at z=13 with divider gap", has(8, 81, 13, 18, 13, "Stone Bricks"));
+  SFB.ensureWorldBuilt();
+  check("world build is idempotent (queued once)", SFB._buildQueue.length === 0);
 }
 
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");

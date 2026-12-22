@@ -1473,6 +1473,117 @@ SFB.ensureZoneSigns = function () {
       zone.gate > 0 ? SFB.fmt(zone.gate) + " Range to reach" : "starting area");
   }
 };
+/* --- self-building world -------------------------------------------------
+ * The map builds itself on first tick (MAP-BUILD.md is now the reference
+ * spec, not a manual task): bedrock safety net, underlayer, 18 zone floors
+ * with lane strips + divider accents, lane rails with walking gaps at the
+ * arches, entrance arches, zone-greeter plinths, 8 plot platforms (floor
+ * plate, training-circle ring, corner posts, back fence), the spawn plaza
+ * and the plot-to-lane corridor. Rects are queued and placed across ticks
+ * (setBlockRect bulk fills), idempotent per session. Every rect carries a
+ * fallback block-name list (all names from MAP-BUILD's verified table) so
+ * one wrong name never leaves a hole in the floor. */
+SFB._buildQueue = [];
+SFB._worldBuildQueued = false;
+SFB.ZONE_FLOOR_BLOCKS = {
+  farm: ["Grass Block"], forest: ["Grass Block"], savanna: ["Sand"],
+  jungle: ["Grass Block"], desert: ["Sand", "Sandstone"],
+  snow: ["Snow", "Packed Snow", "Ice"], swamp: ["Grass Block"],
+  ocean: ["Sand"], deepsea: ["Stone Bricks"], dino: ["Sandstone"],
+  circus: ["Grass Block"], spooky: ["Stone Bricks"],
+  volcano: ["Magma Block", "Magma", "Obsidian"], sakura: ["Grass Block"],
+  robotcity: ["Stone Bricks"], kingdom: ["Sandstone"],
+  myth: ["Obsidian"], alien: ["Obsidian"],
+};
+SFB.ZONE_ACCENT_BLOCKS = {
+  farm: ["Pumpkin", "Grass Block"],
+  forest: ["Cherry Wood Planks", "Jungle Wood Planks", "Grass Block"],
+  savanna: ["Sandstone"], jungle: ["Jungle Wood Planks", "Sandstone Bricks"],
+  desert: ["Sandstone Bricks", "Sandstone"], snow: ["Ice", "Packed Snow"],
+  swamp: ["Stone Bricks"], ocean: ["Glass", "Sand"],
+  deepsea: ["Ice Bricks", "Stone Bricks"], dino: ["Sandstone"],
+  circus: ["Bricks", "Pumpkin"], spooky: ["Obsidian", "Stone Bricks"],
+  volcano: ["Magma Block", "Obsidian"], sakura: ["Cherry Wood Planks", "Ice Bricks"],
+  robotcity: ["Glass", "Stone Bricks"], kingdom: ["Sandstone Bricks", "Sandstone"],
+  myth: ["Obsidian", "Ice Bricks"], alien: ["Obsidian", "Glass"],
+};
+SFB._rect = function (x1, y, z1, x2, y2, z2, names) {
+  SFB._buildQueue.push({ x1, y, z1, x2, y2, z2, names: Array.isArray(names) ? names : [names] });
+};
+SFB._placeRect = function (r) {
+  for (const name of r.names) {
+    const res = SFB.safe("buildRect", () => {
+      if (SFB.hasApi("setBlockRect")) {
+        api.setBlockRect([r.x1, r.y, r.z1], [r.x2, r.y2, r.z2], name);
+      } else if (SFB.hasApi("setBlock")) {
+        for (let x = r.x1; x <= r.x2; x++)
+          for (let yy = r.y; yy <= r.y2; yy++)
+            for (let z = r.z1; z <= r.z2; z++) api.setBlock(x, yy, z, name);
+      } else return null;
+      return true;
+    }, null);
+    if (res === true) return true;
+  }
+  return false;
+};
+SFB.ensureWorldBuilt = function () {
+  if (SFB._worldBuildQueued) return;
+  SFB._worldBuildQueued = true;
+  const R = SFB._rect;
+  const Y = 80; // floor block layer (entities stand at entY 81.5)
+  const plank = ["Jungle Wood Planks", "Oak Planks", "Stone Bricks"];
+  // Safety net + underlayer across the whole footprint (no void edges).
+  R(-34, 60, -70, 268, 60, 70, ["Bedrock"]);
+  R(-34, Y - 1, -70, 268, Y - 1, 70, ["Stone"]);
+  // Zone floors, lane strips, divider accent strips.
+  for (const z of SFB.cfg.zones) {
+    R(z.x0, Y, -24, z.x1 - 1, Y, 24, SFB.ZONE_FLOOR_BLOCKS[z.id] || ["Grass Block"]);
+    for (const lz of SFB.cfg.lanes) R(z.x0, Y, lz - 1, z.x1 - 1, Y, lz + 1, ["Stone Bricks"]);
+    R(z.x0, Y, -24, z.x0, Y, 24, SFB.ZONE_ACCENT_BLOCKS[z.id] || ["Stone Bricks"]);
+  }
+  // Plot-to-lane corridor + far-east cap.
+  R(-8, Y, -24, 5, Y, 24, ["Stone Bricks"]);
+  R(258, Y, -24, 268, Y, 24, ["Obsidian"]);
+  // Lane rails: 1-high at z=±13 (y=81), walking gaps at every divider arch.
+  for (let i = 0; i < SFB.cfg.zones.length; i++) {
+    const z = SFB.cfg.zones[i];
+    const xEnd = i + 1 < SFB.cfg.zones.length ? SFB.cfg.zones[i + 1].x0 - 2 : z.x1 - 1;
+    for (const rz of [-13, 13]) R(z.x0 + 2, Y + 1, rz, xEnd, Y + 1, rz, ["Stone Bricks"]);
+  }
+  // Entrance arches at dividers + zone-greeter plinths (NPCs at z=-16).
+  for (let i = 1; i < SFB.cfg.zones.length; i++) {
+    const z = SFB.cfg.zones[i];
+    const accent = SFB.ZONE_ACCENT_BLOCKS[z.id] || plank;
+    R(z.x0, Y + 1, -13, z.x0, Y + 5, -13, accent);
+    R(z.x0, Y + 1, 13, z.x0, Y + 5, 13, accent);
+    R(z.x0, Y + 5, -13, z.x0, Y + 5, 13, accent);
+    R(z.x0 + 1, Y + 1, -17, z.x0 + 3, Y + 1, -15, ["Stone Bricks"]);
+  }
+  // Player plots: platform, floor plate, training-circle ring, back fence,
+  // corner posts. Front (east) stays open to the lane.
+  for (const pen of SFB.cfg.pens) {
+    const zc = pen.z;
+    R(-24, Y, zc - 7, -8, Y, zc + 7, ["Grass Block"]);
+    R(-24, Y + 1, zc - 7, -8, Y + 1, zc + 7, plank);
+    // Training-circle outline at y=81 around dummy block (-17, zc).
+    R(-19, Y + 1, zc - 2, -15, Y + 1, zc - 2, ["Stone Bricks"]);
+    R(-19, Y + 1, zc + 2, -15, Y + 1, zc + 2, ["Stone Bricks"]);
+    R(-19, Y + 1, zc - 2, -19, Y + 1, zc + 2, ["Stone Bricks"]);
+    R(-15, Y + 1, zc - 2, -15, Y + 1, zc + 2, ["Stone Bricks"]);
+    R(-24, Y + 1, zc - 7, -24, Y + 1, zc + 7, ["Stone Bricks"]); // back fence
+    for (const [cx, cz] of [[-24, zc - 7], [-24, zc + 7], [-8, zc - 7], [-8, zc + 7]])
+      R(cx, Y + 1, cz, cx, Y + 3, cz, plank);
+  }
+  // Spawn plaza floor + notice pillars flanking the Spawn Block spot.
+  R(-34, Y, -14, -24, Y, 14, ["Stone Bricks"]);
+  R(-30, Y + 1, -5, -30, Y + 4, -5, plank);
+  R(-30, Y + 1, 5, -30, Y + 4, 5, plank);
+};
+SFB.stepWorldBuild = function () {
+  let n = 80;
+  while (n-- > 0 && SFB._buildQueue.length) SFB._placeRect(SFB._buildQueue.shift());
+};
+
 SFB.endBlizzard = function () {
   for (const mobId of Array.from(SFB.moths.keys())) {
     SFB.safe("despawnMoth", () => { if (SFB.hasApi("deleteEntity")) api.deleteEntity(mobId); });
@@ -2613,6 +2724,8 @@ onPlayerChat = (pid, message) => {
 tick = () => {
   SFB.tickCount++;
   try {
+    if (SFB.ensureWorldBuilt) SFB.ensureWorldBuilt(); // self-building map (queued once)
+    if (SFB.stepWorldBuild) SFB.stepWorldBuild(); // place ~80 rects/tick until done
     if (SFB.ensureZoneSigns) SFB.ensureZoneSigns(); // once (flag-guarded)
     if (SFB.ensurePlazaNpcs) SFB.ensurePlazaNpcs(); // once (flag-guarded)
     SFB.sampleBeasts();
