@@ -12,9 +12,9 @@ The file's Workshop section says its earlier review used descriptions/comments a
 
 ## Independent check and correction to this repository
 
-Checked [`MESH_ENTITY_DOCS.md` at Bloxdy/code-api commit e2c21ac77c5a7dae61b4fcf644092311b8611f0f](https://github.com/Bloxdy/code-api/blob/e2c21ac77c5a7dae61b4fcf644092311b8611f0f/MESH_ENTITY_DOCS.md), dated 2026-12-18. It documents `Box` dimensions and `diffuseColor` as a numeric RGB array; its red-box example uses `[255, 0, 0]`. The prior Mesh Maker generator incorrectly emitted `color` as a hex string. It now emits `diffuseColor` with RGB byte values. The file's API snapshot also documents a nullable result from `attemptCreateMeshEntity`, which supports checking for failed creation and cleaning up owned IDs.
+Checked [`MESH_ENTITY_DOCS.md` at Bloxdy/code-api commit e2c21ac77c5a7dae61b4fcf644092311b8611f0f](https://github.com/Bloxdy/code-api/blob/e2c21ac77c5a7dae61b4fcf644092311b8611f0f/MESH_ENTITY_DOCS.md), dated 2026-12-18. It documents `Box` dimensions and `diffuseColor` as a numeric RGB array; its red-box example uses `[255, 0, 0]`. Our former Mesh Maker prototype initially emitted `color` as a hex string; it was corrected to use `diffuseColor` with RGB byte values before the prototype was removed. The file's API snapshot also documents a nullable result from `attemptCreateMeshEntity`, which supports checking for failed creation and cleaning up owned IDs.
 
-`node --test tools/mesh-maker/test.js` passed both tests after the correction: input validation and a mock-based generation/rollback check, including RGB output. This is **not** a browser integration test or a Bloxd runtime test; it does not establish that generated meshes render or that their placement matches the preview. Texture, rotation, and production-ready compatibility remain unimplemented or unverified.
+The now-removed prototype’s local tests passed both checks after the correction: input validation and a mock-based generation/rollback check, including RGB output. This is **not** a browser integration test or a Bloxd runtime test; it does not establish that generated meshes render or that their placement matches the preview. Texture, rotation, and production-ready compatibility remain unimplemented or unverified.
 
 ## Workshop transfer and browser constraint
 

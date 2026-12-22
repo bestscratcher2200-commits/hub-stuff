@@ -1,12 +1,14 @@
 # Hub Stuff
 
-A starting point for a Bloxdhub workshop and tools collection. **This is not a complete mirror:** no workshop files or Bloxdhub tool source have been transferred or tested yet. An independent [Mesh Maker prototype](tools/mesh-maker/README.md) is included.
+A starting point for a Bloxdhub workshop and tools collection. **This is not a complete mirror:** no workshop files or Bloxdhub tool source have been transferred or tested yet.
 
 - [Shader pack imports](shader-packs/Souls-equal/README.md) and [mesh collection](meshes/README.md)
 - [GitHub repository collection and inventory](github-repositories/README.md)
 - [Workshop folders and sample index](workshop/README.md)
 - [Bloxdhub tools directory](tools/README.md)
 - [Supplied AI Trainer and scoped analysis](references/README.md)
+- [User-supplied catalog and tool links](references/user-supplied/README.md)
+- [User's own games and projects](user-projects/README.md)
 
 ## Current limitations
 
