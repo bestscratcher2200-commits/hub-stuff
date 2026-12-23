@@ -939,9 +939,9 @@ SFB.moneyBoostActive = function (st) { return (st.moneyBoostUntil || 0) > SFB.no
  * setting; Leaderboard mesh entities in the plaza rank them. Board keys
  * must match between the values object and the mesh `leaderboard` opt. */
 SFB.LB_BOARDS = [
-  { key: "luckiestCatch", title: "LUCKIEST CATCH", label: "Best catch", cx: -32 },
-  { key: "topMoney", title: "TOP MONEY", label: "$ earned", cx: -28 },
-  { key: "mostAnimals", title: "MOST ANIMALS", label: "caught", cx: -24 },
+  { key: "mostAnimals", title: "MOST ANIMALS", label: "caught", cx: -19 },
+  { key: "topMoney", title: "TOP MONEY", label: "$ earned", cx: -15 },
+  { key: "luckiestCatch", title: "LUCKIEST CATCH", label: "Best catch", cx: -11 },
 ];
 SFB.syncLeaderboardValues = function (pid) {
   const st = SFB.loadState(pid);
@@ -2147,7 +2147,7 @@ SFB.ensureWorldBuilt = function () {
     R(z.x0, Y, -24, z.x1 - 1, Y, 24, fl);
     R(z.x0, Y, -24, z.x1 - 1, Y, -14, ac); // accent aprons beside the rails
     R(z.x0, Y, 14, z.x1 - 1, Y, 24, ac);
-    for (const lz of SFB.cfg.lanes) R(z.x0, Y, lz - 1, z.x1 - 1, Y, lz + 1, laneGreen); // green shooting lane (SFA map guide)
+    R(z.x0, Y, -12, z.x1 - 1, Y, 12, laneGreen); // SFA chute floor: continuous vivid green between the walls (frames)
     R(z.x0, Y, -24, z.x0, Y, 24, ac); // divider accent strip
     // 2-high rails with accent caps; walking gap at each arch (x0..x0+1)
     const xEnd = i + 1 < SFB.cfg.zones.length ? SFB.cfg.zones[i + 1].x0 - 2 : z.x1 - 1;
@@ -2164,6 +2164,17 @@ SFB.ensureWorldBuilt = function () {
   R(-24, Y, 0, 5, Y, 0, ["Orange Concrete"]);
   R(-8, Y, -1, 5, Y, 1, ["Orange Concrete"]);
   for (let gx = -21; gx <= 5; gx += 6) R(gx, Y, 0, gx, Y, 0, ["Glow Lamp"]);
+  // --- SFA lane enclosure (frames): tall brown stud walls with grass caps
+  // run the whole chute; white lines edge the lane; a white stripe at each
+  // zone boundary marks distance; raised sniping ledge at the lane head. ---
+  for (const wz of [-13, 13]) {
+    R(2, Y + 1, wz, 271, Y + 5, wz, ["Dirt", "Rocky Dirt"]);
+    R(2, Y + 6, wz, 271, Y + 6, wz, ["Grass Block"]);
+  }
+  R(2, Y, -11, 271, Y, -11, ["White Concrete"]);
+  R(2, Y, 11, 271, Y, 11, ["White Concrete"]);
+  for (const z of SFB.cfg.zones) R(z.x0, Y, -12, z.x0, Y, 12, ["White Concrete"]); // distance stripe per zone
+  R(-2, Y + 1, -12, 5, Y + 1, 12, ["Smooth Stone"]); // sniping ledge at the lane head
   R(258, Y, -24, 268, Y, 24, ["Obsidian"]);
   // --- background framed bays behind both rails (castle/bridge lesson:
   // paired pillars + lintel with open voids between bays, varied heights;
@@ -2186,7 +2197,7 @@ SFB.ensureWorldBuilt = function () {
     }
   }
   // --- entrance arches at dividers + zone-greeter plinths (NPCs at z=-16) ---
-  for (let i = 1; i < SFB.cfg.zones.length; i++) {
+  for (let i = 0; i < SFB.cfg.zones.length; i++) {
     const z = SFB.cfg.zones[i];
     const ac = SFB.ZONE_ACCENT_BLOCKS[z.id] || plank;
     for (const pz of [-13, 13]) {
@@ -2243,21 +2254,10 @@ SFB.ensureWorldBuilt = function () {
       R(cx, Y + 6, cz, cx, Y + 6, cz, brick);
     }
   }
-  // --- spawn plaza: bordered floor, medallion, lamps, notice pillars ---
-  R(-34, Y, -14, -24, Y, 14, laneGreen); // hub floor: vivid green (SFA screenshots)
-  R(-34, Y, -14, -24, Y, -14, brick);
-  R(-34, Y, 14, -24, Y, 14, brick);
-  R(-34, Y, -14, -34, Y, 14, brick);
-  R(-24, Y, -14, -24, Y, 14, brick);
-  R(-31, Y, -2, -27, Y, 2, brick); // medallion
-  for (const [lx, lz] of [[-33, -12], [-25, -12], [-33, 12], [-25, 12]]) {
-    R(lx, Y + 1, lz, lx, Y + 4, lz, stone);
-    R(lx, Y + 5, lz, lx, Y + 5, lz, pumpk);
-  }
-  R(-30, Y + 1, -5, -30, Y + 6, -5, plank);
-  R(-30, Y + 1, 5, -30, Y + 6, 5, plank);
-  R(-30, Y + 7, -5, -30, Y + 7, -5, brick);
-  R(-30, Y + 7, 5, -30, Y + 7, 5, brick);
+  // --- spawn plaza: plain grass like the SFA hub frames (no stone floor,
+  // borders or medallion; orange path + shop pad do the marking) ---
+  R(-34, Y, -14, -24, Y, 14, ["Grass Block"]);
+  // (plaza lamp/notice pillars removed: SFA hub is open grass)
   SFB._buildFeatures(); // pads, zone landmarks, dressing (second pass)
 };
 
@@ -2715,6 +2715,7 @@ SFB._buildFeatures = function () {
     slab(-8, zc - 7, -8, zc - 2, Y + 2, fence);
     slab(-8, zc + 2, -8, zc + 7, Y + 2, fence);
     col(-8, zc, Y + 2, Y + 2, [fence[0].replace("Fence", "Fence Gate")]); // species-matched gate in the east gap (all 11 wood gates exist)
+    col(-7, zc - 2, Y + 2, Y + 3, ["Maple Log", "Jungle Log"]); col(-7, zc - 2, Y + 4, Y + 4, ["Blue Wool"]); // paw-print capacity sign by the gate (SFA plot sign)
     for (const [px, pz] of [[-20, zc - 3], [-14, zc - 3], [-20, zc + 3], [-14, zc + 3]]) {
       col(px, pz, Y + 2, Y + 3, ["Maple Log", "Jungle Log"]); // training shrine posts
       col(px, pz, Y + 4, Y + 4, ["Lantern", "Jack o'Lantern", "Pumpkin"]);
@@ -2737,21 +2738,22 @@ SFB._buildFeatures = function () {
     }
     slab(-22, zc - 5, -19, zc - 5, Y + 2, ["Maple Wood Planks", "Jungle Wood Planks"]); // bench back
   });
-  // Four-arm hub plan: octagonal inlay rings flush in the plaza floor around
-  // the fountain, with plank spokes north to the Gun Shop and south to the
-  // leaderboards (centre-and-axes lesson from the library/spawn builds).
-  for (let dx = -6; dx <= 6; dx++) for (let dz = -6; dz <= 6; dz++) {
-    const d2 = dx * dx + dz * dz;
-    if (d2 >= 32 && d2 <= 40) col(-27 + dx, dz, Y, Y, ["Stone Bricks"]);
-    else if (d2 >= 20 && d2 <= 26) col(-27 + dx, dz, Y, Y, ["Bricks"]);
-  }
-  slab(-28, -8, -26, -4, Y, ["Maple Wood Planks", "Jungle Wood Planks"]); // north spoke to Gun Shop
-  slab(-28, 4, -26, 12, Y, ["Maple Wood Planks", "Jungle Wood Planks"]); // south spoke to boards
-  // Plaza fountain: exact build 20 (owner's fountain, 1:1 from
-  // .bloxdschem -- tiered spire on a round basin). The procedural basin,
-  // rim, carpet runners and benches are gone: they sat inside its
-  // footprint and would have poked through the exact geometry.
-  SFB._placeExact('20', -35, Y + 1, -8);
+  // SFA hub dressing (frames): free-standing wooden training dummies on
+  // the open grass (pedestal bases, dark eyes) and the white dashed
+  // interact square in front of the shop counter. No fountain/octagon:
+  // the SFA hub floor is plain grass.
+  const dummyFigure = (dx, dz) => {
+    slab(dx - 1, dz - 1, dx + 1, dz + 1, Y + 1, ["Maple Wood Planks", "Jungle Wood Planks"]); // pedestal base
+    col(dx, dz, Y + 2, Y + 3, ["Jungle Wood Planks", "Maple Wood Planks"]); // body
+    box(dx - 1, Y + 4, dz, dx + 1, Y + 5, dz, ["Jungle Wood Planks", "Maple Wood Planks"]); // shoulders/arms row
+    box(dx - 1, Y + 6, dz, dx + 1, Y + 6, dz, ["Jungle Wood Planks"]); // head row
+    col(dx - 1, dz, Y + 6, Y + 6, ["Black Wool"]); col(dx + 1, dz, Y + 6, Y + 6, ["Black Wool"]); // dark eyes
+    col(dx, dz, Y + 7, Y + 7, ["Pumpkin"]); // cap
+  };
+  dummyFigure(-26, -2); dummyFigure(-20, 2); dummyFigure(-29, 6);
+  for (let wx = -29; wx <= -25; wx += 2) col(wx, -8, Y + 1, Y + 1, ["White Concrete"]); // back dashes (z=-9 row is the stall platform)
+  col(-30, -7, Y + 1, Y + 1, ["White Concrete"]); col(-25, -7, Y + 1, Y + 1, ["White Concrete"]); // sides
+  col(-30, -6, Y + 1, Y + 1, ["White Concrete"]); col(-25, -6, Y + 1, Y + 1, ["White Concrete"]); // front corners (machine fills mid-front)
   // Terraced dirt cliffs behind the hub (SFA hub screenshots: stepped voxel
   // dirt walls with grass caps enclose the plaza/plots area).
   for (const s of [-1, 1]) {
@@ -2764,6 +2766,15 @@ SFB._buildFeatures = function () {
         col(tx, jz, Y + h + 1, Y + h + 1, ["Grass Slab"]); // soft half-block terrace lip
       }
     }
+  }
+  // Big green block hills behind the hub (SFA frames: sheer bright-green
+  // voxel cliffs tower over the shop/boards, brown dirt faces below).
+  // Kept west of the pens (x -34..-25) so plot strips stay clear.
+  for (const s of [-1, 1]) {
+    const za = (a, b) => (s < 0 ? [-b, -a] : [a, b]);
+    let r = za(17, 21); R(-34, Y + 1, r[0], -25, Y + 4, r[1], ["Dirt", "Rocky Dirt"]);
+    r = za(22, 27); R(-34, Y + 5, r[0], -25, Y + 8, r[1], ["Grass Block"]);
+    r = za(28, 34); R(-34, Y + 9, r[0], -25, Y + 12, r[1], ["Grass Block"]);
   }
   // Framing twee-style trees at the corridor entrance + hub west corners:
   // slender trunks with irregular layered canopies (not cloned blobs).
@@ -2784,9 +2795,10 @@ SFB._buildFeatures = function () {
   slab(-32, -11, -24, -9, Y + 4, stallBack); // counter top
   slab(-31, -12, -25, -12, Y + 5, stallWood); // shelf 1 (guns on Y+6)
   slab(-31, -12, -25, -12, Y + 7, stallWood); // shelf 2 (guns on Y+8)
+  const gunCols = ["Purple Wool", "Black Concrete", "Blue Wool", "Cyan Wool", "Black Concrete"];
   for (let gx = -30; gx <= -26; gx++) {
-    col(gx, -12, Y + 6, Y + 6, [gx % 2 ? "Black Concrete" : "Stone"]);
-    col(gx, -12, Y + 8, Y + 8, [gx % 2 ? "Stone" : "Black Concrete"]);
+    col(gx, -12, Y + 6, Y + 6, [gunCols[gx + 30]]);
+    col(gx, -12, Y + 8, Y + 8, [gunCols[(gx + 32) % 5]]);
   }
   box(-29, Y + 5, -13, -29, Y + 6, -13, ["Jungle Trapdoor"]); // trapdoor shutters in back wall
   box(-26, Y + 5, -13, -26, Y + 6, -13, ["Jungle Trapdoor"]);
@@ -2795,14 +2807,9 @@ SFB._buildFeatures = function () {
   col(-31, -12, Y + 8, Y + 8, ["Purple Wool"]); col(-25, -12, Y + 8, Y + 8, ["Blue Wool"]);
   for (let ax = -33; ax <= -23; ax++) // striped awning (green/white, SFA icon)
     slab(ax, -14, ax, -8, Y + 10, [ax % 2 === 0 ? "Green Wool" : "White Wool"]);
-  // Steep stepped roof over the stall back: plank slopes up to a ridge,
-  // gable infill at the ends, stone chimney; the striped awning stays as
-  // the front eave below it (interlocking-roof lesson from the tavern build).
-  slab(-33, -13, -23, -13, Y + 11, ["Jungle Slab"]); // back roof pitch: half-height slabs
-  slab(-33, -11, -23, -11, Y + 11, ["Maple Slab"]); // front pitch
-  slab(-32, -12, -24, -12, Y + 12, ["Pine Slab"]); // ridge slabs
-  col(-32, -12, Y + 11, Y + 11, stallBack); col(-24, -12, Y + 11, Y + 11, stallBack);
-  col(-25, -12, Y + 12, Y + 13, ["Stone Bricks"]); col(-25, -12, Y + 14, Y + 14, ["Stone Bricks Slab"]);
+  // SFA stall roof (gun-shop frame): just the flat striped awning slab
+  // above -- no pitched roof/chimney. Slim sign plank on the pegboard top.
+  box(-31, Y + 9, -13, -25, Y + 9, -13, ["Jungle Wood Planks", "Maple Wood Planks"]);
   // front sign board + gold trim under the awning lip, striped valance row
   // with the yellow ▼ arrow marker drawn over its centre, corner lanterns,
   // and supply crates/barrel flanking the stall.
@@ -2835,16 +2842,17 @@ SFB._buildFeatures = function () {
   slab(-23, -8, -21, -7, Y + 5, ["Pine Slab"]); // front pitch
   col(-20, -9, Y + 1, Y + 4, ["Maple Ladder"]); // ladder on the east face (cell east of wall)
   col(-22, -9, Y + 2, Y + 2, ["Glow Lamp"]); // interior glow through the door gap
-  // Leaderboards (SFA hub: 3 gold-framed boards — LUCKIEST CATCH purple,
-  // TOP MONEY green, MOST ANIMALS blue — along the plaza south edge.
-  // Viewer facing south sees purple/green/blue left-to-right, as in game.)
-  const boards = [[-32, "Purple Wool"], [-28, "Green Wool"], [-24, "Blue Wool"]];
+  // Leaderboards on the north back line east of the stall (SFA hub frame:
+  // MOST ANIMALS blue / TOP MONEY green / LUCKIEST CATCH purple west-to-east,
+  // tall gold-framed panels; mesh boards mount here, see ensureLeaderboards.)
+  R(-21, Y, -16, -9, Y, -16, ["Grass Block"]); // footing strip between pen fences
+  const boards = [[-19, "Blue Wool"], [-15, "Green Wool"], [-11, "Purple Wool"]];
   for (const [bcx, header] of boards) {
-    box(bcx - 1, Y + 2, 13, bcx + 1, Y + 7, 13, ["Yellow Concrete"]); // gold frame
-    box(bcx - 1, Y + 3, 13, bcx + 1, Y + 6, 13, ["Black Wool"]); // board face
-    box(bcx - 1, Y + 6, 13, bcx + 1, Y + 6, 13, [header]); // header stripe
-    slab(bcx - 1, 13, bcx + 1, 13, Y + 5, ["Light Gray Wool"]); // list rows
-    slab(bcx - 1, 13, bcx + 1, 13, Y + 3, ["Light Gray Wool"]);
+    box(bcx - 1, Y + 2, -16, bcx + 1, Y + 8, -16, ["Yellow Concrete"]); // gold frame
+    box(bcx - 1, Y + 3, -16, bcx + 1, Y + 7, -16, ["Black Wool"]); // board face
+    box(bcx - 1, Y + 7, -16, bcx + 1, Y + 7, -16, [header]); // header stripe
+    slab(bcx - 1, -16, bcx + 1, -16, Y + 5, ["Light Gray Wool"]); // list rows
+    slab(bcx - 1, -16, bcx + 1, -16, Y + 3, ["Light Gray Wool"]);
   }
   // Corridor dressing: lantern posts flanking the orange path + a path sign.
   for (const lx of [-6, 2]) for (const lz of [-3, 3]) {
@@ -2862,11 +2870,10 @@ SFB._buildFeatures = function () {
   slab(-29, -6, -27, -4, Y + 3, ["Ice"]);
   col(-28, -5, Y + 3, Y + 3, ["Glow Lamp"]);
   col(-29, -6, Y + 3, Y + 3, ["Snow"]); col(-27, -4, Y + 3, Y + 3, ["Snow"]);
-  // Exact owner set pieces (1:1 from .bloxdschem): one arch bay of the
-  // bridge build (08) as the monumental hub-to-Farm gateway on the x=6
-  // divider (arch centred on the middle lane, full 58 height), and a
-  // pair of wire cages (09) flanking the Subzero statue approach.
-  SFB._placeExact('08', -3, Y + 1, -68, { x: [5, 12], z: [54, 82] }); // pier-core band: slimmer gateway, less blank cut face
+  // Exact owner set pieces (1:1 from .bloxdschem): a pair of wire cages
+  // (09) flanking the Subzero statue approach. (The bridge-bay gateway was
+  // removed for the SFA-frame rebuild: SFA's lane is an open chute with a
+  // ledge and distance stripes, no viaduct slice across the entrance.)
   SFB._placeExact('09', 260, Y + 1, -27);
   SFB._placeExact('09', 260, Y + 1, 4);
   // Corner watchtowers with beacons (skyline anchors).
@@ -2896,10 +2903,10 @@ SFB.endBlizzard = function () {
  * at x=-34 per MAP-BUILD so these are 14+ blocks clear).
  * Interaction arrives via onPlayerAltAction -> SFB.plazaNpcAction. */
 /* --- global leaderboard boards (Bloxd native Leaderboard mesh entities,
- * mounted on the gold plaza frames; values fed by SFB.syncLeaderboardValues
- * via the lobbyLeaderboardValues setting). Facing: setEntityRotation yaw PI
- * turns the board front toward the plaza (-z); flip to 0 if a live world
- * shows the reverse. Wool/header frames stay as the fallback visual. --- */
+ * mounted on the gold north-wall frames east of the Gun Shop; values fed
+ * by SFB.syncLeaderboardValues via the lobbyLeaderboardValues setting).
+ * Facing: yaw 0 turns the board front south toward the plaza (+z); flip
+ * to PI if a live world shows the reverse. Frames stay as fallback. --- */
 SFB._leaderboardsSpawned = false;
 SFB.ensureLeaderboards = function () {
   if (SFB._leaderboardsSpawned) return;
@@ -2910,9 +2917,9 @@ SFB.ensureLeaderboards = function () {
       leaderboard: b.key, title: b.title, scoreLabel: b.label, size: 1.15, hideDist: 60,
     }, b.title), null);
     if (id === null || id === undefined) continue;
-    SFB.safe("lbPos", () => api.setPosition(id, [b.cx + 0.5, 85, 12.65]));
+    SFB.safe("lbPos", () => api.setPosition(id, [b.cx + 0.5, 86, -15.3]));
     SFB.safe("lbRot", () => {
-      if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(id, 0, Math.PI);
+      if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(id, 0, 0);
     });
   }
 };

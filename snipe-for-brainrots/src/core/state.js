@@ -177,9 +177,9 @@ SFB.moneyBoostActive = function (st) { return (st.moneyBoostUntil || 0) > SFB.no
  * setting; Leaderboard mesh entities in the plaza rank them. Board keys
  * must match between the values object and the mesh `leaderboard` opt. */
 SFB.LB_BOARDS = [
-  { key: "luckiestCatch", title: "LUCKIEST CATCH", label: "Best catch", cx: -32 },
-  { key: "topMoney", title: "TOP MONEY", label: "$ earned", cx: -28 },
-  { key: "mostAnimals", title: "MOST ANIMALS", label: "caught", cx: -24 },
+  { key: "mostAnimals", title: "MOST ANIMALS", label: "caught", cx: -19 },
+  { key: "topMoney", title: "TOP MONEY", label: "$ earned", cx: -15 },
+  { key: "luckiestCatch", title: "LUCKIEST CATCH", label: "Best catch", cx: -11 },
 ];
 SFB.syncLeaderboardValues = function (pid) {
   const st = SFB.loadState(pid);
