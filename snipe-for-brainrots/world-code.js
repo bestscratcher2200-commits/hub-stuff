@@ -1726,12 +1726,12 @@ SFB.ensureWorldBuilt = function () {
     }
   }
   // Corridor plots->lane + far-east cap floor.
-  R(-8, Y, -24, 5, Y, 24, stone);
+  R(-8, Y, -24, 5, Y, 24, ["Grass Block"]); // grass walkway (was a bare stone slab)
   // Orange path (SFA): glowing orange strip from the hub to the shooting
   // ledge along the z=0 corridor, widening east of the pens. Glow Lamp
   // cells every 6 blocks sell the glow in the real game screenshots.
   R(-24, Y, 0, 5, Y, 0, ["Orange Concrete"]);
-  R(-8, Y, 1, 5, Y, 1, ["Orange Concrete"]);
+  R(-8, Y, -1, 5, Y, 1, ["Orange Concrete"]);
   for (let gx = -21; gx <= 5; gx += 6) R(gx, Y, 0, gx, Y, 0, ["Glow Lamp"]);
   R(258, Y, -24, 268, Y, 24, ["Obsidian"]);
   // --- background colonnades behind both rails (depth + zone rhythm) ---
@@ -1750,8 +1750,8 @@ SFB.ensureWorldBuilt = function () {
   for (let i = 1; i < SFB.cfg.zones.length; i++) {
     const z = SFB.cfg.zones[i];
     const ac = SFB.ZONE_ACCENT_BLOCKS[z.id] || plank;
-    R(z.x0, Y + 1, -14, z.x0 + 1, Y + 7, -13, ac); // chunky double posts
-    R(z.x0, Y + 1, 13, z.x0 + 1, Y + 7, 14, ac);
+    R(z.x0, Y + 1, -13, z.x0, Y + 7, -13, ac); // slim single posts (beam stays chunky)
+    R(z.x0, Y + 1, 13, z.x0, Y + 7, 13, ac);
     R(z.x0, Y + 8, -14, z.x0 + 1, Y + 8, 14, ac); // beam
     R(z.x0, Y + 9, -14, z.x0 + 1, Y + 9, -14, pumpk); // beam end caps
     R(z.x0, Y + 9, 14, z.x0 + 1, Y + 9, 14, pumpk);
@@ -1902,6 +1902,42 @@ SFB._buildFeatures = function () {
       const names = pick < 31 ? ["Poppy", "Dandelion", "Grass"]
         : pick < 62 ? ac : ["Gravel", "Granite", "Stone"];
       col(x, zz, Y + 1, Y + 1, names);
+    }
+  }
+  // Zone floor detail scatter (fixes the flat single-colour zone floors):
+  // themed tufts/flowers/rocks on floors + aprons, kept clear of the three
+  // walking lanes (|z-lane|<=2), rails/arch lines (|z| 13..17) and dividers.
+  for (let x = 6; x <= 268; x++) {
+    if ((x - 6) % 14 === 0) continue; // divider strips
+    for (let zz = -24; zz <= 24; zz++) {
+      const laneD = Math.min(Math.abs(zz + 8), Math.abs(zz), Math.abs(zz - 8));
+      if (laneD <= 2) continue;
+      const az = Math.abs(zz);
+      if (az >= 13 && az <= 17) continue;
+      const h = ((x * 73856093) ^ (zz * 19349663) ^ 0x5f3759df) >>> 0;
+      const density = az >= 18 ? 7 : 9;
+      if (h % density !== 0) continue;
+      const zn = SFB.zoneAtPos([x, 0, 0]);
+      const ac = zn ? (SFB.ZONE_ACCENT_BLOCKS[zn.id] || ["Stone Bricks"]) : ["Stone Bricks"];
+      const pick = h % 100;
+      const names = pick < 34 ? ["Poppy", "Dandelion", "Grass", "Pink Tulip"]
+        : pick < 67 ? ac
+        : ["Gravel", "Granite", "Stone", "Dirt"];
+      col(x, zz, Y + 1, Y + 1, names);
+    }
+  }
+  // Backdrop hills: low grass-capped mounds on the pads so the skyline
+  // behind the lanes isn't a flat horizon (kept clear of landmark centres).
+  for (let i = 0; i < SFB.cfg.zones.length; i++) {
+    const z = SFB.cfg.zones[i];
+    for (const side of [-1, 1]) {
+      for (const hx of [z.x0 + 2, z.x0 + 11]) {
+        const hz = side * 52;
+        box(hx - 1, Y + 1, hz - 1, hx + 1, Y + 2, hz + 1, ["Dirt", "Rocky Dirt"]);
+        slab(hx - 1, hz - 1, hx + 1, hz + 1, Y + 3, ["Grass Block"]);
+        col(hx, hz, Y + 3, Y + 3, ["Stone"]);
+        if ((i + (side > 0 ? 1 : 0)) % 2 === 0) tree(hx, hz, 5, ["Jungle Wood Log", "Pine Wood Log"], ["Jungle Leaves", "Pine Leaves"]);
+      }
     }
   }
   // Per-zone landmark features (big at zone center, small opposite side).
@@ -2183,7 +2219,7 @@ SFB._buildFeatures = function () {
   const stallWood = ["Jungle Wood Planks", "Maple Wood Planks", "Stone Bricks"];
   const stallBack = ["Maple Wood Planks", "Jungle Wood Planks", "Stone Bricks"];
   slab(-32, -13, -24, -9, Y + 1, stallWood); // platform
-  box(-32, Y + 2, -13, -24, Y + 9, -13, stallBack); // pegboard back wall
+  box(-32, Y + 2, -13, -24, Y + 8, -13, stallBack); // pegboard back wall
   box(-32, Y + 2, -13, -32, Y + 9, -10, stallWood); // side posts
   box(-24, Y + 2, -13, -24, Y + 9, -10, stallWood);
   box(-31, Y + 2, -10, -25, Y + 3, -10, stallWood); // counter body
@@ -2194,12 +2230,26 @@ SFB._buildFeatures = function () {
     col(gx, -12, Y + 6, Y + 6, [gx % 2 ? "Black Concrete" : "Stone"]);
     col(gx, -12, Y + 8, Y + 8, [gx % 2 ? "Stone" : "Black Concrete"]);
   }
+  box(-29, Y + 5, -13, -29, Y + 6, -13, ["Black Wool"]); // dark windows in back wall
+  box(-26, Y + 5, -13, -26, Y + 6, -13, ["Black Wool"]);
+  col(-32, -10, Y + 2, Y + 4, ["Jungle Leaves"]); col(-24, -10, Y + 2, Y + 4, ["Jungle Leaves"]); // ivy corners
   col(-31, -12, Y + 6, Y + 6, ["Blue Wool"]); col(-25, -12, Y + 6, Y + 6, ["Purple Wool"]);
   col(-31, -12, Y + 8, Y + 8, ["Purple Wool"]); col(-25, -12, Y + 8, Y + 8, ["Blue Wool"]);
   for (let ax = -33; ax <= -23; ax++) // striped awning (green/white, SFA icon)
     slab(ax, -14, ax, -8, Y + 10, [ax % 2 === 0 ? "Green Wool" : "White Wool"]);
-  box(-29, Y + 9, -9, -27, Y + 9, -9, ["Yellow Concrete"]); // arrow marker (▼)
-  col(-28, -9, Y + 8, Y + 8, ["Yellow Concrete"]);
+  // front sign board + gold trim under the awning lip, striped valance row
+  // with the yellow ▼ arrow marker drawn over its centre, corner lanterns,
+  // and supply crates/barrel flanking the stall.
+  box(-31, Y + 8, -9, -25, Y + 8, -9, ["Jungle Wood Planks", "Maple Wood Planks"]);
+  slab(-31, -9, -25, -9, Y + 9, ["Yellow Concrete"]);
+  for (let ax = -33; ax <= -23; ax++)
+    col(ax, -8, Y + 9, Y + 9, [ax % 2 === 0 ? "Green Wool" : "White Wool"]);
+  box(-29, Y + 9, -8, -27, Y + 9, -8, ["Yellow Concrete"]); // arrow marker (▼)
+  col(-28, -8, Y + 8, Y + 8, ["Yellow Concrete"]);
+  col(-33, -9, Y + 8, Y + 8, ["Glow Lamp"]); col(-23, -9, Y + 8, Y + 8, ["Glow Lamp"]);
+  box(-33, Y + 1, -6, -33, Y + 2, -6, stallWood); box(-33, Y + 3, -6, -33, Y + 3, -6, ["Pumpkin"]);
+  box(-23, Y + 1, -6, -23, Y + 1, -6, stallWood);
+  col(-23, -6, Y + 2, Y + 2, ["Glow Lamp"]);
   // FREE chest beside the stall (SFA: big golden chest, dark mouth).
   box(-33, Y + 1, -8, -31, Y + 2, -7, ["Yellow Concrete"]);
   box(-32, Y + 2, -7, -32, Y + 2, -7, ["Black Wool"]); // mouth inset facing plaza
@@ -2216,6 +2266,13 @@ SFB._buildFeatures = function () {
     slab(bcx - 1, 13, bcx + 1, 13, Y + 5, ["Light Gray Wool"]); // list rows
     slab(bcx - 1, 13, bcx + 1, 13, Y + 3, ["Light Gray Wool"]);
   }
+  // Corridor dressing: lantern posts flanking the orange path + a path sign.
+  for (const lx of [-6, 2]) for (const lz of [-3, 3]) {
+    col(lx, lz, Y + 1, Y + 3, stallWood);
+    col(lx, lz, Y + 4, Y + 4, ["Glow Lamp"]);
+  }
+  col(-2, 2, Y + 1, Y + 3, stallWood);
+  box(-2, Y + 3, 2, -2, Y + 4, 2, stallBack);
   // Bounty board (east plaza south): posts + plank board with green header.
   col(-27, 4, Y + 1, Y + 3, stallWood); col(-27, 7, Y + 1, Y + 3, stallWood);
   box(-27, Y + 3, 4, -27, Y + 4, 7, stallBack);

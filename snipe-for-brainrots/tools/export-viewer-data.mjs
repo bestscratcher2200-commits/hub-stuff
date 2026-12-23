@@ -60,16 +60,14 @@ let guard = 0;
 while (SFB._buildQueue.length && guard++ < 2000) SFB.stepWorldBuild();
 console.log("placed blocks:", placedBlocks.size);
 
-// --- top block per column ---
+// --- every placed block in the surface band (viewer renders full blocks,
+// so arch beams / awnings / overhangs show true to the game) ---
 const X0 = -42, X1 = 282, Z0 = -76, Z1 = 76, BASE_Y = 79;
-const W = X1 - X0 + 1, H = Z1 - Z0 + 1;
-const topName = new Map(); // "x,z" -> [topY, name]
+const cellBlocks = []; // [x, y, z, name]
 for (const [key, name] of placedBlocks) {
   const [x, y, z] = key.split(",").map(Number);
   if (x < X0 || x > X1 || z < Z0 || z > Z1 || y < 80 || y > 96) continue;
-  const k = x + "," + z;
-  const cur = topName.get(k);
-  if (!cur || y > cur[0]) topName.set(k, [y, name]);
+  cellBlocks.push([x, y, z, name]);
 }
 
 function colorOf(n) {
@@ -109,34 +107,44 @@ function colorOf(n) {
   if (n.includes("Pumpkin") || n.includes("Lantern")) return [248, 180, 65];
   if (n.includes("Cactus")) return [55, 155, 75];
   if (n.includes("Coral")) return [243, 135, 145];
-  if (n.includes("Fence")) return [155, 115, 75];
-  return [195, 125, 165];
+  if (n.includes("Fence") || n.includes("Pedestal") || n.includes("Item Pedestal")) return [165, 125, 80];
+  if (n.startsWith("Maple")) return [195, 155, 100];
+  if (n === "Bricks") return [168, 90, 74];
+  return [165, 165, 170];
 }
 
 const palette = [];
 const paletteIdx = new Map();
-const heights = new Uint8Array(W * H);
-const colors = new Uint8Array(W * H);
-let filled = 0;
-for (const [k, [topY, name]] of topName) {
-  const [x, z] = k.split(",").map(Number);
-  const i = (z - Z0) * W + (x - X0);
-  heights[i] = Math.min(17, topY - BASE_Y);
-  const c = colorOf(name).join(",");
+const xs = new Uint16Array(cellBlocks.length);
+const ys = new Uint8Array(cellBlocks.length);
+const zs = new Uint8Array(cellBlocks.length);
+const cs = new Uint8Array(cellBlocks.length);
+cellBlocks.forEach(([x, y, z, name], i) => {
+  xs[i] = x - X0;
+  ys[i] = y - 80;
+  zs[i] = z - Z0;
+  const rgb = colorOf(name);
+  const c = rgb.join(",");
   if (!paletteIdx.has(c)) {
     paletteIdx.set(c, palette.length);
-    palette.push(colorOf(name));
+    palette.push(rgb);
   }
-  colors[i] = paletteIdx.get(c);
-  filled++;
-}
+  cs[i] = paletteIdx.get(c);
+});
+const xsBytes = Buffer.from(xs.buffer);
+// Uint16 needs an even byte length for clean decoding; pad if odd.
+const xsPadded = xsBytes.length % 2 ? Buffer.concat([xsBytes, Buffer.from([0])]) : xsBytes;
 const out = {
   bounds: { x0: X0, x1: X1, z0: Z0, z1: Z1, baseY: BASE_Y },
+  count: cellBlocks.length,
   palette,
-  heights: Buffer.from(heights).toString("base64"),
-  colors: Buffer.from(colors).toString("base64"),
+  xs: xsPadded.toString("base64"),
+  ys: Buffer.from(ys).toString("base64"),
+  zs: Buffer.from(zs).toString("base64"),
+  cs: Buffer.from(cs).toString("base64"),
 };
+const filled = cellBlocks.length;
 const dest = join(root, "viewer", "mapdata.json");
 writeFileSync(dest, JSON.stringify(out));
-console.log("columns:", filled, "palette:", palette.length, "->", dest,
+console.log("blocks:", filled, "palette:", palette.length, "->", dest,
   "(" + (JSON.stringify(out).length / 1024).toFixed(0) + " KB)");

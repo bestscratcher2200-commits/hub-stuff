@@ -600,11 +600,13 @@ console.log("[texture pack force + HUD compass/rightinfo]");
   check("plot pedestal + maple fence", blk(-18, 82, -59) === "Pine Item Pedestal" && blk(-20, 82, -63) === "Maple Fence");
   check("plaza fountain water + lantern", blk(-28, 81, 0) === "Placed Water" && blk(-27, 84, 0) === "Lantern");
   check("hub floor vivid green + orange path", blk(-30, 80, 6) === "Green Concrete" && blk(0, 80, 0) === "Orange Concrete" && blk(0, 80, 1) === "Orange Concrete");
-  check("gun shop stall awning stripes + arrow", blk(-32, 90, -11) === "Green Wool" && blk(-31, 90, -11) === "White Wool" && blk(-28, 88, -9) === "Yellow Concrete");
+  check("gun shop stall awning stripes + arrow", blk(-32, 90, -11) === "Green Wool" && blk(-31, 90, -11) === "White Wool" && blk(-28, 88, -8) === "Yellow Concrete");
   check("free chest gold + mouth", blk(-33, 81, -8) === "Yellow Concrete" && blk(-32, 82, -7) === "Black Wool");
   check("leaderboard headers purple/green/blue", blk(-32, 86, 13) === "Purple Wool" && blk(-28, 86, 13) === "Green Wool" && blk(-24, 86, 13) === "Blue Wool");
   check("hub terraces stepped grass", blk(-30, 82, -15) === "Grass Block" && blk(-30, 83, -17) === "Grass Block" && blk(-30, 85, 21) === "Grass Block");
   check("dummy white dashed ring", blk(-15, 81, -54) === "White Concrete");
+  check("corridor grass not stone slab", blk(-2, 80, 10) === "Grass Block" && blk(4, 80, -12) === "Grass Block");
+  check("backdrop hill mound", blk(17, 83, 52) === "Stone" && blk(7, 83, -51) === "Grass Block");
   SFB.ensureWorldBuilt();
   check("world build is idempotent (queued once)", SFB._buildQueue.length === 0);
 }
