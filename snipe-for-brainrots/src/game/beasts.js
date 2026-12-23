@@ -524,16 +524,24 @@ SFB.ensureWorldBuilt = function () {
   R(-8, Y, -1, 5, Y, 1, ["Orange Concrete"]);
   for (let gx = -21; gx <= 5; gx += 6) R(gx, Y, 0, gx, Y, 0, ["Glow Lamp"]);
   R(258, Y, -24, 268, Y, 24, ["Obsidian"]);
-  // --- background colonnades behind both rails (depth + zone rhythm) ---
-  let colStep = 0;
-  for (let x = 9; x <= 255; x += 6, colStep++) {
-    const zn = SFB.zoneAtPos([x, 0, 0]);
+  // --- background framed bays behind both rails (castle/bridge lesson:
+  // paired pillars + lintel with open voids between bays, varied heights;
+  // replaces the every-6-blocks picket colonnade) ---
+  let bayStep = 0;
+  for (let x = 12; x <= 248; x += 18, bayStep++) {
+    const zn = SFB.zoneAtPos([x + 2, 0, 0]);
     const ac = zn ? (SFB.ZONE_ACCENT_BLOCKS[zn.id] || stone) : stone;
     const cap = zn ? (SFB.ZONE_FLOOR_BLOCKS[zn.id] || stone) : stone;
-    const top = colStep % 3 === 2 ? Y + 7 : Y + 4; // every 3rd pillar taller
-    for (const pz of [-19, 19]) {
-      R(x, Y + 1, pz, x, top, pz, ac);
-      R(x, top + 1, pz, x, top + 1, pz, cap);
+    const top = Y + [4, 6, 5, 7][bayStep % 4];
+    const pzAbs = bayStep % 3 === 2 ? 21 : 19;
+    for (const s of [-1, 1]) {
+      const pz = s * pzAbs;
+      for (const px of [x, x + 4]) {
+        R(px, Y + 1, pz, px, top, pz, ac);
+        R(px, top + 1, pz, px, top + 1, pz, cap);
+      }
+      R(x, top + 1, pz, x + 4, top + 1, pz, cap); // bay lintel joining the pair
+      if (bayStep % 2 === 0) R(x + 2, top, pz, x + 2, top, pz, ["Glow Lamp", "Pumpkin"]); // lantern hung in the bay
     }
   }
   // --- entrance arches at dividers + zone-greeter plinths (NPCs at z=-16) ---
@@ -550,11 +558,15 @@ SFB.ensureWorldBuilt = function () {
     R(z.x0, Y + 9, -14, z.x0 + 1, Y + 9, -14, pumpk); // pier capstones
     R(z.x0, Y + 9, 14, z.x0 + 1, Y + 9, 14, pumpk);
     for (const lz of [-8, 0, 8]) { // stepped arch haunches + parapet caps over each lane
-      R(z.x0, Y + 9, lz - 1, z.x0 + 1, Y + 9, lz + 1, pumpk);
+      R(z.x0, Y + 9, lz - 1, z.x0 + 1, Y + 9, lz + 1, ac);
       for (const e of [-1, 1]) {
         R(z.x0, Y + 7, lz + e * 2, z.x0 + 1, Y + 7, lz + e * 2, ac);
         R(z.x0, Y + 6, lz + e * 3, z.x0 + 1, Y + 6, lz + e * 3, ac);
       }
+    }
+    for (const [dy, dz] of [[5, 4], [6, 3], [7, 2], [8, 1]]) { // pointed centre-arch profile
+      R(z.x0, Y + dy, -dz, z.x0 + 1, Y + dy, -dz, ac);
+      R(z.x0, Y + dy, dz, z.x0 + 1, Y + dy, dz, ac);
     }
     for (const hz of [-9, 0, 9]) { // hanging lanterns under the lintels
       R(z.x0, Y + 7, hz - (hz === 0 ? 1 : 0), z.x0 + 1, Y + 7, hz + (hz === 0 ? 1 : 0), ac);
@@ -696,6 +708,28 @@ SFB._buildFeatures = function () {
     slab(z.x0, -58, z.x1 - 1, -58, Y, ac);
     slab(z.x0, 58, z.x1 - 1, 58, Y, ac);
   }
+  // Irregular island edges on the backdrop pads: staggered cliff-top teeth
+  // along the inner rims so the pad skyline breaks up (floating-island lesson).
+  for (let i = 0; i < SFB.cfg.zones.length; i++) {
+    const z = SFB.cfg.zones[i];
+    for (const s of [-1, 1]) {
+      for (let x = z.x0; x < z.x1 - 1; x++) {
+        const h = ((x * 73856093) ^ (s * 19349663) ^ (i * 83492791)) >>> 0;
+        if (h % 3 !== 0) continue;
+        const tz = s * (56 + ((h >> 3) % 2));
+        col(x, tz, Y + 1, Y + 1, h % 5 === 0 ? ["Stone"] : ["Dirt", "Grass Block"]);
+      }
+    }
+    // Shallow pools on the wet zones' east pad ends, sand-rimmed.
+    if (["ocean", "swamp", "jungle", "deepsea"].includes(z.id)) {
+      const zs2 = i % 2 === 0 ? 40 : -40;
+      const px0 = z.x1 - 6, px1 = z.x1 - 3, pz0 = zs2 - 2, pz1 = zs2 + 2;
+      for (let x = px0 - 1; x <= px1 + 1; x++) for (let zz = pz0 - 1; zz <= pz1 + 1; zz++) {
+        const border = x === px0 - 1 || x === px1 + 1 || zz === pz0 - 1 || zz === pz1 + 1;
+        col(x, zz, Y, Y, border ? ["Sand"] : ["Placed Water"]);
+      }
+    }
+  }
   // Lane dressing: lantern posts + medallions at zone centers, arch banners.
   for (let i = 0; i < SFB.cfg.zones.length; i++) {
     const z = SFB.cfg.zones[i];
@@ -705,6 +739,13 @@ SFB._buildFeatures = function () {
     for (const pz of [-15, 15]) {
       col(xc, pz, Y + 1, Y + 3, ["Maple Log", "Jungle Log"]);
       col(xc, pz, Y + 4, Y + 4, ["Lantern", "Jack o'Lantern", "Pumpkin"]);
+    }
+    // Sniper cover berms: staggered low ridges flanking the lanes (the
+    // walking lane stays clear; ridges break the flat-stripe read at eye level).
+    for (const [bx, blz, side] of [[z.x0 + 3, -8, -1], [z.x0 + 10, 0, 1], [z.x0 + 3, 8, 1], [z.x0 + 10, -8, 1]]) {
+      const bz = blz + side * 3;
+      R(bx, Y + 1, bz, bx + 2, Y + 2, bz, ac);
+      if ((i + (blz === 0 ? 1 : 0)) % 2 === 0) col(bx + 1, bz, Y + 3, Y + 3, ["Grass Block", "Dirt"]);
     }
     if (i > 0) box(z.x0, Y + 4, -1, z.x0 + 1, Y + 7, 1, ZONE_WOOL[z.id] || ac);
   }
@@ -950,6 +991,9 @@ SFB._buildFeatures = function () {
         col(xs, zs, Y + 1, Y + 10, ["Smooth Stone"]);
         box(xs - 1, Y + 9, zs, xs + 1, Y + 9, zs, ["Smooth Stone"]);
         col(xs, zs, Y + 11, Y + 11, ["Glow Lamp", "Lantern"]);
+        box(xc + 4, Y + 1, zb - 2, xc + 6, Y + 16, zb + 2, ["Black Concrete"]); // dark volume
+        for (const wy of [4, 8, 12]) col(xc + 4, zb, Y + wy, Y + wy, ["Glow Lamp"]); // lit windows on its face
+        col(xc + 5, zb - 3, Y + 1, Y + 17, ["Glass"]); // accent spire
         break;
       }
       case "kingdom": { // twin sandstone towers + banner span
@@ -993,6 +1037,37 @@ SFB._buildFeatures = function () {
       }
     }
   }
+  // Subzero terminus: split-backdrop portal frame at the lane end (portal-spawn
+  // lesson), stepped ice dome cluster on the south pad (mansion lesson), and
+  // two guardian statues flanking the approach (statue lesson, simplified masses).
+  {
+    R(270, Y + 1, -4, 270, Y + 9, -4, ["Obsidian"]);
+    R(270, Y + 1, 4, 270, Y + 9, 4, ["Obsidian"]);
+    R(270, Y + 9, -4, 270, Y + 9, 4, ["Darkstone"]);
+    R(270, Y + 1, -3, 270, Y + 7, -3, ["Ice Bricks"]);
+    R(270, Y + 1, 3, 270, Y + 7, 3, ["Ice Bricks"]);
+    col(270, 0, Y + 8, Y + 8, ["Glow Lamp"]); col(270, -3, Y + 8, Y + 8, ["Glow Lamp"]); col(270, 3, Y + 8, Y + 8, ["Glow Lamp"]);
+    blob(265, Y + 1, 40, 4, ["Ice Bricks"]);
+    blob(265, Y + 2, 40, 3, ["Ice"]);
+    blob(265, Y + 3, 40, 2, ["Ice Bricks"]);
+    blob(265, Y + 4, 40, 1, ["Ice"]);
+    col(265, 40, Y + 5, Y + 5, ["Glass"]);
+    for (const tx of [260, 270]) {
+      col(tx, 40, Y + 1, Y + 6, ["Ice Bricks"]);
+      col(tx, 40, Y + 7, Y + 7, ["Glass"]);
+    }
+    for (const s of [-1, 1]) { // guardian statues: legs / torso / arms mass / head / ice crest
+      const gz = s * 7;
+      slab(265, gz - 1, 267, gz + 1, Y + 1, ["Stone Bricks"]);
+      col(266, gz, Y + 2, Y + 4, ["Smooth Stone"]);
+      col(267, gz, Y + 2, Y + 3, ["Smooth Stone"]);
+      box(265, Y + 5, gz - 1, 267, Y + 8, gz + 1, ["Smooth Stone"]);
+      col(265, gz, Y + 5, Y + 7, ["Smooth Stone"]); col(267, gz, Y + 5, Y + 7, ["Smooth Stone"]);
+      col(266, gz, Y + 9, Y + 10, ["Smooth Stone"]);
+      col(266, gz, Y + 11, Y + 11, ["Ice"]);
+      col(265, gz, Y + 9, Y + 9, ["Glow Lamp"]); // held glow beside the head
+    }
+  }
   // Plot dressing: brick path, Maple fences, training shrine, pen pedestals,
   // flower planters, back bench.
   const pedestalCycle = ["Pine", "Jungle", "Cedar", "Aspen", "Plum", "Palm", "Pear", "Cherry"];
@@ -1028,6 +1103,16 @@ SFB._buildFeatures = function () {
     }
     slab(-22, zc - 5, -19, zc - 5, Y + 2, ["Maple Wood Planks", "Jungle Wood Planks"]); // bench back
   });
+  // Four-arm hub plan: octagonal inlay rings flush in the plaza floor around
+  // the fountain, with plank spokes north to the Gun Shop and south to the
+  // leaderboards (centre-and-axes lesson from the library/spawn builds).
+  for (let dx = -6; dx <= 6; dx++) for (let dz = -6; dz <= 6; dz++) {
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= 32 && d2 <= 40) col(-27 + dx, dz, Y, Y, ["Stone Bricks"]);
+    else if (d2 >= 20 && d2 <= 26) col(-27 + dx, dz, Y, Y, ["Bricks"]);
+  }
+  slab(-28, -8, -26, -4, Y, ["Maple Wood Planks", "Jungle Wood Planks"]); // north spoke to Gun Shop
+  slab(-28, 4, -26, 12, Y, ["Maple Wood Planks", "Jungle Wood Planks"]); // south spoke to boards
   // Plaza fountain: wide brick basin, water ring, raised stone tier + cap
   // disc and centre lantern (tiered-layer lesson from the fountain build).
   slab(-30, -3, -24, 3, Y + 1, ["Bricks"]);
