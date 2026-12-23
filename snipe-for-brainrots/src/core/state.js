@@ -33,7 +33,7 @@ SFB.defaultState = function () {
     notifiedGunId: null, // last "NEW GUN UNLOCKED" popup shown
     notifiedDummyLvl: -1, // dummyLvl value last NEW DUMMY popup shown for
     quests: { day: "", captures: 0, shots: 0, claimed: [] },
-    stats: { captures: 0, dummyHits: 0, earned: 0, frosts: 0 },
+    stats: { captures: 0, dummyHits: 0, earned: 0, frosts: 0, bestCatch: 0 },
     lastSeenMs: 0,
     firstSeenMs: 0,
     tutorialStep: 0,
@@ -172,6 +172,27 @@ SFB.rangeBoostActive = function (st) {
   return SFB.now() < (st.rangeBoostUntil || 0);
 };
 SFB.moneyBoostActive = function (st) { return (st.moneyBoostUntil || 0) > SFB.now(); };
+/* Global leaderboards (Bloxd lobby boards, as in Lucky's world): each
+ * player's values are published via the lobbyLeaderboardValues entity
+ * setting; Leaderboard mesh entities in the plaza rank them. Board keys
+ * must match between the values object and the mesh `leaderboard` opt. */
+SFB.LB_BOARDS = [
+  { key: "luckiestCatch", title: "LUCKIEST CATCH", label: "Best catch", cx: -32 },
+  { key: "topMoney", title: "TOP MONEY", label: "$ earned", cx: -28 },
+  { key: "mostAnimals", title: "MOST ANIMALS", label: "caught", cx: -24 },
+];
+SFB.syncLeaderboardValues = function (pid) {
+  const st = SFB.loadState(pid);
+  const vals = {
+    topMoney: Math.floor(st.stats.earned || 0),
+    mostAnimals: st.stats.captures || 0,
+    luckiestCatch: Math.floor(st.stats.bestCatch || 0),
+  };
+  SFB.safe("lbValues", () => {
+    if (SFB.hasApi("setTargetedPlayerSettingForEveryone"))
+      api.setTargetedPlayerSettingForEveryone(pid, "lobbyLeaderboardValues", vals);
+  });
+};
 /* SFA codes: one-time redeem, 2x boosts for 5 min (GUNDRIP money, KING
  * training; expired codes refused by name, matching the live game). */
 SFB.redeemCode = function (pid, arg) {

@@ -795,7 +795,7 @@ SFB.defaultState = function () {
     notifiedGunId: null, // last "NEW GUN UNLOCKED" popup shown
     notifiedDummyLvl: -1, // dummyLvl value last NEW DUMMY popup shown for
     quests: { day: "", captures: 0, shots: 0, claimed: [] },
-    stats: { captures: 0, dummyHits: 0, earned: 0, frosts: 0 },
+    stats: { captures: 0, dummyHits: 0, earned: 0, frosts: 0, bestCatch: 0 },
     lastSeenMs: 0,
     firstSeenMs: 0,
     tutorialStep: 0,
@@ -934,6 +934,27 @@ SFB.rangeBoostActive = function (st) {
   return SFB.now() < (st.rangeBoostUntil || 0);
 };
 SFB.moneyBoostActive = function (st) { return (st.moneyBoostUntil || 0) > SFB.now(); };
+/* Global leaderboards (Bloxd lobby boards, as in Lucky's world): each
+ * player's values are published via the lobbyLeaderboardValues entity
+ * setting; Leaderboard mesh entities in the plaza rank them. Board keys
+ * must match between the values object and the mesh `leaderboard` opt. */
+SFB.LB_BOARDS = [
+  { key: "luckiestCatch", title: "LUCKIEST CATCH", label: "Best catch", cx: -32 },
+  { key: "topMoney", title: "TOP MONEY", label: "$ earned", cx: -28 },
+  { key: "mostAnimals", title: "MOST ANIMALS", label: "caught", cx: -24 },
+];
+SFB.syncLeaderboardValues = function (pid) {
+  const st = SFB.loadState(pid);
+  const vals = {
+    topMoney: Math.floor(st.stats.earned || 0),
+    mostAnimals: st.stats.captures || 0,
+    luckiestCatch: Math.floor(st.stats.bestCatch || 0),
+  };
+  SFB.safe("lbValues", () => {
+    if (SFB.hasApi("setTargetedPlayerSettingForEveryone"))
+      api.setTargetedPlayerSettingForEveryone(pid, "lobbyLeaderboardValues", vals);
+  });
+};
 /* SFA codes: one-time redeem, 2x boosts for 5 min (GUNDRIP money, KING
  * training; expired codes refused by name, matching the live game). */
 SFB.redeemCode = function (pid, arg) {
@@ -2229,6 +2250,28 @@ SFB.endBlizzard = function () {
  * Bounty board + Frost Machine on the plaza east edge; Spawn Block sits
  * at x=-34 per MAP-BUILD so these are 14+ blocks clear).
  * Interaction arrives via onPlayerAltAction -> SFB.plazaNpcAction. */
+/* --- global leaderboard boards (Bloxd native Leaderboard mesh entities,
+ * mounted on the gold plaza frames; values fed by SFB.syncLeaderboardValues
+ * via the lobbyLeaderboardValues setting). Facing: setEntityRotation yaw PI
+ * turns the board front toward the plaza (-z); flip to 0 if a live world
+ * shows the reverse. Wool/header frames stay as the fallback visual. --- */
+SFB._leaderboardsSpawned = false;
+SFB.ensureLeaderboards = function () {
+  if (SFB._leaderboardsSpawned) return;
+  SFB._leaderboardsSpawned = true;
+  if (!SFB.hasApi("attemptCreateMeshEntity")) return;
+  for (const b of SFB.LB_BOARDS) {
+    const id = SFB.safe("lbCreate", () => api.attemptCreateMeshEntity("Leaderboard", {
+      leaderboard: b.key, title: b.title, scoreLabel: b.label, size: 1.15, hideDist: 60,
+    }, b.title), null);
+    if (id === null || id === undefined) continue;
+    SFB.safe("lbPos", () => api.setPosition(id, [b.cx + 0.5, 85, 12.65]));
+    SFB.safe("lbRot", () => {
+      if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(id, 0, Math.PI);
+    });
+  }
+};
+
 SFB.plazaNpcs = new Map(); // mobId -> "guns" | "bounty" | "frost"
 SFB._plazaSpawned = false;
 SFB.ensurePlazaNpcs = function () {
@@ -2447,6 +2490,7 @@ SFB.doCapture = function (pid, beast) {
   };
   const inc = SFB.rngCore.instanceIncome(inst);
   st.stats.captures++;
+  if (inc > (st.stats.bestCatch || 0)) st.stats.bestCatch = inc; // LUCKIEST CATCH board
   const q = SFB.rollQuestDay(st);
   q.captures++;
 
@@ -3440,6 +3484,7 @@ tick = () => {
     if (SFB.stepWorldBuild) SFB.stepWorldBuild(); // place ~80 rects/tick until done
     if (SFB.ensureZoneSigns) SFB.ensureZoneSigns(); // once (flag-guarded)
     if (SFB.ensurePlazaNpcs) SFB.ensurePlazaNpcs(); // once (flag-guarded)
+    if (SFB.ensureLeaderboards) SFB.ensureLeaderboards(); // once (flag-guarded)
     SFB.sampleBeasts();
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).
@@ -3519,6 +3564,7 @@ tick = () => {
       for (const pid of ids) {
         const st = SFB.players.get(pid);
         if (st) { st.lastSeenMs = SFB.now(); SFB.saveState(pid); }
+        if (SFB.syncLeaderboardValues) SFB.syncLeaderboardValues(pid); // global boards
         if (SFB.refreshPenClones) SFB.refreshPenClones(pid, true);
       }
     }

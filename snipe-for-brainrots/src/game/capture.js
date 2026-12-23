@@ -142,6 +142,7 @@ SFB.doCapture = function (pid, beast) {
   };
   const inc = SFB.rngCore.instanceIncome(inst);
   st.stats.captures++;
+  if (inc > (st.stats.bestCatch || 0)) st.stats.bestCatch = inc; // LUCKIEST CATCH board
   const q = SFB.rollQuestDay(st);
   q.captures++;
 

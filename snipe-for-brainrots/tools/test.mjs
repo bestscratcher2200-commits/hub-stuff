@@ -32,6 +32,8 @@ const messages = [];
 let mockPackOk = true; // isUsingCustomGameTexturePack toggle
 const kicks = [];
 const camDirs = [];
+const meshCreated = [];
+const targetedSettings = [];
 const db = new Map();
 let shopCalls = 0;
 const spawned = [];
@@ -57,7 +59,9 @@ globalThis.api = {
   createShopItemForPlayer: () => { shopCalls++; },
   attemptSpawnMob: (type, x, y, z, opts) => { const id = "mob" + (++nextEid); positions.set(id, [x, y, z]); spawned.push({ id, type, x, y, z, opts }); return id; },
   setMobAiState: () => {},
-  setTargetedPlayerSettingForEveryone: () => {},
+  setTargetedPlayerSettingForEveryone: (id, setting, val) => targetedSettings.push({ id, setting, val }),
+  attemptCreateMeshEntity: (type, opts, name) => { const id = "mesh" + (++nextEid); meshCreated.push({ id, type, opts, name }); return id; },
+  setEntityRotation: () => {},
   setLifeformScale: () => {},
   setBlockRect: (a, b, name) => placedRects.push({ a, b, name }),
   setBlock: (x, y, z, name) => placedBlocks.set(x + "," + y + "," + z, name),
@@ -530,6 +534,11 @@ console.log("[texture pack force + HUD compass/rightinfo]");
   check("blizzard whiteout fog inside frozen zone", fogSeen.some((f) => f.startsWith("fogBlockDistanceOverride=")));
   SFB.ensurePlazaNpcs();
   check("plaza NPC stations spawn (3)", SFB.plazaNpcs.size === 3);
+  SFB.ensureLeaderboards();
+  check("global leaderboard meshes created (3)", meshCreated.length === 3 && meshCreated[0].type === "Leaderboard" && meshCreated[0].opts.leaderboard === "luckiestCatch" && meshCreated[1].opts.title === "TOP MONEY" && meshCreated[2].opts.leaderboard === "mostAnimals");
+  st.stats.earned = 123456; st.stats.bestCatch = 777;
+  SFB.syncLeaderboardValues("p1");
+  check("lobbyLeaderboardValues synced", targetedSettings.some((t) => t.id === "p1" && t.setting === "lobbyLeaderboardValues" && t.val.topMoney === 123456 && t.val.luckiestCatch === 777 && typeof t.val.mostAnimals === "number"));
   check("plaza NPC bounty action runs clean", (() => { try { SFB.plazaNpcAction("p1", "bounty"); return true; } catch { return false; } })());
 }
 

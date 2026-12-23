@@ -238,6 +238,7 @@ tick = () => {
     if (SFB.stepWorldBuild) SFB.stepWorldBuild(); // place ~80 rects/tick until done
     if (SFB.ensureZoneSigns) SFB.ensureZoneSigns(); // once (flag-guarded)
     if (SFB.ensurePlazaNpcs) SFB.ensurePlazaNpcs(); // once (flag-guarded)
+    if (SFB.ensureLeaderboards) SFB.ensureLeaderboards(); // once (flag-guarded)
     SFB.sampleBeasts();
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).
@@ -317,6 +318,7 @@ tick = () => {
       for (const pid of ids) {
         const st = SFB.players.get(pid);
         if (st) { st.lastSeenMs = SFB.now(); SFB.saveState(pid); }
+        if (SFB.syncLeaderboardValues) SFB.syncLeaderboardValues(pid); // global boards
         if (SFB.refreshPenClones) SFB.refreshPenClones(pid, true);
       }
     }

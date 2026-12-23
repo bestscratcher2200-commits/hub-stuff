@@ -1040,6 +1040,28 @@ SFB.endBlizzard = function () {
  * Bounty board + Frost Machine on the plaza east edge; Spawn Block sits
  * at x=-34 per MAP-BUILD so these are 14+ blocks clear).
  * Interaction arrives via onPlayerAltAction -> SFB.plazaNpcAction. */
+/* --- global leaderboard boards (Bloxd native Leaderboard mesh entities,
+ * mounted on the gold plaza frames; values fed by SFB.syncLeaderboardValues
+ * via the lobbyLeaderboardValues setting). Facing: setEntityRotation yaw PI
+ * turns the board front toward the plaza (-z); flip to 0 if a live world
+ * shows the reverse. Wool/header frames stay as the fallback visual. --- */
+SFB._leaderboardsSpawned = false;
+SFB.ensureLeaderboards = function () {
+  if (SFB._leaderboardsSpawned) return;
+  SFB._leaderboardsSpawned = true;
+  if (!SFB.hasApi("attemptCreateMeshEntity")) return;
+  for (const b of SFB.LB_BOARDS) {
+    const id = SFB.safe("lbCreate", () => api.attemptCreateMeshEntity("Leaderboard", {
+      leaderboard: b.key, title: b.title, scoreLabel: b.label, size: 1.15, hideDist: 60,
+    }, b.title), null);
+    if (id === null || id === undefined) continue;
+    SFB.safe("lbPos", () => api.setPosition(id, [b.cx + 0.5, 85, 12.65]));
+    SFB.safe("lbRot", () => {
+      if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(id, 0, Math.PI);
+    });
+  }
+};
+
 SFB.plazaNpcs = new Map(); // mobId -> "guns" | "bounty" | "frost"
 SFB._plazaSpawned = false;
 SFB.ensurePlazaNpcs = function () {
