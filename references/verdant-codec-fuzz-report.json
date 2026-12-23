@@ -1,0 +1,13 @@
+{
+  "test": "Verdant edit bitmap roundtrip and neighbor ownership under an in-memory database mock",
+  "source": "user-projects/verdant-discovery/world-code.js",
+  "seed": "0x5a17c0de",
+  "requestedSeconds": 600,
+  "elapsedSeconds": 600.003,
+  "cases": 189401,
+  "sparse": 157834,
+  "dense": 31567,
+  "editChecks": 1895,
+  "failure": null,
+  "limitations": "No Bloxd runtime, real database size limits, interruption timing, concurrency, terrain writes, or live-game behavior were tested."
+}

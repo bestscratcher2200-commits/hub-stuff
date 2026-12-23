@@ -1,0 +1,575 @@
+{
+  "description": "GitHub imports copied unchanged into category folders; not Bloxdhub Workshop downloads or proof of native compatibility.",
+  "assets": [
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/BELLBEAST.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/BELLBEAST.meshforge.json",
+      "bytes": 7859,
+      "sha256": "41de8535ba7e2569c3e8d18e28d607c569c3dbc5c157edbad61fb84497a805ca"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/BELLKEEPER.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/BELLKEEPER.meshforge.json",
+      "bytes": 13050,
+      "sha256": "b449fd9fcb565d0551691b69f72dc29520ef51708d89dd9b1be251a017503af2"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/BOSS_BELLBEAST.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/BOSS_BELLBEAST.meshforge.json",
+      "bytes": 15225,
+      "sha256": "c2a9fc07e474359155989ed320fd0892b68ef1ae363066046ffc3ef0f5d7d66f"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/BOSS_BURSAR.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/BOSS_BURSAR.meshforge.json",
+      "bytes": 10922,
+      "sha256": "b5e6e700fc2abd0c48995fe394a5f6f8c8d981a2ea7211895ea4bc0de14aaed2"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/BOSS_GLASSWRIGHT.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/BOSS_GLASSWRIGHT.meshforge.json",
+      "bytes": 9156,
+      "sha256": "66254f76c9c57ddf7ff762ec5d0bbb5ea847d4480231ffcecfe8978a36917cad"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/BOSS_SEAMER.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/BOSS_SEAMER.meshforge.json",
+      "bytes": 12794,
+      "sha256": "1df68ecea74bc99115ea893daed11b0fc07ecd870a7723950497e0d2e4fa0d8c"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/BOSS_UNDERTOW.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/BOSS_UNDERTOW.meshforge.json",
+      "bytes": 8301,
+      "sha256": "a36cd4a92e0d95eec16074d6327258e4d12d6f712a6400c8d398edac7f3c0d86"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/BOSS_VEILMOTHER.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/BOSS_VEILMOTHER.meshforge.json",
+      "bytes": 10331,
+      "sha256": "e052c53be868aeeee1ae7d750df5997534c4a850a792de615327285f91ca0546"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/BOSS_WIDOW.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/BOSS_WIDOW.meshforge.json",
+      "bytes": 12490,
+      "sha256": "18070e57101eab315b47057dda48688524b8979ac1893c7b64c19d0bab70b3e7"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/BRASS_SEAMER.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/BRASS_SEAMER.meshforge.json",
+      "bytes": 6050,
+      "sha256": "916f06b0fc0f0f62e0165fc267253c194bd239dec65c48a3b1b4cce6ec7b5330"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/GLASSWRIGHT.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/GLASSWRIGHT.meshforge.json",
+      "bytes": 5787,
+      "sha256": "cb75aa7e9a8fdaa4875c9274ff75868d792e718a8f73fb39238685ed2ce1c995"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/HORNET.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/HORNET.meshforge.json",
+      "bytes": 18356,
+      "sha256": "00f240213c92e9450a9a035913ebd03696fc0e25ea34fd9db2e09fd1afa19a97"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/HUB_FORGE.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/HUB_FORGE.meshforge.json",
+      "bytes": 35882,
+      "sha256": "884c8ca51b200f727c6b06fac2f5e1c3459b5d5c173efaed79aba149fca1860c"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/HUB_GUIDE.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/HUB_GUIDE.meshforge.json",
+      "bytes": 39270,
+      "sha256": "9644fa1ed76593f63c2a638db23af4db48d52e9adb9fccd0ee1bc05e3f5cad51"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/HUB_RANKS.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/HUB_RANKS.meshforge.json",
+      "bytes": 32339,
+      "sha256": "3dbe1323e0e04ab3a83a3069f2426b7911016072ab7730688ea14fd6b7d04de8"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/HUB_SHOP.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/HUB_SHOP.meshforge.json",
+      "bytes": 38653,
+      "sha256": "4580057c23180930cd3f827acece81bbf05dcf7e471e6774d89c57b21b7475ff"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/HUB_WARDEN.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/HUB_WARDEN.meshforge.json",
+      "bytes": 38598,
+      "sha256": "52bc2796aaba53dbae2e2527ffd7811f2c80257c5e4de10b6265ec67f6dd2e77"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/IRI.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/IRI.meshforge.json",
+      "bytes": 12541,
+      "sha256": "c404773c86d49e799804a0bb4a224f3d867296f48fbb502392fb0e9dae19070c"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/MOB_CRAWLER.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/MOB_CRAWLER.meshforge.json",
+      "bytes": 7509,
+      "sha256": "75e935d6ed5b19ee5226a066e67170e43de623b2a39a7685fae90a16fc8a33d4"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/MOB_FLYER.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/MOB_FLYER.meshforge.json",
+      "bytes": 5914,
+      "sha256": "6f8136578fa8ca9cffa6102cd3c39a4b155ab75d83fb42153fed16065636fc21"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/MOB_GUARD.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/MOB_GUARD.meshforge.json",
+      "bytes": 8029,
+      "sha256": "ccfb6978c8a26a01dc6ef87363b1ed914158310100be39135675142490b0f75f"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/MOB_SPITTER.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/MOB_SPITTER.meshforge.json",
+      "bytes": 7439,
+      "sha256": "b1c98cc0db534af20e1bd2efca6520a898cb41de6985a2f67cc108354b6e44ec"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/MOSS_GUARD.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/MOSS_GUARD.meshforge.json",
+      "bytes": 17704,
+      "sha256": "89d5223127ec4241332f6f0cf1c7b9dec99422cea847a1e1c3ffbeccce9db247"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/NPC_BELFRY.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/NPC_BELFRY.meshforge.json",
+      "bytes": 19665,
+      "sha256": "e70158540ba682ee0dad0588bc415c7168911a976e5b3d7940a084a16b5fd133"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/NPC_BELLKEEPER.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/NPC_BELLKEEPER.meshforge.json",
+      "bytes": 22052,
+      "sha256": "7969f69212043548c082396ea565917cb74e3d3c48e0eab648f8e4cd7f40f639"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/NPC_BEYOND.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/NPC_BEYOND.meshforge.json",
+      "bytes": 22235,
+      "sha256": "b7497824e22c110f08d0b3033b7306e511760739eb12f84caf57cefbb0323262"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/NPC_PILGRIM.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/NPC_PILGRIM.meshforge.json",
+      "bytes": 24179,
+      "sha256": "87869577e501fa4a3303629ae1e07d2f8a581e9e88d14917dab7eedb84ca53aa"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/NPC_WORKSHOP.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/NPC_WORKSHOP.meshforge.json",
+      "bytes": 21681,
+      "sha256": "974783362df12f7b59c3ea136f5a2a1578b756783919dcf5f669e36fde3427d1"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/PILGRIM.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/PILGRIM.meshforge.json",
+      "bytes": 13742,
+      "sha256": "c7d0b114923a58aa3e43effdd9d4c31300d6458231f517ce304c4b19c696c095"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/SERA.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/SERA.meshforge.json",
+      "bytes": 14007,
+      "sha256": "19db7e822da75b787368c8adc3c24b280f5e814907b4d11e9bccfc9a43a95b9a"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/TETHER_WIDOW.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/TETHER_WIDOW.meshforge.json",
+      "bytes": 7244,
+      "sha256": "3f168497cfdd94098dd2017a72003076acdb97e45f13438382db5de9b66003a2"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/THE_LANTERN_WARDEN.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/THE_LANTERN_WARDEN.meshforge.json",
+      "bytes": 12157,
+      "sha256": "424ea38d48bf696b6691ff6d307006ee90866059080b2d1382d5ae748b73e700"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/THE_MOSS_KNIGHT.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/THE_MOSS_KNIGHT.meshforge.json",
+      "bytes": 13927,
+      "sha256": "e7118ae79e1ae8b3b602f6823986af70d9b381af7cc40ccffb93372f48cfbba5"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/THE_WEAVER.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/THE_WEAVER.meshforge.json",
+      "bytes": 11498,
+      "sha256": "f9810624c2618b5e6dba2c34030309d5f17292b926b99ae42ecd933ea69eff45"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/VEILMOTHER.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/VEILMOTHER.meshforge.json",
+      "bytes": 5163,
+      "sha256": "3c4dcd442fe9b3916b52100c25503a5bae26f9ce4fdc5be8a03aa94ac97be862"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/VESPER_THE_MAPKEEPER.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/VESPER_THE_MAPKEEPER.meshforge.json",
+      "bytes": 12899,
+      "sha256": "41eca31b8a85f79dd5f9a9ac0873079b89f401ef41a0beeb186df4ae33e529f3"
+    },
+    {
+      "kind": "meshforge-json",
+      "repository": "Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Silkbound/assets/meshes/WEAVER.meshforge.json",
+      "copy": "meshes/Souls-equal/Silkbound/WEAVER.meshforge.json",
+      "bytes": 12699,
+      "sha256": "41c8e2c16560c1848ab5a63f9c8249a259a4f6db09a1e7fcc2ba2d07cb7b5ac2"
+    },
+    {
+      "kind": "bloxdschem",
+      "repository": "sulfrox/bloxd.io_schematics",
+      "commit": "32ca134c989400a72a86cf1b9e3d647f9eb26a69",
+      "license": "MIT",
+      "source": "github-repositories/sulfrox/bloxd.io_schematics/_touch_screen_.bloxdschem",
+      "copy": "workshop/schematics/github/sulfrox/_touch_screen_.bloxdschem",
+      "bytes": 4444,
+      "sha256": "2935f88d713ca7d4aeb59c2e1e2748ccfc76a02cb19f3330447e6ded14909ea9"
+    },
+    {
+      "kind": "bloxdschem",
+      "repository": "sulfrox/bloxd.io_schematics",
+      "commit": "32ca134c989400a72a86cf1b9e3d647f9eb26a69",
+      "license": "MIT",
+      "source": "github-repositories/sulfrox/bloxd.io_schematics/admin_code_execution_system_0.1.bloxdschem",
+      "copy": "workshop/schematics/github/sulfrox/admin_code_execution_system_0.1.bloxdschem",
+      "bytes": 7298,
+      "sha256": "26f05b8f078e83e0d65de02bd98396d4f9a11c2aca5479f163f7973bd6767ff2"
+    },
+    {
+      "kind": "bloxdschem",
+      "repository": "sulfrox/bloxd.io_schematics",
+      "commit": "32ca134c989400a72a86cf1b9e3d647f9eb26a69",
+      "license": "MIT",
+      "source": "github-repositories/sulfrox/bloxd.io_schematics/copy_paster_0.1.bloxdschem",
+      "copy": "workshop/schematics/github/sulfrox/copy_paster_0.1.bloxdschem",
+      "bytes": 14993,
+      "sha256": "c62dd25178dd7559b7116ff57312f74fb0af971c3ce341e1d07d63d46d9cbd2e"
+    },
+    {
+      "kind": "bloxdschem",
+      "repository": "sulfrox/bloxd.io_schematics",
+      "commit": "32ca134c989400a72a86cf1b9e3d647f9eb26a69",
+      "license": "MIT",
+      "source": "github-repositories/sulfrox/bloxd.io_schematics/fools_calculator.bloxdschem",
+      "copy": "workshop/schematics/github/sulfrox/fools_calculator.bloxdschem",
+      "bytes": 10515,
+      "sha256": "a369ea7c189593e549ffe4a0b0d203668755cec6570c3ad691af04c9cd6d476c"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-cosmic-purple-font-normal.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-cosmic-purple-font-normal.zip",
+      "bytes": 12209,
+      "sha256": "70b718c767b8c75413ce550f23165c2622e58146160b955a0649b61d8bda5c27"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-cosmic-purple-font-pixel.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-cosmic-purple-font-pixel.zip",
+      "bytes": 14159,
+      "sha256": "9c3af78118fb76fc70745c93d5da677719bca8d9f225528e1e090b2bce7f8c35"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-emerald-green-font-normal.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-emerald-green-font-normal.zip",
+      "bytes": 12206,
+      "sha256": "8e9afd2af05e7cd9a4793d9147a0e92f4b9b54c010b7aab3edcf52daf8418d65"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-emerald-green-font-pixel.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-emerald-green-font-pixel.zip",
+      "bytes": 14156,
+      "sha256": "0f15f332464a7d4297689b57b57fefe389436b245abe42a2f40304bd972912a3"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-imperial-gold-font-normal.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-imperial-gold-font-normal.zip",
+      "bytes": 12209,
+      "sha256": "832865f091b129d654fa43f09f04dcc85c76540392d7dc5bfeabb6e7cea5064a"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-imperial-gold-font-pixel.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-imperial-gold-font-pixel.zip",
+      "bytes": 14159,
+      "sha256": "4ab61c874463a4a1255d7f1909d4d70f56da16d2e66092f4a8dba5d767b11fc7"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-inferno-red-font-normal.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-inferno-red-font-normal.zip",
+      "bytes": 12201,
+      "sha256": "1a62d6cee5dcc325d4cb181b4e524a20e5fbdbdb3174c2b4277374337edd143b"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-inferno-red-font-pixel.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-inferno-red-font-pixel.zip",
+      "bytes": 14151,
+      "sha256": "64e341616d043075e94089237c8f676efb71813d44a7c7bcb9d5d7a407300484"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-ocean-blue-font-normal.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-ocean-blue-font-normal.zip",
+      "bytes": 12209,
+      "sha256": "e2ce504a91cdbc3001c9e1cd1c0253f4a659a099f655e85bd31defbba8b6897b"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-ocean-blue-font-pixel.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-ocean-blue-font-pixel.zip",
+      "bytes": 14159,
+      "sha256": "b391eecae85f6157f4aefb26a8f7df70054449d01e7b8f2651facc249ccf82c5"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-original-cyan-font-normal.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-original-cyan-font-normal.zip",
+      "bytes": 12173,
+      "sha256": "b214e0af01d2af362b7c8bc7e6733daf32ae0801c0a54fe9e4bb9c1a92ae8160"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-original-cyan-font-pixel.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-original-cyan-font-pixel.zip",
+      "bytes": 14123,
+      "sha256": "d05529d9d4c38aa92c08891f60d39a8b23049bdd1d4d90e59c106b949d97ddd5"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-sakura-pink-font-normal.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-sakura-pink-font-normal.zip",
+      "bytes": 12209,
+      "sha256": "9e66936ccbd08e1941251ead0333d5fc389362ddc01e9998f8eb53fcf6568544"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-sakura-pink-font-pixel.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-sakura-pink-font-pixel.zip",
+      "bytes": 14159,
+      "sha256": "648b7d82043f8e0c21bdd47762402b7beca0328cdd117d24ceacbafa72aea07a"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-solar-orange-font-normal.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-solar-orange-font-normal.zip",
+      "bytes": 12206,
+      "sha256": "45d7f16e3a5a9f73010fa3204338edd66b8c9bd9b9cdb2907c2c836695903f3d"
+    },
+    {
+      "kind": "ui-pack-zip",
+      "repository": "Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "source": "github-repositories/Souls-equal/Shaders/t-packs/nebula-solar-orange-font-pixel.zip",
+      "copy": "ui-packs/Souls-equal/Nebula/nebula-solar-orange-font-pixel.zip",
+      "bytes": 14156,
+      "sha256": "b4fdd75ef69a1b26f774aaf1dc22d97b89cb0dd2ce18d4a23cd9b2eb5b68c0f2"
+    }
+  ]
+}

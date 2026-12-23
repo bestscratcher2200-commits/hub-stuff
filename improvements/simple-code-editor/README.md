@@ -1,0 +1,7 @@
+# Simple code editor — focused find/replace fixes
+
+This is a separate MIT-licensed derivative of [owcer/simple-code-editor](../../github-repositories/owcer/simple-code-editor/) at `e10010d0173f8307747ba93663083bc0cf1000b9`; the original is unchanged. Open [`editor.html`](editor.html) locally.
+
+The original can throw on invalid regex in Find/Replace and can corrupt Replace All output when a regex has capturing groups because `split()` inserts captured text. It also accepts a partial selection when an alternation is used in a full-match check. This variant stops on invalid regex, keeps replacement text literal, avoids inserting captures, groups full-match patterns, and falls back to range editing if `execCommand` fails. The fallback dispatches an input event so highlighting updates, but it may not create an undo entry.
+
+Five Chromium tests compare original and variant using local files: `NODE_PATH=/path/to/playwright/node_modules CHROMIUM_EXECUTABLE=/path/to/chromium node --test scripts/test-simple-code-editor-browser.cjs`. They cover only selected find/replace paths, not all browsers or Bloxd integration. Regexes can still be computationally expensive and freeze the page, zero-length match navigation and syntax highlighting have not been comprehensively audited, and replacement text does not expand `$1` captures. The page has no persistent save mechanism; copy/back up work before closing or reloading. Treat code as text; do not execute untrusted code.

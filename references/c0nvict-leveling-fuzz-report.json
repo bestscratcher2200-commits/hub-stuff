@@ -1,0 +1,11 @@
+{
+  "durationRequestedSeconds": 1800,
+  "elapsedSeconds": 1800,
+  "operations": 1848367737,
+  "joins": 142171313,
+  "kills": 1564025127,
+  "externalEdits": 47384206,
+  "finalSeed": 288408779,
+  "discrepancies": 0,
+  "scope": "Deterministic mocked level/kill progression, leave/rejoin and external offline edits; no faults, concurrency, real API, or game integration."
+}

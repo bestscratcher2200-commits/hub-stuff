@@ -1,0 +1,7 @@
+# Day-night cycle — experimental lifecycle fixes
+
+A separate MIT-licensed derivative of [kentaki65/Day-night-cycle-v3](../../github-repositories/kentaki65/Day-night-cycle-v3/) at `dadb5cf53aa8b49fc8edbe5d932b278d70f4bc85`; upstream remains unchanged. The [license](LICENSE) and original copyright notice are retained.
+
+The original permits every player to change time and weather, accepts invalid times, retains emitter IDs after players leave, and loses elapsed time on large ticks. This variant defaults commands to disabled; configure `WEATHER_ADMIN_DB_IDS` with trusted permanent IDs of the type returned by `api.getPlayerDbId`. It checks time ranges, tracks emitters by player, cleans up on leave/close, handles multiple representable cycle wraps, ignores time advancement when wrap parity cannot be represented safely, and omits stars during precipitation. Repeated join callbacks avoid replacing an already-tracked weather emitter. Seven Node VM mocks: `node --test scripts/test-day-night.cjs`.
+
+**Not live-tested.** The script overwrites global callbacks and client visual settings, does not restore prior settings, and assumes callbacks and emitter APIs behave as mocked. Cleanup is best effort and a runtime restart/crash may leave entities or client options behind. Terrain, permissions, performance with many players, and timing units need testing in a disposable world. The original scheduler and visual configuration are retained, not comprehensively audited.

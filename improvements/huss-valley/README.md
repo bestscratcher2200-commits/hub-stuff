@@ -1,0 +1,9 @@
+# Huss Valley — experimental score and skin read protection
+
+A separate derivative of [Souls-equal/huss-valley](../../github-repositories/Souls-equal/huss-valley/) at `2900f53d1b3dafd931906eaf7319ff03658e24b2`, under the [Apache-2.0 license](LICENSE). Imported upstream files remain unchanged. [`world-code/worldCode.js`](world-code/worldCode.js) is the generated experimental bundle; editable sources and the original build tool are included.
+
+Focused mocks show that the original can initialize persistent currency from zero after a score read failure and can replace saved skins after a skin read failure. This variant blocks score initialization, score updates and purchases for a session after a failed or malformed score read. It also blocks skin purchases/equipping after unreadable or malformed skin data rather than charging and writing an empty fallback. Players receive a warning, and leaving/rejoining retries the reads. It intentionally rejects some legacy data the original might coerce; owners should inspect affected saves before any migration. Score and skin rewards/actions during a blocked session are not retained.
+
+Run `node --test scripts/test-huss-save.mjs` for four source-module mock tests including original reproductions. The copied upstream tests run with `node --test improvements/huss-valley/tests/*.test.js` (78 passed). In a temporary copy, the variant's build consistency check also passed. The tests do not validate native currency or database behavior in Bloxd.
+
+Purchases and persistence remain non-transactional: a write error after a successful charge can still lose an item or progress, and a call can potentially fail silently. Malformed but structurally plausible data, native API synchronization, other game systems, concurrency, and final-save failures are not comprehensively reviewed. Use a disposable world and backups; no live game validation was performed.

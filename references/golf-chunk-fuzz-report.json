@@ -1,0 +1,14 @@
+{
+  "test": "Golf Rush double-buffer archive fault injection",
+  "source": "improvements/golf-rush/src/game/store.js",
+  "seed": "0x1431acdf",
+  "requestedSeconds": 3600,
+  "elapsedSeconds": 3600,
+  "cases": 74524977,
+  "succeeded": 62750064,
+  "failed": 11774913,
+  "reads": 838659982,
+  "writes": 295906068,
+  "failure": null,
+  "limitations": "Deterministic single-writer in-memory API mock; initial inline, legacy chunks and valid double-buffer records; injected thrown reads/writes and omitted chunk writes. Assumes atomic per-key changes, immediate consistent readback, and errors before mutation. Does not model live Bloxd, real storage quotas, concurrency, rollback, post-mutation exceptions, arbitrary semantic corruption, or game physics."
+}

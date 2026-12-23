@@ -1,0 +1,24 @@
+{
+  "status": "completed",
+  "scope": "Sequential disposable mocks; fixed-cost duplicate aggregation and injected remove/give failures; no live API, concurrency, interruptions or persistence.",
+  "secondsRequested": 1800,
+  "elapsedMs": 1800010,
+  "cases": 67233000,
+  "modeCounts": {
+    "5:insufficient": 6517594,
+    "3:affordable": 4681639,
+    "1:affordable": 4683511,
+    "4:affordable": 4682309,
+    "2:affordable": 4679661,
+    "0:insufficient": 6529009,
+    "4:insufficient": 6520646,
+    "0:affordable": 4685009,
+    "5:affordable": 4683039,
+    "2:insufficient": 6520885,
+    "3:insufficient": 6523022,
+    "1:insufficient": 6526676
+  },
+  "mutationCalls": 62970636,
+  "finalSeed": 581525563,
+  "sourceSha256": "766de87cf44a74fd4cc349a716a43018f70f32371b865c74380a32a8f5584c8b"
+}

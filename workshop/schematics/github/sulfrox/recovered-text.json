@@ -1,0 +1,1259 @@
+{
+  "scope": "Heuristic scan for exact ASCII persisted-JSON prefix only. Offsets are byte offsets, not world coordinates. May miss or misinterpret data. Recovered text is untrusted and must not be executed.",
+  "files": [
+    {
+      "file": "_touch_screen_.bloxdschem",
+      "bytes": 4444,
+      "matchedPrefixCount": 4,
+      "recoveredTextCount": 4,
+      "errors": [],
+      "items": [
+        {
+          "offset": 470,
+          "jsonBytes": 226,
+          "text": "a hole on the\nground for\nschematic\ncopying",
+          "uncensoredText": "a hole on the\nground for\nschematic\ncopying",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 701,
+          "jsonBytes": 214,
+          "text": "press to sell\nEverything\nfor\nNothing",
+          "uncensoredText": "press to sell\nEverything\nfor\nNothing",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 920,
+          "jsonBytes": 3370,
+          "text": "//hardware driver: calculates basic information of the screen\nhardware_info={};\n\nlet camInfo=api.getPlayerFacingInfo(myId);\n//the code is designed for the player to be facing towards the X- direction\n//if the player is facing otherwise, the code could break\nconst screen_distance=7;\nconst screen_width=17;\nconst screen_height=9;\nhardware_info.raytrace_screen_x=Math.floor(camInfo.camPos[0])-screen_distance;\nhardware_info.place_block_screen_x=hardware_info.raytrace_screen_x-1;\nhardware_info.bottom_y=Math.floor(camInfo.camPos[1])-1;\nhardware_info.left_most_z=Math.floor(camInfo.camPos[2])-8;\nconsole.log(hardware_info.raytrace_screen_x)\n//do ray tracing, or whatever this is called\nlet vector = camInfo.dir;\nlet x_difference = hardware_info.raytrace_screen_x-camInfo.camPos[0];\nlet pointing_y = Math.floor(camInfo.camPos[1]+vector[1]*x_difference/vector[0]);\nlet pointing_z = Math.floor(camInfo.camPos[2]+vector[2]*x_difference/vector[0]);\napi.setBlockRect(\n    [hardware_info.place_block_screen_x,hardware_info.bottom_y,hardware_info.left_most_z],\n    [hardware_info.place_block_screen_x,hardware_info.bottom_y+screen_height-1,hardware_info.left_most_z+screen_width-1],\n    \"Black Concrete\"\n)\napi.setBlock(hardware_info.place_block_screen_x, pointing_y, pointing_z, \"Red Concrete\");\napi.setBlock(hardware_info.place_block_screen_x,hardware_info.bottom_y,hardware_info.left_most_z, \"Lime Concrete\")\nhardware_info.click_location = [];//z relative to left-most; y relative to bottom-most\nconsole.log(hardware_info.place_block_screen_x,hardware_info.bottom_y,hardware_info.left_most_z);",
+          "uncensoredText": "//hardware driver: calculates basic information of the screen\nhardware_info={};\n\nlet camInfo=api.getPlayerFacingInfo(myId);\n//the code is designed for the player to be facing towards the X- direction\n//if the player is facing otherwise, the code could break\nconst screen_distance=7;\nconst screen_width=17;\nconst screen_height=9;\nhardware_info.raytrace_screen_x=Math.floor(camInfo.camPos[0])-screen_distance;\nhardware_info.place_block_screen_x=hardware_info.raytrace_screen_x-1;\nhardware_info.bottom_y=Math.floor(camInfo.camPos[1])-1;\nhardware_info.left_most_z=Math.floor(camInfo.camPos[2])-8;\nconsole.log(hardware_info.raytrace_screen_x)\n//do ray tracing, or whatever this is called\nlet vector = camInfo.dir;\nlet x_difference = hardware_info.raytrace_screen_x-camInfo.camPos[0];\nlet pointing_y = Math.floor(camInfo.camPos[1]+vector[1]*x_difference/vector[0]);\nlet pointing_z = Math.floor(camInfo.camPos[2]+vector[2]*x_difference/vector[0]);\napi.setBlockRect(\n    [hardware_info.place_block_screen_x,hardware_info.bottom_y,hardware_info.left_most_z],\n    [hardware_info.place_block_screen_x,hardware_info.bottom_y+screen_height-1,hardware_info.left_most_z+screen_width-1],\n    \"Black Concrete\"\n)\napi.setBlock(hardware_info.place_block_screen_x, pointing_y, pointing_z, \"Red Concrete\");\napi.setBlock(hardware_info.place_block_screen_x,hardware_info.bottom_y,hardware_info.left_most_z, \"Lime Concrete\")\nhardware_info.click_location = [];//z relative to left-most; y relative to bottom-most\nconsole.log(hardware_info.place_block_screen_x,hardware_info.bottom_y,hardware_info.left_most_z);",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": true
+          }
+        },
+        {
+          "offset": 4295,
+          "jsonBytes": 148,
+          "text": "screen",
+          "uncensoredText": "screen",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        }
+      ],
+      "chests": [],
+      "otherPersistedObjects": []
+    },
+    {
+      "file": "admin_code_execution_system_0.1.bloxdschem",
+      "bytes": 7298,
+      "matchedPrefixCount": 11,
+      "recoveredTextCount": 10,
+      "errors": [],
+      "items": [
+        {
+          "offset": 174,
+          "jsonBytes": 1742,
+          "text": "function pageNum(id) {\nid++;\nif(id==1)return \"1st\";\nif(id==2)return \"2nd\";\nif(id==3)return \"3rd\";\nreturn id+\"th\";\n}\ntry{\ncurrent_admin;current_code;current_confirm;current_running;\nif(!current_running)throw null;\n}catch{\napi.sendMessage(myId, \"no code is being executed rn\");\nthrow \"Operation Aborted because there is no code to run\"\n}\nif(current_admin!=myId) {\napi.sendMessage(myId, \"You are not the admin trying to execute code\");\nthrow \"Operation Aborted because you are not the one who wrote the code\";\n}\n//current_running=false\napi.broadcastMessage(\"Admin \"+api.getEntityName(myId)+\" is executing \"+\n\"some code\", {color:\"#ff0000\"});\ncurrent_code.forEach(function(ele,i){\ntry{eval(ele)}catch(e){throw \"Error executing \"+pageNum(i)+\" page:\"+e;}\n})\n",
+          "uncensoredText": "function pageNum(id) {\nid++;\nif(id==1)return \"1st\";\nif(id==2)return \"2nd\";\nif(id==3)return \"3rd\";\nreturn id+\"th\";\n}\ntry{\ncurrent_admin;current_code;current_confirm;current_running;\nif(!current_running)throw null;\n}catch{\napi.sendMessage(myId, \"no code is being executed rn\");\nthrow \"Operation Aborted because there is no code to run\"\n}\nif(current_admin!=myId) {\napi.sendMessage(myId, \"You are not the admin trying to execute code\");\nthrow \"Operation Aborted because you are not the one who wrote the code\";\n}\n//current_running=false\napi.broadcastMessage(\"Admin \"+api.getEntityName(myId)+\" is executing \"+\n\"some code\", {color:\"#ff0000\"});\ncurrent_code.forEach(function(ele,i){\ntry{eval(ele)}catch(e){throw \"Error executing \"+pageNum(i)+\" page:\"+e;}\n})\n",
+          "indicators": {
+            "eval": true,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 1921,
+          "jsonBytes": 1314,
+          "text": "function pageNum(id) {\nid++;\nif(id==1)return \"1st\";\nif(id==2)return \"2nd\";\nif(id==3)return \"3rd\";\nreturn id+\"th\";\n}\ntry{\ncurrent_admin;current_code;current_confirm;current_running;\nif(!current_running)throw null;\n}catch{\napi.sendMessage(myId, \"no code is being executed rn\");\nthrow \"Operation Aborted because there is nothing to see\"\n}\napi.sendMessage(myId, \"viewing \"+api.getEntityName(current_admin)+\"'s code\")\nlet pageId=api.getSelectedInventorySlotI(myId);\napi.sendMessage(myId, \"viewing \"+pageNum(pageId)+\" page\");\napi.log([current_code[pageId]]);",
+          "uncensoredText": "function pageNum(id) {\nid++;\nif(id==1)return \"1st\";\nif(id==2)return \"2nd\";\nif(id==3)return \"3rd\";\nreturn id+\"th\";\n}\ntry{\ncurrent_admin;current_code;current_confirm;current_running;\nif(!current_running)throw null;\n}catch{\napi.sendMessage(myId, \"no code is being executed rn\");\nthrow \"Operation Aborted because there is nothing to see\"\n}\napi.sendMessage(myId, \"viewing \"+api.getEntityName(current_admin)+\"'s code\")\nlet pageId=api.getSelectedInventorySlotI(myId);\napi.sendMessage(myId, \"viewing \"+pageNum(pageId)+\" page\");\napi.log([current_code[pageId]]);",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 3240,
+          "jsonBytes": 2090,
+          "text": "api.broadcastMessage(\"Admin \"+api.getEntityName(myId)+\" is trying to execute \"+\n\"some code\", {color:\"#ff0000\"});\nlet p=api.getPlayerTargetInfo(myId).position\nlet x,y,z,_break;\nfor(x=-1;x<=1;x++)for(y=-1;y<=1;y++)for(z=-1;z<=1;z++){\nif(_break)break;\nlet np=[p[0]+x,p[1]+y,p[2]+z];\nif(api.getBlock(np[0],np[1],np[2])==\"Chest\"){\nlet item=api.getStandardChestItems(np)[0];\nif(item==null || item.name!=\"Book\"){\napi.sendMessage(myId,\"No book found in chest. Got more than one chest nearby?\")\n_break=true;\nbreak;\n}\nif(item.attributes.customAttributes.author!=api.getEntityName(myId)){\nthrow \"Operation Aborted because you are not the author of the book\";\n}\ncurrent_code=item.attributes.customAttributes.pages;\ncurrent_admin=myId;\ncurrent_confirm=false;\ncurrent_running=true;\napi.sendMessage(myId,\"perform further operations\")\n_break=true;\nbreak;\n}\n}\nif(!_break){\napi.sendMessage(myId,\"No chest found. Are you using press to execute?\")\n}",
+          "uncensoredText": "api.broadcastMessage(\"Admin \"+api.getEntityName(myId)+\" is trying to execute \"+\n\"some code\", {color:\"#ff0000\"});\nlet p=api.getPlayerTargetInfo(myId).position\nlet x,y,z,_break;\nfor(x=-1;x<=1;x++)for(y=-1;y<=1;y++)for(z=-1;z<=1;z++){\nif(_break)break;\nlet np=[p[0]+x,p[1]+y,p[2]+z];\nif(api.getBlock(np[0],np[1],np[2])==\"Chest\"){\nlet item=api.getStandardChestItems(np)[0];\nif(item==null || item.name!=\"Book\"){\napi.sendMessage(myId,\"No book found in chest. Got more than one chest nearby?\")\n_break=true;\nbreak;\n}\nif(item.attributes.customAttributes.author!=api.getEntityName(myId)){\nthrow \"Operation Aborted because you are not the author of the book\";\n}\ncurrent_code=item.attributes.customAttributes.pages;\ncurrent_admin=myId;\ncurrent_confirm=false;\ncurrent_running=true;\napi.sendMessage(myId,\"perform further operations\")\n_break=true;\nbreak;\n}\n}\nif(!_break){\napi.sendMessage(myId,\"No chest found. Are you using press to execute?\")\n}",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 5335,
+          "jsonBytes": 258,
+          "text": "press this\nif you are\nsure you\nwant to execute\nthese code",
+          "uncensoredText": "press this\nif you are\nsure you\nwant to execute\nthese code",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 5598,
+          "jsonBytes": 310,
+          "text": "press to view\na page of the\nbook according\nto which\ninventory slot\nyou are holding",
+          "uncensoredText": "press to view\na page of the\nbook according\nto which\ninventory slot\nyou are holding",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 6367,
+          "jsonBytes": 162,
+          "text": "press to code",
+          "uncensoredText": "press to code",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 6534,
+          "jsonBytes": 166,
+          "text": "press to code\n",
+          "uncensoredText": "press to code\n",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 6705,
+          "jsonBytes": 166,
+          "text": "press to code\n",
+          "uncensoredText": "press to code\n",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 6876,
+          "jsonBytes": 206,
+          "text": "press to\nconfirm\ncode\ninput\n-->",
+          "uncensoredText": "press to\nconfirm\ncode\ninput\n-->",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 7087,
+          "jsonBytes": 210,
+          "text": "put the\nbook on the\nfirst slot\n-->",
+          "uncensoredText": "put the\nbook on the\nfirst slot\n-->",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        }
+      ],
+      "chests": [
+        {
+          "offset": 5913,
+          "chestStr": "[{\"name\":\"Book\",\"amount\":null,\"attributes\":{\"customAttributes\":{\"pages\":[\"api.log(myId)\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"],\"author\":\"SHADOW_WARRIOR45\",\"changeTime\":1740556180622},\"customDisplayName\":\"Title\"}},null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]",
+          "decoded": [
+            {
+              "name": "Book",
+              "amount": null,
+              "attributes": {
+                "customAttributes": {
+                  "pages": [
+                    "api.log(myId)",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  "author": "SHADOW_WARRIOR45",
+                  "changeTime": 1740556180622
+                },
+                "customDisplayName": "Title"
+              }
+            },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "error": null
+        }
+      ],
+      "otherPersistedObjects": []
+    },
+    {
+      "file": "copy_paster_0.1.bloxdschem",
+      "bytes": 14993,
+      "matchedPrefixCount": 41,
+      "recoveredTextCount": 41,
+      "errors": [],
+      "items": [
+        {
+          "offset": 328,
+          "jsonBytes": 386,
+          "text": "press to code\nestr+=\"astMessa\\\nge(\\\"Pls load c\\\nhunk at \\\"+(x+x\\\n_w)+\\\",\\\"+(y+y_\\\nw)+\\\",\\\"+(z+z_w\\\n), {color:\\\"#ff\"",
+          "uncensoredText": "press to code\nestr+=\"astMessa\\\nge(\\\"Pls load c\\\nhunk at \\\"+(x+x\\\n_w)+\\\",\\\"+(y+y_\\\nw)+\\\",\\\"+(z+z_w\\\n), {color:\\\"#ff\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 719,
+          "jsonBytes": 368,
+          "text": "press to code\nestr+=\"f(!api.i\\\nsBlockInLoadedC\\\nhunk(x+x_w,y+y_\\\nw,z+z_w)) {\\n  \\\n\"+\"            \\\n\"+\"  api.broadc\"",
+          "uncensoredText": "press to code\nestr+=\"f(!api.i\\\nsBlockInLoadedC\\\nhunk(x+x_w,y+y_\\\nw,z+z_w)) {\\n  \\\n\"+\"            \\\n\"+\"  api.broadc\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 1092,
+          "jsonBytes": 376,
+          "text": "press to code\nestr+=\"(y+y_r)+\\\n\\\",\\\"+(z+z_r), \\\n{color:\\\"#ff000\\\n0\\\"});throw 0;\\\n\\n            }\\\n\\n            i\"",
+          "uncensoredText": "press to code\nestr+=\"(y+y_r)+\\\n\\\",\\\"+(z+z_r), \\\n{color:\\\"#ff000\\\n0\\\"});throw 0;\\\n\\n            }\\\n\\n            i\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 1473,
+          "jsonBytes": 318,
+          "text": "press to code\nestr+=\"\"+\" duri\\\nng the operatio\\\nn\\\", {color:\\\"y\\\nellow\\\"});\\\n\";eval(estr)",
+          "uncensoredText": "press to code\nestr+=\"\"+\" duri\\\nng the operatio\\\nn\\\", {color:\\\"y\\\nellow\\\"});\\\n\";eval(estr)",
+          "indicators": {
+            "eval": true,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 1796,
+          "jsonBytes": 384,
+          "text": "press to code\nestr+=\"an Pos2(\\\n\\\"+pos2+\\\")\\\", \\\n{color:\\\"#ff000\\\n0\\\"});\\n    thr\\\now permit_loop=\\\nfalse;\\n}\\noper\"",
+          "uncensoredText": "press to code\nestr+=\"an Pos2(\\\n\\\"+pos2+\\\")\\\", \\\n{color:\\\"#ff000\\\n0\\\"});\\n    thr\\\now permit_loop=\\\nfalse;\\n}\\noper\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 2185,
+          "jsonBytes": 380,
+          "text": "press to code\nestr+=\"2[2]){\\n\\\n\"+\"    api.broa\\\ndcastMessage(\\\"\\\nError: Pos1(\\\"+\\\npos1+\\\") should\\\n\"+\" be lower th\"",
+          "uncensoredText": "press to code\nestr+=\"2[2]){\\n\\\n\"+\"    api.broa\\\ndcastMessage(\\\"\\\nError: Pos1(\\\"+\\\npos1+\\\") should\\\n\"+\" be lower th\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 2570,
+          "jsonBytes": 366,
+          "text": "press to code\nestr+=\"\"+\"   th\\\nrow permit_loop\\\n=false;\\n}\\nif(\\\npos1[0]>pos2[0]\\\n||pos1[1]>pos2[\\\n1]||pos1[2]>pos\"",
+          "uncensoredText": "press to code\nestr+=\"\"+\"   th\\\nrow permit_loop\\\n=false;\\n}\\nif(\\\npos1[0]>pos2[0]\\\n||pos1[1]>pos2[\\\n1]||pos1[2]>pos\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 2941,
+          "jsonBytes": 374,
+          "text": "press to code\nestr+=\"0000\\\"})\\\n;throw 0;\\n    \\\n\"+\"        }\\n \\\n\"+\"           l\\\net i=api.getBlo\\\nckId(x+x_r,y+y_\"",
+          "uncensoredText": "press to code\nestr+=\"0000\\\"})\\\n;throw 0;\\n    \\\n\"+\"        }\\n \\\n\"+\"           l\\\net i=api.getBlo\\\nckId(x+x_r,y+y_\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 3320,
+          "jsonBytes": 386,
+          "text": "press to code\nestr+=\"\"+\"     \\\n\"+\"           a\\\npi.broadcastMes\\\nsage(\\\"Pls load\\\n\"+\" chunk at \\\"\\\n+(x+x_r)+\\\",\\\"+\"",
+          "uncensoredText": "press to code\nestr+=\"\"+\"     \\\n\"+\"           a\\\npi.broadcastMes\\\nsage(\\\"Pls load\\\n\"+\" chunk at \\\"\\\n+(x+x_r)+\\\",\\\"+\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 3711,
+          "jsonBytes": 376,
+          "text": "press to code\nestr+=\"een\\\"});\\\n\\napi.broadcast\\\nMessage(\\\"NOTE:\\\n\"+\" make sure n\\\not to press any\\\n\"+\" other board\"",
+          "uncensoredText": "press to code\nestr+=\"een\\\"});\\\n\\napi.broadcast\\\nMessage(\\\"NOTE:\\\n\"+\" make sure n\\\not to press any\\\n\"+\" other board\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 4092,
+          "jsonBytes": 360,
+          "text": "press to code\nestr+=\"ation_id\\\n=pos_paste_oper\\\nation_id=0;\\nx_\\\nw=pos_paste[0];\\\ny_w=pos_paste[1\\\n];z_w=pos_paste\"",
+          "uncensoredText": "press to code\nestr+=\"ation_id\\\n=pos_paste_oper\\\nation_id=0;\\nx_\\\nw=pos_paste[0];\\\ny_w=pos_paste[1\\\n];z_w=pos_paste\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 4457,
+          "jsonBytes": 376,
+          "text": "press to code\nestr+=\"\"+\" and \\\nPos_paste must \\\nbe set during t\\\nhe same operati\\\non\\\", {color:\\\"\\\n#ff0000\\\"});\\n \"",
+          "uncensoredText": "press to code\nestr+=\"\"+\" and \\\nPos_paste must \\\nbe set during t\\\nhe same operati\\\non\\\", {color:\\\"\\\n#ff0000\\\"});\\n \"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 4838,
+          "jsonBytes": 372,
+          "text": "press to code\nestr+=\"color:\\\"\\\n#00ff00\\\"});\\na\\\npi.broadcastMes\\\nsage(\\\"Note: bl\\\nocks will be pa\\\nsted at pos_pas\"",
+          "uncensoredText": "press to code\nestr+=\"color:\\\"\\\n#00ff00\\\"});\\na\\\npi.broadcastMes\\\nsage(\\\"Note: bl\\\nocks will be pa\\\nsted at pos_pas\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 5215,
+          "jsonBytes": 370,
+          "text": "press to code\nestr+=\"on_id=op\\\neration_id;\\nap\\\ni.broadcastMess\\\nage(\\\"pos_paste\\\n\"+\" selected: \\\n\\\"+pos_paste, {\"",
+          "uncensoredText": "press to code\nestr+=\"on_id=op\\\neration_id;\\nap\\\ni.broadcastMess\\\nage(\\\"pos_paste\\\n\"+\" selected: \\\n\\\"+pos_paste, {\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 5590,
+          "jsonBytes": 368,
+          "text": "press to code\nestr+=\"seInt(te\\\nmp[0]),pa\\\\u{72\\\n}seInt(temp[1])\\\n,pa\\\\u{72}seInt\\\n(temp[2])];\\npo\\\ns_paste_operati\"",
+          "uncensoredText": "press to code\nestr+=\"seInt(te\\\nmp[0]),pa\\\\u{72\\\n}seInt(temp[1])\\\n,pa\\\\u{72}seInt\\\n(temp[2])];\\npo\\\ns_paste_operati\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 5963,
+          "jsonBytes": 182,
+          "text": "press to code\nestr+=\"\\\n\";eval(estr)",
+          "uncensoredText": "press to code\nestr+=\"\\\n\";eval(estr)",
+          "indicators": {
+            "eval": true,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 6150,
+          "jsonBytes": 378,
+          "text": "press to code\nestr+=\"ation_id\\\n;\\napi.broadcas\\\ntMessage(\\\"pos2\\\n\"+\" selected: \\\n\\\"+pos2, {color\\\n:\\\"#00ff00\\\"});\"",
+          "uncensoredText": "press to code\nestr+=\"ation_id\\\n;\\napi.broadcas\\\ntMessage(\\\"pos2\\\n\"+\" selected: \\\n\\\"+pos2, {color\\\n:\\\"#00ff00\\\"});\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 6533,
+          "jsonBytes": 368,
+          "text": "press to code\nestr+=\"(temp[0]\\\n),pa\\\\u{72}seIn\\\nt(temp[1]),pa\\\\\\\nu{72}seInt(temp\\\n[2])];\\npos2_op\\\neration_id=oper\"",
+          "uncensoredText": "press to code\nestr+=\"(temp[0]\\\n),pa\\\\u{72}seIn\\\nt(temp[1]),pa\\\\\\\nu{72}seInt(temp\\\n[2])];\\npos2_op\\\neration_id=oper\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 6906,
+          "jsonBytes": 230,
+          "text": "press to code\nestr+=\"0ff00\\\"}\\\n);throw 0;\\\n\";eval(estr)",
+          "uncensoredText": "press to code\nestr+=\"0ff00\\\"}\\\n);throw 0;\\\n\";eval(estr)",
+          "indicators": {
+            "eval": true,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 7141,
+          "jsonBytes": 388,
+          "text": "press to code\nestr+=\"\"+\"    }\\\n\\n    y=0;\\n}\\n\\\napi.broadcastMe\\\nssage(\\\"copying\\\n\"+\" finished\\\",\\\n\"+\" {color:\\\"#0\"",
+          "uncensoredText": "press to code\nestr+=\"\"+\"    }\\\n\\n    y=0;\\n}\\n\\\napi.broadcastMe\\\nssage(\\\"copying\\\n\"+\" finished\\\",\\\n\"+\" {color:\\\"#0\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 7534,
+          "jsonBytes": 374,
+          "text": "press to code\nestr+=\"r,z+z_r)\\\n;i?api.setBlock\\\n(x+x_w,y+y_w,z+\\\nz_w,i+\\\"\\\"):0;\\\n\\n        }\\n  \\\n\"+\"      z=0;\\n\"",
+          "uncensoredText": "press to code\nestr+=\"r,z+z_r)\\\n;i?api.setBlock\\\n(x+x_w,y+y_w,z+\\\nz_w,i+\\\"\\\"):0;\\\n\\n        }\\n  \\\n\"+\"      z=0;\\n\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 7913,
+          "jsonBytes": 366,
+          "text": "press to code\nestr+=\";z<=z_ma\\\nx;z++){\\n      \\\n\"+\"      if(!ap\\\ni.isBlockInLoad\\\nedChunk(x+x_r,y\\\n+y_r,z+z_r)){\\n\"",
+          "uncensoredText": "press to code\nestr+=\";z<=z_ma\\\nx;z++){\\n      \\\n\"+\"      if(!ap\\\ni.isBlockInLoad\\\nedChunk(x+x_r,y\\\n+y_r,z+z_r)){\\n\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 8284,
+          "jsonBytes": 368,
+          "text": "press to code\nestr+=\"dcastMes\\\nsage(\\\"Init fin\\\nished. You may \\\nspam-click the \\\nloop board now\\\n\\\", {color:\\\"gr\"",
+          "uncensoredText": "press to code\nestr+=\"dcastMes\\\nsage(\\\"Init fin\\\nished. You may \\\nspam-click the \\\nloop board now\\\n\\\", {color:\\\"gr\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 8657,
+          "jsonBytes": 362,
+          "text": "press to code\nestr+=\"pos2[1]-\\\npos1[1];z_max=p\\\nos2[2]-pos1[2];\\\n\\npermit_loop=t\\\nrue;operator_id\\\n=null\\napi.broa\"",
+          "uncensoredText": "press to code\nestr+=\"pos2[1]-\\\npos1[1];z_max=p\\\nos2[2]-pos1[2];\\\n\\npermit_loop=t\\\nrue;operator_id\\\n=null\\napi.broa\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 9024,
+          "jsonBytes": 362,
+          "text": "press to code\nestr+=\"[2];\\nx_\\\nr=pos1[0];y_r=p\\\nos1[1];z_r=pos1\\\n[2];\\nx=y=z=0;\\\n\\nx_max=pos2[0]\\\n-pos1[0];y_max=\"",
+          "uncensoredText": "press to code\nestr+=\"[2];\\nx_\\\nr=pos1[0];y_r=p\\\nos1[1];z_r=pos1\\\n[2];\\nx=y=z=0;\\\n\\nx_max=pos2[0]\\\n-pos1[0];y_max=\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 9391,
+          "jsonBytes": 368,
+          "text": "press to code\nestr+=\"d || pos\\\n_paste_operatio\\\nn_id==0) {\\n   \\\n\"+\" api.broadca\\\nstMessage(\\\"Err\\\nor: Pos1, Pos2,\"",
+          "uncensoredText": "press to code\nestr+=\"d || pos\\\n_paste_operatio\\\nn_id==0) {\\n   \\\n\"+\" api.broadca\\\nstMessage(\\\"Err\\\nor: Pos1, Pos2,\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 9764,
+          "jsonBytes": 368,
+          "text": "press to code\nestr+=\"te accor\\\nding to their r\\\nelative positio\\\nn to pos1\\\", {c\\\nolor:\\\"yellow\\\"\\\n});\";eval(estr)",
+          "uncensoredText": "press to code\nestr+=\"te accor\\\nding to their r\\\nelative positio\\\nn to pos1\\\", {c\\\nolor:\\\"yellow\\\"\\\n});\";eval(estr)",
+          "indicators": {
+            "eval": true,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 10137,
+          "jsonBytes": 378,
+          "text": "press to code\nestr+=\"color:\\\"\\\ngreen\\\"});\\nlet\\\n\"+\" temp=api.ge\\\ntPosition(opera\\\ntor_id);\\npos_p\\\naste=[pa\\\\u{72}\"",
+          "uncensoredText": "press to code\nestr+=\"color:\\\"\\\ngreen\\\"});\\nlet\\\n\"+\" temp=api.ge\\\ntPosition(opera\\\ntor_id);\\npos_p\\\naste=[pa\\\\u{72}\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 10520,
+          "jsonBytes": 378,
+          "text": "press to code\nestr+=\"color:\\\"\\\ngreen\\\"});\\nlet\\\n\"+\" temp=api.ge\\\ntPosition(opera\\\ntor_id);\\npos2=\\\n[pa\\\\u{72}seInt\"",
+          "uncensoredText": "press to code\nestr+=\"color:\\\"\\\ngreen\\\"});\\nlet\\\n\"+\" temp=api.ge\\\ntPosition(opera\\\ntor_id);\\npos2=\\\n[pa\\\\u{72}seInt\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 10903,
+          "jsonBytes": 362,
+          "text": "press to code\nestr=\"if(!perm\\\nit_loop)throw 0\\\n\\nfor(;x<=x_max\\\n;x++){\\n    for\\\n(;y<=y_max;y++)\\\n{\\n        for(\"",
+          "uncensoredText": "press to code\nestr=\"if(!perm\\\nit_loop)throw 0\\\n\\nfor(;x<=x_max\\\n;x++){\\n    for\\\n(;y<=y_max;y++)\\\n{\\n        for(\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 11270,
+          "jsonBytes": 356,
+          "text": "press to code\nestr=\"if(pos_p\\\naste_operation_\\\nid!=pos1_operat\\\nion_id || pos1_\\\noperation_id!=p\\\nos2_operation_i\"",
+          "uncensoredText": "press to code\nestr=\"if(pos_p\\\naste_operation_\\\nid!=pos1_operat\\\nion_id || pos1_\\\noperation_id!=p\\\nos2_operation_i\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 11631,
+          "jsonBytes": 368,
+          "text": "press to code\nestr=\"api.broa\\\ndcastMessage(\\\"\\\ncurrent operato\\\nr: \\\"+api.getEn\\\nt\\\\u{69}tyName(\\\noperator_id), {\"",
+          "uncensoredText": "press to code\nestr=\"api.broa\\\ndcastMessage(\\\"\\\ncurrent operato\\\nr: \\\"+api.getEn\\\nt\\\\u{69}tyName(\\\noperator_id), {\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 12004,
+          "jsonBytes": 368,
+          "text": "press to code\nestr=\"api.broa\\\ndcastMessage(\\\"\\\ncurrent operato\\\nr: \\\"+api.getEn\\\nt\\\\u{69}tyName(\\\noperator_id), {\"",
+          "uncensoredText": "press to code\nestr=\"api.broa\\\ndcastMessage(\\\"\\\ncurrent operato\\\nr: \\\"+api.getEn\\\nt\\\\u{69}tyName(\\\noperator_id), {\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 12377,
+          "jsonBytes": 182,
+          "text": "press to code\nestr+=\"\\\n\";eval(estr)",
+          "uncensoredText": "press to code\nestr+=\"\\\n\";eval(estr)",
+          "indicators": {
+            "eval": true,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 12564,
+          "jsonBytes": 378,
+          "text": "press to code\nestr+=\"ation_id\\\n;\\napi.broadcas\\\ntMessage(\\\"pos1\\\n\"+\" selected: \\\n\\\"+pos1, {color\\\n:\\\"#00ff00\\\"});\"",
+          "uncensoredText": "press to code\nestr+=\"ation_id\\\n;\\napi.broadcas\\\ntMessage(\\\"pos1\\\n\"+\" selected: \\\n\\\"+pos1, {color\\\n:\\\"#00ff00\\\"});\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 12947,
+          "jsonBytes": 368,
+          "text": "press to code\nestr+=\"(temp[0]\\\n),pa\\\\u{72}seIn\\\nt(temp[1]),pa\\\\\\\nu{72}seInt(temp\\\n[2])];\\npos1_op\\\neration_id=oper\"",
+          "uncensoredText": "press to code\nestr+=\"(temp[0]\\\n),pa\\\\u{72}seIn\\\nt(temp[1]),pa\\\\\\\nu{72}seInt(temp\\\n[2])];\\npos1_op\\\neration_id=oper\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 13320,
+          "jsonBytes": 378,
+          "text": "press to code\nestr+=\"color:\\\"\\\ngreen\\\"});\\nlet\\\n\"+\" temp=api.ge\\\ntPosition(opera\\\ntor_id);\\npos1=\\\n[pa\\\\u{72}seInt\"",
+          "uncensoredText": "press to code\nestr+=\"color:\\\"\\\ngreen\\\"});\\nlet\\\n\"+\" temp=api.ge\\\ntPosition(opera\\\ntor_id);\\npos1=\\\n[pa\\\\u{72}seInt\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 13703,
+          "jsonBytes": 368,
+          "text": "press to code\nestr=\"api.broa\\\ndcastMessage(\\\"\\\ncurrent operato\\\nr: \\\"+api.getEn\\\nt\\\\u{69}tyName(\\\noperator_id), {\"",
+          "uncensoredText": "press to code\nestr=\"api.broa\\\ndcastMessage(\\\"\\\ncurrent operato\\\nr: \\\"+api.getEn\\\nt\\\\u{69}tyName(\\\noperator_id), {\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 14076,
+          "jsonBytes": 182,
+          "text": "press to code\nestr+=\"\\\n\";eval(estr)",
+          "uncensoredText": "press to code\nestr+=\"\\\n\";eval(estr)",
+          "indicators": {
+            "eval": true,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 14263,
+          "jsonBytes": 360,
+          "text": "press to code\nestr+=\"tor sele\\\ncted: \\\"+api.ge\\\ntEnt\\\\u{69}tyNa\\\nme(operator_id)\\\n, {color:\\\"#00f\\\nf00\\\"});\"",
+          "uncensoredText": "press to code\nestr+=\"tor sele\\\ncted: \\\"+api.ge\\\ntEnt\\\\u{69}tyNa\\\nme(operator_id)\\\n, {color:\\\"#00f\\\nf00\\\"});\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 14628,
+          "jsonBytes": 364,
+          "text": "press to code\nestr=\"operator\\\n_id=myId;\\noper\\\nation_id=Math.r\\\nandom()*(1e100)\\\n\\napi.broadcast\\\nMessage(\\\"opera\"",
+          "uncensoredText": "press to code\nestr=\"operator\\\n_id=myId;\\noper\\\nation_id=Math.r\\\nandom()*(1e100)\\\n\\napi.broadcast\\\nMessage(\\\"opera\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        }
+      ],
+      "chests": [],
+      "otherPersistedObjects": []
+    },
+    {
+      "file": "fools_calculator.bloxdschem",
+      "bytes": 10515,
+      "matchedPrefixCount": 49,
+      "recoveredTextCount": 49,
+      "errors": [],
+      "items": [
+        {
+          "offset": 636,
+          "jsonBytes": 292,
+          "text": "press to code\nif(db[myID].\nlength!=0)db[\nmyID]=db[myID].\nsubstring(0,\ndb[myID].length-\n1)",
+          "uncensoredText": "press to code\nif(db[myID].\nlength!=0)db[\nmyID]=db[myID].\nsubstring(0,\ndb[myID].length-\n1)",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 933,
+          "jsonBytes": 296,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"sin\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"sin\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 1234,
+          "jsonBytes": 164,
+          "text": "press to lobby\nsulf_calculator",
+          "uncensoredText": "press to lobby\nsulf_calculator",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 1403,
+          "jsonBytes": 166,
+          "text": "purely\nvanilla\ncalculator\n-->",
+          "uncensoredText": "purely\nvanilla\ncalculator\n-->",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 1574,
+          "jsonBytes": 262,
+          "text": "press to code\ntry{str=db[myID]\ndb[myID]=\"\"\neval(str)}catch{\n\"try again\"}",
+          "uncensoredText": "press to code\ntry{str=db[myID]\ndb[myID]=\"\"\neval(str)}catch{\n\"try again\"}",
+          "indicators": {
+            "eval": true,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 1841,
+          "jsonBytes": 270,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}\n\"\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}\n\"\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 2116,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"0\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"0\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 2413,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\".\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\".\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 2710,
+          "jsonBytes": 142,
+          "text": "You Are\nIn Creative",
+          "uncensoredText": "You Are\nIn Creative",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 2857,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"/\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"/\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 3154,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"3\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"3\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 3451,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"2\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"2\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 3748,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"1\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"1\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 4045,
+          "jsonBytes": 146,
+          "text": "Subscribe\nto\nSulfrox",
+          "uncensoredText": "Subscribe\nto\nSulfrox",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 4196,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"*\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"*\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 4493,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"6\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"6\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 4790,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"5\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"5\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 5087,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"4\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"4\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 5384,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"-\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"-\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 5681,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"9\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"9\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 5978,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"8\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"8\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 6275,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"7\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"7\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 6572,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"+\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"+\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 6869,
+          "jsonBytes": 234,
+          "text": "press to code\ntry {db}catch{\ndb={}} \ndb[myID]=\"\"\n\"cleared\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} \ndb[myID]=\"\"\n\"cleared\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 7108,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\")\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\")\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 7405,
+          "jsonBytes": 292,
+          "text": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"(\"",
+          "uncensoredText": "press to code\ntry {db}catch{\ndb={}} if(db[\nmyID]===void 0){\ndb[myID]=\"\"}db[\nmyID]+=\"(\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 7702,
+          "jsonBytes": 242,
+          "text": "press to code\nsin=(x)=>{\nreturn Math.\nsin(x/180*\nMath.PI)\n}\n\"\"",
+          "uncensoredText": "press to code\nsin=(x)=>{\nreturn Math.\nsin(x/180*\nMath.PI)\n}\n\"\"",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 7949,
+          "jsonBytes": 260,
+          "text": "Press the boards\nunderneath the\nnumber boards\nfor the\ncorresponding\nnumber",
+          "uncensoredText": "Press the boards\nunderneath the\nnumber boards\nfor the\ncorresponding\nnumber",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 8214,
+          "jsonBytes": 104,
+          "text": "=",
+          "uncensoredText": "=",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 8323,
+          "jsonBytes": 108,
+          "text": "<--",
+          "uncensoredText": "<--",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 8436,
+          "jsonBytes": 104,
+          "text": "0",
+          "uncensoredText": "0",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 8545,
+          "jsonBytes": 104,
+          "text": ".",
+          "uncensoredText": ".",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 8654,
+          "jsonBytes": 104,
+          "text": "/",
+          "uncensoredText": "/",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 8763,
+          "jsonBytes": 104,
+          "text": "3",
+          "uncensoredText": "3",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 8872,
+          "jsonBytes": 104,
+          "text": "2",
+          "uncensoredText": "2",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 8981,
+          "jsonBytes": 104,
+          "text": "1",
+          "uncensoredText": "1",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 9090,
+          "jsonBytes": 104,
+          "text": "*",
+          "uncensoredText": "*",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 9199,
+          "jsonBytes": 104,
+          "text": "6",
+          "uncensoredText": "6",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 9308,
+          "jsonBytes": 104,
+          "text": "5",
+          "uncensoredText": "5",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 9417,
+          "jsonBytes": 104,
+          "text": "4",
+          "uncensoredText": "4",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 9526,
+          "jsonBytes": 104,
+          "text": "-",
+          "uncensoredText": "-",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 9635,
+          "jsonBytes": 104,
+          "text": "9",
+          "uncensoredText": "9",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 9744,
+          "jsonBytes": 104,
+          "text": "8",
+          "uncensoredText": "8",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 9853,
+          "jsonBytes": 104,
+          "text": "7",
+          "uncensoredText": "7",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 9962,
+          "jsonBytes": 104,
+          "text": "+",
+          "uncensoredText": "+",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 10071,
+          "jsonBytes": 112,
+          "text": "CLEAR",
+          "uncensoredText": "CLEAR",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 10188,
+          "jsonBytes": 104,
+          "text": ")",
+          "uncensoredText": ")",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 10297,
+          "jsonBytes": 104,
+          "text": "(",
+          "uncensoredText": "(",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        },
+        {
+          "offset": 10406,
+          "jsonBytes": 108,
+          "text": "Sin",
+          "uncensoredText": "Sin",
+          "indicators": {
+            "eval": false,
+            "FunctionConstructor": false,
+            "blockWrite": false
+          }
+        }
+      ],
+      "chests": [],
+      "otherPersistedObjects": []
+    }
+  ]
+}

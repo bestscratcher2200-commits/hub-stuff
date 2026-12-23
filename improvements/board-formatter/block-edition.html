@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<!-- saved from url=(0037)https://cyaben.github.io/test/format/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Formatter Tool</title>
+    <style>
+/* Use local/system fonts; no remote font request. */
+
+body {
+    font-family: 'Inter', sans-serif;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #1a1a1a;
+    line-height: 1.6;
+    color: #f8c8dc;
+    background-image: linear-gradient(45deg, rgba(255, 182, 193, 0.1) 25%, transparent 25%, transparent 50%, rgba(255, 182, 193, 0.1) 50%, rgba(255, 182, 193, 0.1) 75%, transparent 75%, transparent);
+    background-size: 40px 40px;
+}
+
+.container {
+    background: #2a2a2a;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(255, 192, 203, 0.2);
+    padding: 30px;
+    transition: box-shadow 0.3s ease-in-out;
+}
+
+.container:hover {
+    box-shadow: 0 8px 20px rgba(255, 192, 203, 0.3);
+}
+
+h1 {
+    text-align: center;
+    color: #ffb6c1;
+    font-weight: 600;
+    margin-bottom: 25px;
+    text-shadow: 0 0 10px rgba(255, 182, 193, 0.6);
+}
+
+h2 {
+    text-align: center;
+    color: #ffb6c1;
+    /* font-weight: 600; */
+    margin-bottom: 25px;
+    text-shadow: 0 0 10px rgba(255, 182, 193, 0.6);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #f8c8dc;
+    font-weight: 500;
+}
+
+textarea {
+    width: 96.5%;
+    padding: 12px;
+    border: 1px solid #ffb6c1;
+    border-radius: 6px;
+    resize: vertical;
+    min-height: 150px;
+    font-size: 16px;
+    background-color: #333;
+    color: #f8c8dc;
+    transition: border 0.3s ease, box-shadow 0.3s ease;
+}
+
+textarea:focus {
+    border-color: #ff99aa;
+    outline: none;
+    box-shadow: 0 0 10px rgba(255, 153, 170, 0.6);
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.btn {
+    background: linear-gradient(135deg, #ff8fa3, #ff5e78);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(255, 94, 120, 0.6);
+}
+
+.btn:hover {
+    background: linear-gradient(135deg, #ff5e78, #ff2a4a);
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px rgba(255, 42, 74, 0.8);
+}
+
+.anti-filter {
+    display: flex;
+    align-items: center;
+}
+
+.anti-filter label {
+    margin-left: 10px;
+    margin-bottom: 0;
+    font-weight: 500;
+    color: #f8c8dc;
+}
+
+.anti-filter input {
+    margin-right: 10px;
+    vertical-align: middle;
+    zoom: 1.5;
+}
+
+    </style>
+    <script>
+        //puts all the code into an eval() call to eleminate syntax issues
+    function Autoformat(str) {
+        const line_length = 80;
+        // const new_board_starting_line = "eval(\"";
+        const first_board_starting_line = "eval(\"";
+        //return value
+        let ret = first_board_starting_line;
+        //number of characters still available for this line
+        let current_line_length=line_length-first_board_starting_line.length;
+        let line_count=1;
+        for(let i=0;i<str.length+1;i++) {
+            let char = ""
+            if (i == str.length) {
+                //special occasion: the last characters are ")
+                char = "\")";
+            } else {
+                char = format(str.charAt(i));
+            }
+    
+            if (char.length + 1/*length for"\\" or "\""*/ > current_line_length) {
+                //new line
+                current_line_length = line_length;
+                line_count++;
+                if(false) { //new board
+                    //this is legacy code rn; code blocks can hold infinite code
+                    line_count=1;
+                    ret+="\""
+                    ret+="\n\n\n"
+                    ret+="press to code\n"
+                    ret+=new_board_starting_line
+                    current_line_length-=new_board_starting_line.length;
+                    if(current_line_length<char.length) { //the start_of_the_board part took up too much space
+                        current_line_length = line_length;
+                        ret+="\\\n"
+                    }
+                } else { //ordinary new line
+                    //adding a \ before the new line allows the quoted string to continue to the new line
+                    ret+="\\"+"\n"
+                    //example
+                    "first line\
+                    second line"
+                }
+                if(char==" ") { //bloxd.io boards have trouble parsing space in a new line
+                    char=`"+" ` //forcely put the space after some character
+                }
+                
+            }
+            //add the character to the return value
+            ret+=char
+            current_line_length-=char.length
+        }
+        return ret;
+    }
+    
+    //hopefully this eleminates any escape character
+    function format(char) {
+        // Encode control characters and isolated UTF-16 surrogates as valid
+        // JavaScript string-literal content, preserving the original source.
+        const n = char.charCodeAt(0);
+        if (n === 0x2028 || n === 0x2029) return "\\u" + n.toString(16).padStart(4, "0");
+        return JSON.stringify(char).slice(1, -1);
+    }
+
+    //returns text specially formatted to bypass the stupid filter
+    function do_anti_filter(text) {
+        const filtered_text=["tit","xxx",".com","http","arse","dic","as", "it"];
+        for(ft of filtered_text) {
+            while(true) {
+                let i=text.toLowerCase().indexOf(ft);
+                if(i==-1) {
+                    break;
+                }
+                //specifically modify the value of the second character in the filtered text
+                text=text.substring(0,i+1)+"\\u{"+text.charCodeAt(i+1).toString(16)+"}"+text.substring(i+2);
+            }
+        }
+        return text;
+    }
+    
+    function anti_filter_on() {
+        return document.getElementById("anti_filter").checked;
+    }
+    
+    function auto_format_on() {
+        return false;
+    }
+
+    function FormatNow() {
+        let text = document.getElementById("input").value;
+        if(anti_filter_on())text=do_anti_filter(text);
+        if(auto_format_on())text=Autoformat(text);
+        document.getElementById("output").value=text;
+    }
+    
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>Code Formatter v0.3.9 - <abbr title="generates code for one code block">Code Block Edition</abbr> </h1>
+        <h2>(for code blocks)</h2>
+        <h2>Go Back To <a href="./" style="color:green">Index</a> To Format Code On Other Writables</h2>
+        <div class="form-group">
+            <label for="input">Input Code:</label>
+            <textarea id="input"  placeholder="Paste your code here..."></textarea>
+        </div>
+        <div class="form-group">
+            <label for="output">Formatted Output:</label>
+            <textarea id="output" placeholder="Formatted code will appear here..."></textarea>
+        </div>
+        <div class="controls">
+            <button class="btn" onclick="FormatNow()">Format Code</button>
+            <div class="anti-filter">
+                <input id="anti_filter" type="checkbox">
+                <label for="anti_filter"><abbr title="avoids the bloxd.io filter by replacing known sensored words with escape characters">Optional Anti-Filter (may alter or break code)</abbr></label>
+            </div>
+        </div>
+    </div>
+    <footer style="text-align: center; padding: 20px; color: #666; font-size: 14px; margin-top: 20px;">
+        JavaScript Created by Sulfrox. UI Created by A_I_X.
+    </footer>
+
+
+</body></html>

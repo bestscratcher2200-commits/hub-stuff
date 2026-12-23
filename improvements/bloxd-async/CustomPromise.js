@@ -5,12 +5,18 @@ globalThis.queueMicrotask=(()=>{
         while(1){
             const batch = tasks
             tasks = []
-            batch.forEach(e=>e())
+            for (const callback of batch) {
+                try { callback() }
+                catch (error) { try { api.log("Microtask callback failed") } catch {} }
+            }
             yield
         }
     }())
 
-    return (callback)=>tasks.push(callback)
+    return (callback)=>{
+        if (typeof callback !== "function") throw new TypeError("Microtask callback must be a function")
+        tasks.push(callback)
+    }
 })();
 
 globalThis.Promise = class {
@@ -141,7 +147,7 @@ globalThis.Promise = class {
             let pending = keys.length
             if (!pending) { return res(results) }
             keys.map((key)=>{
-                Promise.resolve(obj[key]).then(v=>{ results[key] = v; if(--pending === 0){ res(results) } }, rej)
+                Promise.resolve(obj[key]).then(v=>{ Object.defineProperty(results, key, {value:v, writable:true, enumerable:true, configurable:true}); if(--pending === 0){ res(results) } }, rej)
             })
         })
     }
