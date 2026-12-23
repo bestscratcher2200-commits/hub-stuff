@@ -1750,13 +1750,23 @@ SFB.ensureWorldBuilt = function () {
   for (let i = 1; i < SFB.cfg.zones.length; i++) {
     const z = SFB.cfg.zones[i];
     const ac = SFB.ZONE_ACCENT_BLOCKS[z.id] || plank;
-    R(z.x0, Y + 1, -13, z.x0, Y + 7, -13, ac); // slim single posts (beam stays chunky)
-    R(z.x0, Y + 1, 13, z.x0, Y + 7, 13, ac);
+    for (const pz of [-13, 13]) {
+      R(z.x0, Y + 1, pz, z.x0, Y + 7, pz, ac); // pier post
+      R(z.x0 - 1, Y + 3, pz, z.x0 + 1, Y + 3, pz, ac); // pier collar (above the rail gap)
+      R(z.x0 - 1, Y + 7, pz, z.x0 + 1, Y + 7, pz, ac); // pier head under the side stub
+    }
     for (const seg of [[-14, -12], [-9, -7], [-1, 1], [7, 9], [12, 14]]) // lane lintels only; open spans between lanes
       R(z.x0, Y + 8, seg[0], z.x0 + 1, Y + 8, seg[1], ac);
-    R(z.x0, Y + 9, -14, z.x0 + 1, Y + 9, -14, pumpk); // beam end caps
+    R(z.x0, Y + 9, -14, z.x0 + 1, Y + 9, -14, pumpk); // pier capstones
     R(z.x0, Y + 9, 14, z.x0 + 1, Y + 9, 14, pumpk);
-    for (const hz of [-9, 0, 9]) { // hanging lanterns under the beam
+    for (const lz of [-8, 0, 8]) { // stepped arch haunches + parapet caps over each lane
+      R(z.x0, Y + 9, lz - 1, z.x0 + 1, Y + 9, lz + 1, pumpk);
+      for (const e of [-1, 1]) {
+        R(z.x0, Y + 7, lz + e * 2, z.x0 + 1, Y + 7, lz + e * 2, ac);
+        R(z.x0, Y + 6, lz + e * 3, z.x0 + 1, Y + 6, lz + e * 3, ac);
+      }
+    }
+    for (const hz of [-9, 0, 9]) { // hanging lanterns under the lintels
       R(z.x0, Y + 7, hz - (hz === 0 ? 1 : 0), z.x0 + 1, Y + 7, hz + (hz === 0 ? 1 : 0), ac);
       R(z.x0, Y + 6, hz, z.x0 + 1, Y + 6, hz, pumpk);
     }
@@ -1849,6 +1859,23 @@ SFB._buildFeatures = function () {
     blob(x, Y + h, z, 1, leaf);
     blob(x, Y + h + 1, z, 0, leaf);
   };
+  // Irregular layered-slab canopy on a slender trunk (build 31 "twee" lesson):
+  // offset leaf clusters with gaps and related greens, not a cloned blob.
+  const tweeTree = (x, z) => {
+    col(x, z, Y + 1, Y + 6, ["Jungle Log", "Maple Log"]);
+    col(x + 1, z, Y + 5, Y + 5, ["Jungle Log"]);
+    col(x, z - 1, Y + 6, Y + 6, ["Jungle Log"]);
+    const leafA = ["Jungle Leaves", "Pine Leaves"];
+    const leafB = ["Green Wool", "Jungle Leaves"];
+    for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, -1], [-2, 1], [-1, -1], [1, 1]])
+      slab(x + dx, z + dz, x + dx, z + dz, Y + 7, leafA);
+    for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [2, 0], [-2, 0], [1, -1], [-1, 1]])
+      col(x + dx, z + dz, Y + 8, Y + 8, leafB);
+    for (const [dx, dz] of [[0, 0], [1, 0], [0, -1], [-1, 0]])
+      col(x + dx, z + dz, Y + 9, Y + 9, leafA);
+    col(x + 2, z - 1, Y + 8, Y + 8, ["Pumpkin"]); // fruit/glow accents in the canopy
+    col(x - 2, z + 1, Y + 8, Y + 8, ["Glow Lamp"]);
+  };
   const spikes = (x, z, h, n) => { // tapered stack: 3x3 base -> 1x1 tip
     slab(x - 1, z - 1, x + 1, z + 1, Y + 1, n);
     blob(x, Y + 2, z, 1, n);
@@ -1928,17 +1955,34 @@ SFB._buildFeatures = function () {
       col(x, zz, Y + 1, Y + 1, names);
     }
   }
-  // Backdrop hills: low grass-capped mounds on the pads so the skyline
-  // behind the lanes isn't a flat horizon (kept clear of landmark centres).
+  // Backdrop hills: irregular layered mounds (cross / ridge / stepped block)
+  // on the pads so the skyline behind the lanes isn't a flat horizon or a
+  // cloned 3x3 stamp (kept clear of landmark centres).
   for (let i = 0; i < SFB.cfg.zones.length; i++) {
     const z = SFB.cfg.zones[i];
     for (const side of [-1, 1]) {
       for (const hx of [z.x0 + 2, z.x0 + 11]) {
         const hz = side * 52;
-        box(hx - 1, Y + 1, hz - 1, hx + 1, Y + 2, hz + 1, ["Dirt", "Rocky Dirt"]);
-        slab(hx - 1, hz - 1, hx + 1, hz + 1, Y + 3, ["Grass Block"]);
-        col(hx, hz, Y + 3, Y + 3, ["Stone"]);
-        if (hx === z.x0 + 2 && (i + (side > 0 ? 1 : 0)) % 3 === 0) tree(hx, hz, 5, ["Jungle Wood Log", "Pine Wood Log"], ["Jungle Leaves", "Pine Leaves"]);
+        const v = (i * 3 + (side > 0 ? 1 : 0) + (hx === z.x0 + 11 ? 2 : 0)) % 3;
+        const dirt = ["Dirt", "Rocky Dirt"];
+        if (v === 0) { // cross mound
+          for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [-1, 1], [1, -1]])
+            col(hx + dx, hz + dz, Y + 1, Y + 2, dirt);
+          for (const [dx, dz] of [[-1, 1], [1, 0], [0, -1], [1, -1]])
+            col(hx + dx, hz + dz, Y + 3, Y + 3, ["Grass Block"]);
+          col(hx, hz, Y + 3, Y + 3, ["Stone"]);
+        } else if (v === 1) { // elongated ridge
+          for (let dx = -2; dx <= 2; dx++) col(hx + dx, hz, Y + 1, dx === 0 || dx === 1 ? Y + 2 : Y + 1, dirt);
+          col(hx, hz + 1, Y + 1, Y + 1, dirt); col(hx - 1, hz - 1, Y + 1, Y + 1, dirt); col(hx + 1, hz - 1, Y + 1, Y + 1, dirt);
+          col(hx, hz, Y + 3, Y + 3, ["Grass Block"]); col(hx + 1, hz, Y + 3, Y + 3, ["Grass Block"]);
+          col(hx - 1, hz, Y + 2, Y + 2, ["Stone"]);
+        } else { // stepped block mound
+          box(hx - 1, Y + 1, hz - 1, hx + 1, Y + 2, hz + 1, dirt);
+          for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [-1, -1]]) col(hx + dx, hz + dz, Y + 3, Y + 3, dirt);
+          col(hx, hz, Y + 4, Y + 4, ["Grass Block"]); col(hx + 1, hz, Y + 4, Y + 4, ["Grass Block"]);
+          col(hx, hz + 1, Y + 4, Y + 4, ["Stone"]);
+        }
+        if (hx === z.x0 + 2 && (i + (side > 0 ? 1 : 0)) % 3 === 0) tweeTree(hx, hz);
       }
     }
   }
@@ -2194,9 +2238,12 @@ SFB._buildFeatures = function () {
     }
     slab(-22, zc - 5, -19, zc - 5, Y + 2, ["Maple Wood Planks", "Jungle Wood Planks"]); // bench back
   });
-  // Plaza fountain (basin + water + pillar + lantern) and benches.
-  slab(-29, -2, -25, 2, Y + 1, ["Bricks"]);
-  slab(-28, -1, -26, 1, Y + 1, ["Placed Water", "Glass"]);
+  // Plaza fountain: wide brick basin, water ring, raised stone tier + cap
+  // disc and centre lantern (tiered-layer lesson from the fountain build).
+  slab(-30, -3, -24, 3, Y + 1, ["Bricks"]);
+  slab(-29, -2, -25, 2, Y + 1, ["Placed Water", "Glass"]);
+  slab(-28, -1, -26, 1, Y + 2, ["Stone Bricks"]);
+  slab(-28, -1, -26, 1, Y + 3, ["Stone Bricks"]);
   col(-27, 0, Y + 1, Y + 3, ["Stone Bricks"]);
   col(-27, 0, Y + 4, Y + 4, ["Lantern", "Jack o'Lantern", "Pumpkin"]);
   for (const bz of [-7, 7]) {
@@ -2210,11 +2257,16 @@ SFB._buildFeatures = function () {
     const steps = [[15, 2], [17, 3], [19, 4], [21, 5]];
     for (const [zo, h] of steps) {
       for (let tx = -34; tx <= -24; tx++) {
-        col(tx, s * zo, Y + 1, Y + h - 1, ["Dirt", "Rocky Dirt"]);
-        col(tx, s * zo, Y + h, Y + h, ["Grass Block"]);
+        const jz = s * (zo + ((((tx * 73856093) ^ (s * 19349663) ^ (zo * 83492791)) >>> 0) % 3) - 1);
+        col(tx, jz, Y + 1, Y + h - 1, ["Dirt", "Rocky Dirt"]);
+        col(tx, jz, Y + h, Y + h, ["Grass Block"]);
       }
     }
   }
+  // Framing twee-style trees at the corridor entrance + hub west corners:
+  // slender trunks with irregular layered canopies (not cloned blobs).
+  tweeTree(-4, -10); tweeTree(-4, 10);
+  tweeTree(-35, -16); tweeTree(-35, 16);
   // Gun Shop stall (SFA hub screenshot): wooden stall on a platform at the
   // plaza north end — pegboard back wall, two gun shelves, striped
   // green/white awning, counter, yellow arrow marker. NPC stands inside.
@@ -2239,6 +2291,14 @@ SFB._buildFeatures = function () {
   col(-31, -12, Y + 8, Y + 8, ["Purple Wool"]); col(-25, -12, Y + 8, Y + 8, ["Blue Wool"]);
   for (let ax = -33; ax <= -23; ax++) // striped awning (green/white, SFA icon)
     slab(ax, -14, ax, -8, Y + 10, [ax % 2 === 0 ? "Green Wool" : "White Wool"]);
+  // Steep stepped roof over the stall back: plank slopes up to a ridge,
+  // gable infill at the ends, stone chimney; the striped awning stays as
+  // the front eave below it (interlocking-roof lesson from the tavern build).
+  slab(-33, -13, -23, -13, Y + 11, stallWood);
+  slab(-33, -11, -23, -11, Y + 11, stallWood);
+  slab(-32, -12, -24, -12, Y + 12, stallWood);
+  col(-32, -12, Y + 11, Y + 11, stallBack); col(-24, -12, Y + 11, Y + 11, stallBack);
+  col(-25, -12, Y + 12, Y + 13, ["Stone Bricks"]); col(-25, -12, Y + 14, Y + 14, ["Stone"]);
   // front sign board + gold trim under the awning lip, striped valance row
   // with the yellow ▼ arrow marker drawn over its centre, corner lanterns,
   // and supply crates/barrel flanking the stall.
