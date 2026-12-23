@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snipe for Brainrots — 3D Map Viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin:0; height:100%; overflow:hidden; background:#101613; font-family:system-ui, sans-serif; }
+  #app { position:fixed; inset:0; }
+  canvas { display:block; }
+  #hud {
+    position:fixed; top:10px; left:10px; z-index:10; color:#e8f2ea;
+    background:rgba(10,16,12,.72); border:1px solid rgba(255,255,255,.14);
+    border-radius:10px; padding:10px 12px; max-width:340px; backdrop-filter:blur(4px);
+  }
+  #hud h1 { font-size:15px; margin:0 0 4px; letter-spacing:.4px; }
+  #hud p { font-size:12px; margin:2px 0; color:#b9cdbd; }
+  #views { margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; }
+  #views button {
+    background:#1d2b21; color:#dff3e2; border:1px solid #3c5a44; border-radius:7px;
+    padding:5px 9px; font-size:12px; cursor:pointer;
+  }
+  #views button:hover { background:#2a4330; }
+  #views label { font-size:12px; color:#b9cdbd; align-self:center; }
+  #status { position:fixed; bottom:10px; left:10px; z-index:10; color:#9fb8a6; font-size:12px; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="hud">
+  <h1>Snipe for Brainrots — 3D map</h1>
+  <p>Live render of the autobuilder's actual placements (top block per column, stacked to height). Drag to orbit · wheel to zoom · right-drag to pan.</p>
+  <div id="views">
+    <button data-view="overview">Full map</button>
+    <button data-view="hub">Hub + Gun Shop</button>
+    <button data-view="plots">Plots &amp; pens</button>
+    <button data-view="lane">Lane level (shooter)</button>
+    <button data-view="subzero">Subzero end</button>
+    <label><input type="checkbox" id="spin"> auto-rotate</label>
+  </div>
+</div>
+<div id="status">loading map data…</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const statusEl = document.getElementById('status');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.getElementById('app').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b7e8);
+scene.fog = new THREE.Fog(0x87b7e8, 500, 1400);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 4000);
+camera.position.set(125, 300, 330);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(120, 80, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = 1.53;
+controls.minDistance = 2;
+controls.maxDistance = 1200;
+controls.autoRotateSpeed = 0.9;
+
+scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x4a6b3a, 1.15));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(140, 320, 120);
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xbfd4ff, 0.5);
+fill.position.set(-160, 140, -180);
+scene.add(fill);
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(3000, 3000),
+  new THREE.MeshLambertMaterial({ color: 0x2c4630 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.set(120, 78.4, 0);
+scene.add(ground);
+
+function setView(name) {
+  const V = {
+    overview: [[125, 300, 330], [120, 80, 0]],
+    hub:      [[-54, 104, 44], [-27, 85, -2]],
+    plots:    [[-42, 110, -80], [-16, 82, -38]],
+    lane:     [[-26, 88, 12], [90, 84, 0]],
+    subzero:  [[232, 122, 58], [262, 84, 0]],
+  }[name];
+  if (!V) return;
+  camera.position.set(...V[0]);
+  controls.target.set(...V[1]);
+  controls.update();
+}
+document.getElementById('views').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-view]');
+  if (b) setView(b.dataset.view);
+});
+document.getElementById('spin').addEventListener('change', (e) => {
+  controls.autoRotate = e.target.checked;
+});
+
+function decodeB64(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+fetch('./mapdata.json')
+  .then((r) => r.json())
+  .then((data) => {
+    const { x0, x1, z0, z1, baseY } = data.bounds;
+    const W = x1 - x0 + 1, H = z1 - z0 + 1;
+    const heights = decodeB64(data.heights);
+    const colors = decodeB64(data.colors);
+    const palette = data.palette;
+    let count = 0;
+    for (let i = 0; i < heights.length; i++) if (heights[i] > 0) count++;
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    geo.translate(0, 0.5, 0);
+    const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const mesh = new THREE.InstancedMesh(geo, mat, count);
+    const m4 = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const col = new THREE.Color();
+    let n = 0;
+    for (let z = z0; z <= z1; z++) {
+      for (let x = x0; x <= x1; x++) {
+        const i = (z - z0) * W + (x - x0);
+        const h = heights[i];
+        if (!h) continue;
+        m4.compose(
+          new THREE.Vector3(x + 0.5, baseY, z + 0.5),
+          q,
+          new THREE.Vector3(1, h, 1)
+        );
+        mesh.setMatrixAt(n, m4);
+        const c = palette[colors[i]];
+        const bright = Math.min(1.25, 0.8 + h * 0.04);
+        col.setRGB((c[0] / 255) * bright, (c[1] / 255) * bright, (c[2] / 255) * bright);
+        mesh.setColorAt(n, col);
+        n++;
+      }
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    scene.add(mesh);
+    statusEl.textContent = count.toLocaleString() + ' columns rendered · drag to orbit, wheel to zoom';
+    setView('overview');
+  })
+  .catch((e) => { statusEl.textContent = 'failed to load mapdata.json: ' + e; });
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
