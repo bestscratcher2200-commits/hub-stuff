@@ -1,0 +1,197 @@
+{
+  "scope": "Bounded static ZIP and textual CSS inventory. Not a complete CSS parser or security audit; no network requests, stylesheet application, or game testing.",
+  "archives": [
+    {
+      "archive": "nebula-cosmic-purple-font-normal.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 0,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-cosmic-purple-font-pixel.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 3,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [
+        "fonts.gstatic.com"
+      ],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-emerald-green-font-normal.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 0,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-emerald-green-font-pixel.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 3,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [
+        "fonts.gstatic.com"
+      ],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-imperial-gold-font-normal.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 0,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-imperial-gold-font-pixel.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 3,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [
+        "fonts.gstatic.com"
+      ],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-inferno-red-font-normal.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 0,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-inferno-red-font-pixel.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 3,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [
+        "fonts.gstatic.com"
+      ],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-ocean-blue-font-normal.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 0,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-ocean-blue-font-pixel.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 3,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [
+        "fonts.gstatic.com"
+      ],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-original-cyan-font-normal.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 0,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-original-cyan-font-pixel.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 3,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [
+        "fonts.gstatic.com"
+      ],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-sakura-pink-font-normal.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 0,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-sakura-pink-font-pixel.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 3,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [
+        "fonts.gstatic.com"
+      ],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-solar-orange-font-normal.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 0,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [],
+      "warnings": []
+    },
+    {
+      "archive": "nebula-solar-orange-font-pixel.zip",
+      "entries": [
+        "css/nebula.css"
+      ],
+      "cssFiles": 1,
+      "fontFaceTokens": 3,
+      "importTokens": 0,
+      "externalHostsTextuallyReferenced": [
+        "fonts.gstatic.com"
+      ],
+      "warnings": []
+    }
+  ]
+}

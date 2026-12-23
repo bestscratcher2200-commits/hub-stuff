@@ -1,0 +1,530 @@
+{
+  "created_at_utc": "2026-12-19T12:47:17.640914+00:00",
+  "imports": [
+    {
+      "repository": "owcer/simple-utils",
+      "url": "https://github.com/owcer/simple-utils",
+      "commit": "fdd428481be21e2290300eb840f3a6310e363703",
+      "license": "CC0-1.0",
+      "scope": "full tracked tree",
+      "quality_review": "first-pass triage and focused characterization; not a full audit",
+      "path": "github-repositories/owcer/simple-utils"
+    },
+    {
+      "repository": "notIfeanyiPlayzz/BloxdStudio",
+      "url": "https://github.com/notIfeanyiPlayzz/BloxdStudio",
+      "commit": "31c080c8c1d5a0673ea54e89d6e09ca7a307de59",
+      "license": "MIT",
+      "scope": "source and documentation only; installers excluded",
+      "quality_review": "partial static review",
+      "path": "github-repositories/notIfeanyiPlayzz/BloxdStudio"
+    },
+    {
+      "repository": "owcer/Bloxd-miscellaneous-docs",
+      "url": "https://github.com/owcer/Bloxd-miscellaneous-docs",
+      "commit": "fbc77d8e4ebf4a7c884397870767c1ebfd9be2db",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "focused reference navigation; see references/imported-reference-guide.md; claims not verified",
+      "path": "github-repositories/owcer/Bloxd-miscellaneous-docs"
+    },
+    {
+      "repository": "owcer/Bloxd-Shop-API-Docs",
+      "url": "https://github.com/owcer/Bloxd-Shop-API-Docs",
+      "commit": "0159c889a9658ce64962d2932c0b8c0093532622",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "focused ATS example purchase review and mocks; see improvements/shop-ats/README.md; not a full audit",
+      "path": "github-repositories/owcer/Bloxd-Shop-API-Docs"
+    },
+    {
+      "repository": "owcer/awesome-bloxd",
+      "url": "https://github.com/owcer/awesome-bloxd",
+      "commit": "dcc43f02ee9d94a50ac51e4735fcf26fabac9069",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "focused reference navigation; see references/imported-reference-guide.md; claims not verified",
+      "path": "github-repositories/owcer/awesome-bloxd"
+    },
+    {
+      "repository": "bulebrainbrand/bloxd-code-snippets",
+      "url": "https://github.com/bulebrainbrand/bloxd-code-snippets",
+      "commit": "0ddb952dd32c6b9676a08fdc3d312bc8ea6f6511",
+      "license": "CC0-1.0",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/bulebrainbrand/bloxd-code-snippets"
+    },
+    {
+      "repository": "bulebrainbrand/bloxdio-asyncChain",
+      "url": "https://github.com/bulebrainbrand/bloxdio-asyncChain",
+      "commit": "5ec2fcdb363ea14d03252d9623b4acbf0e679fa4",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "focused timer mocks; see improvements/async-chain/README.md; not a full audit",
+      "path": "github-repositories/bulebrainbrand/bloxdio-asyncChain"
+    },
+    {
+      "repository": "hackrband/Bloxd-Source-Code",
+      "url": "https://github.com/hackrband/Bloxd-Source-Code",
+      "commit": "2142a3a5d59798fe62d38b5cfe5f28a1e77a801e",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/hackrband/Bloxd-Source-Code"
+    },
+    {
+      "repository": "timofeycacti/Bloxd-Task-Scheduler",
+      "url": "https://github.com/timofeycacti/Bloxd-Task-Scheduler",
+      "commit": "8909598da6378452d0e720df357b3b187dc26ab3",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "partial static review",
+      "path": "github-repositories/timofeycacti/Bloxd-Task-Scheduler"
+    },
+    {
+      "repository": "polkkang047-jpg/bloxd-texture-pack-generator",
+      "url": "https://github.com/polkkang047-jpg/bloxd-texture-pack-generator",
+      "commit": "68e9f38d3f3291d5bad576a4ee89ff7d6eb902ab",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "focused browser persistence and selector tests; see improvements/texture-editor/README.md; native compatibility unverified",
+      "path": "github-repositories/polkkang047-jpg/bloxd-texture-pack-generator"
+    },
+    {
+      "repository": "EPICOO00000/Bmusic-V2",
+      "url": "https://github.com/EPICOO00000/Bmusic-V2",
+      "commit": "6d1ec4f77d0d708156ac2fee15e205845536f83e",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused browser catalog, preview and export tests; see improvements/music-editor/README.md; native audio unverified",
+      "path": "github-repositories/EPICOO00000/Bmusic-V2"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-Async",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-Async",
+      "commit": "6f9ce0b7f674c5a0ce38fae7c31e425b9086447d",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused microtask mocks; see improvements/bloxd-async/README.md; custom Promise incomplete",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-Async"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-DevRef",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-DevRef",
+      "commit": "7bbbb9ef473d677d8e4157105a1dcb072495e52a",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused reference navigation; see references/imported-reference-guide.md; mostly blank snapshot",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-DevRef"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-Transpiler",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-Transpiler",
+      "commit": "4fcfbb6fb3c016641262c7bccf4c0e6479e90cd4",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused tokenizer mocks; see improvements/transpiler/README.md; generated code unverified",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-Transpiler"
+    },
+    {
+      "repository": "Tridentify/plant-growing-system",
+      "url": "https://github.com/Tridentify/plant-growing-system",
+      "commit": "3698620712b0370ccaff60b1db3147e927cf2ab3",
+      "license": "GPL-3.0",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/Tridentify/plant-growing-system"
+    },
+    {
+      "repository": "KingCobraTheGreat/cutscenes",
+      "url": "https://github.com/KingCobraTheGreat/cutscenes",
+      "commit": "08d776012edeefb03ac92a73c882c5369de897e3",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "focused input and lifecycle mocks; see improvements/cutscenes/README.md; not a full audit",
+      "path": "github-repositories/KingCobraTheGreat/cutscenes"
+    },
+    {
+      "repository": "sulfrox/BloxdStorage",
+      "url": "https://github.com/sulfrox/BloxdStorage",
+      "commit": "f4b7982c3a5aa7d402953c16a2472b1d1d46cf7b",
+      "license": "BSD-3-Clause",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/sulfrox/BloxdStorage"
+    },
+    {
+      "repository": "sulfrox/bloxd.io_schematics",
+      "url": "https://github.com/sulfrox/bloxd.io_schematics",
+      "commit": "32ca134c989400a72a86cf1b9e3d647f9eb26a69",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "focused beacon mocks and heuristic embedded-text recovery; binary format and native compatibility unverified",
+      "path": "github-repositories/sulfrox/bloxd.io_schematics"
+    },
+    {
+      "repository": "kentaki65/bloxd-eventListener",
+      "url": "https://github.com/kentaki65/bloxd-eventListener",
+      "commit": "712b786c5f5c84b4c655f1c5d6d7f7083e8d27ca",
+      "license": "Unlicense",
+      "scope": "full tracked tree",
+      "quality_review": "focused source review and local mock tests; see deeper-review-2026-12-19.md",
+      "path": "github-repositories/kentaki65/bloxd-eventListener"
+    },
+    {
+      "repository": "owcer/bbs---bloxd-build-slop",
+      "url": "https://github.com/owcer/bbs---bloxd-build-slop",
+      "commit": "57c727f7d3da0f3ddfc25073a0e1e2261555075c",
+      "license": "CC0-1.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused prompt navigation; see references/imported-reference-guide.md; generated code unverified",
+      "path": "github-repositories/owcer/bbs---bloxd-build-slop"
+    },
+    {
+      "repository": "owcer/bif",
+      "url": "https://github.com/owcer/bif",
+      "commit": "8c044bbc7254e0f3612ecb16143a943a958f22b9",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/owcer/bif"
+    },
+    {
+      "repository": "owcer/Ocelote-Bloxd-Assistant",
+      "url": "https://github.com/owcer/Ocelote-Bloxd-Assistant",
+      "commit": "e18cbc5d501b2f8f9bd511bf28422d29007c50dc",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "focused prompt navigation; see references/imported-reference-guide.md; external instructions untrusted",
+      "path": "github-repositories/owcer/Ocelote-Bloxd-Assistant"
+    },
+    {
+      "repository": "owcer/simple-code-editor",
+      "url": "https://github.com/owcer/simple-code-editor",
+      "commit": "e10010d0173f8307747ba93663083bc0cf1000b9",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/owcer/simple-code-editor"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-AetherScript",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-AetherScript",
+      "commit": "e2aeb79c4816581070588bcb7b133ce4a8012d76",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused reference navigation; see references/imported-reference-guide.md; example typecheck limitation",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-AetherScript"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-AutoDoc",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-AutoDoc",
+      "commit": "d6103ad46ab5900c485ddfef41b7da56a3cbb1f3",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused unsafe-probe mocks; see improvements/auto-doc/README.md; not a sandbox",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-AutoDoc"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-BatchTester",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-BatchTester",
+      "commit": "e7270f0432ec576c21f9bf155f32758e58727aec",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-BatchTester"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-BetterError",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-BetterError",
+      "commit": "9d739e930d9aaa124ff7a4a9c6ef6cd6922f45d7",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-BetterError"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-DataStructure",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-DataStructure",
+      "commit": "e9da9831368748e2f8208aefd1c404d5efedf162",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-DataStructure"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-Essay",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-Essay",
+      "commit": "d1dac2f8239d2e9919ccef68fab1b21c3827a8ea",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused reference navigation; see references/imported-reference-guide.md; claims not verified",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-Essay"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-GameEngine",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-GameEngine",
+      "commit": "88eb33059f4b44983a0181cf4780f82a129a2682",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused microtask mocks; see improvements/game-engine/README.md; global overrides unaudited",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-GameEngine"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-InfiniteMemory",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-InfiniteMemory",
+      "commit": "b5fc6e102968e9f52000d883a423c26d93075782",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-InfiniteMemory"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-NativeKit",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-NativeKit",
+      "commit": "39c6986b034218a0bba12b07b5c3b7b887c06435",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-NativeKit"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-ProtoTree",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-ProtoTree",
+      "commit": "d434ecd6fdfef73a13e708d770a0d5119fb58e3b",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused isolated-VM review; see improvements/prototree/README.md; unsafe incomplete experiment",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-ProtoTree"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-ProxyLogger",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-ProxyLogger",
+      "commit": "1cc2f0adbb38c0a31b24d2efd25fafec5ff2521f",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-ProxyLogger"
+    },
+    {
+      "repository": "GlitchHunterCoder/Bloxd-TSDocs",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-TSDocs",
+      "commit": "302185cc9de6e495f0d5caf4ab3e43c20eb13291",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused reference navigation; see references/imported-reference-guide.md; missing declarations",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-TSDocs"
+    },
+    {
+      "repository": "Tridentify/animation-editor",
+      "url": "https://github.com/Tridentify/animation-editor",
+      "commit": "cf84cb22dfeb395df442ce6562299e54d8ffb06b",
+      "license": "GPL-3.0",
+      "scope": "partial: excluded fonts/*, images/*",
+      "quality_review": "focused browser and segmented-export tests; see improvements/animation-editor/README.md; native behavior unverified",
+      "path": "github-repositories/Tridentify/animation-editor"
+    },
+    {
+      "repository": "Tridentify/AutoExe",
+      "url": "https://github.com/Tridentify/AutoExe",
+      "commit": "4d5b212031e84dbbbf20387093361506683985e5",
+      "license": "AGPL-3.0",
+      "scope": "full tracked tree",
+      "quality_review": "partial static review (see quality-notes.md)",
+      "path": "github-repositories/Tridentify/AutoExe"
+    },
+    {
+      "repository": "sulfrox/BoardFormatter",
+      "url": "https://github.com/sulfrox/BoardFormatter",
+      "commit": "12b8dbccb727fe09e64ddd8568a03350b10e2b8c",
+      "license": "GPL-3.0",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/sulfrox/BoardFormatter"
+    },
+    {
+      "repository": "sulfrox/simple-code-loader",
+      "url": "https://github.com/sulfrox/simple-code-loader",
+      "commit": "1a58bae50b4a34fb72a5fa103234640ad0e4b14c",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "partial static review (see quality-notes.md)",
+      "path": "github-repositories/sulfrox/simple-code-loader"
+    },
+    {
+      "repository": "kentaki65/CodeLoader_V2",
+      "url": "https://github.com/kentaki65/CodeLoader_V2",
+      "commit": "be6f0f8571836150f7252324f659fe81b442a704",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "partial static review (see quality-notes.md)",
+      "path": "github-repositories/kentaki65/CodeLoader_V2"
+    },
+    {
+      "repository": "kentaki65/Day-night-cycle-v3",
+      "url": "https://github.com/kentaki65/Day-night-cycle-v3",
+      "commit": "dadb5cf53aa8b49fc8edbe5d932b278d70f4bc85",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "focused lifecycle mocks; see improvements/day-night-cycle/README.md; no live validation",
+      "path": "github-repositories/kentaki65/Day-night-cycle-v3"
+    },
+    {
+      "repository": "kentaki65/PathSnap",
+      "url": "https://github.com/kentaki65/PathSnap",
+      "commit": "892224595ffc0e5ef164c9ea34d088016077b746",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "focused geometry, access and job-isolation mocks; see improvements/path-snap/README.md; not a full audit",
+      "path": "github-repositories/kentaki65/PathSnap"
+    },
+    {
+      "repository": "kentaki65/World-Builder-",
+      "url": "https://github.com/kentaki65/World-Builder-",
+      "commit": "358c14dc868452a30ad44175bf998b7aff4168c9",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/kentaki65/World-Builder-"
+    },
+    {
+      "repository": "kentaki65/WorldGenerator",
+      "url": "https://github.com/kentaki65/WorldGenerator",
+      "commit": "26ad2b82c185411f3bc3d513694d17566e6e05e3",
+      "license": "MIT",
+      "scope": "partial: excluded output.js",
+      "quality_review": "focused sparse-map and sampling mocks; see improvements/world-generator/README.md; not a full build or audit",
+      "path": "github-repositories/kentaki65/WorldGenerator"
+    },
+    {
+      "repository": "Souls-equal/aura-RNG",
+      "url": "https://github.com/Souls-equal/aura-RNG",
+      "commit": "e43ad1bf748a8e22d9c5864bd5a73ffa2efafd5b",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused local test suite only; not a security or in-game audit",
+      "path": "github-repositories/Souls-equal/aura-RNG"
+    },
+    {
+      "repository": "Souls-equal/Better-World-Edit---Bloxd.io",
+      "url": "https://github.com/Souls-equal/Better-World-Edit---Bloxd.io",
+      "commit": "ab19303d58bba78e41c5d2ceb9cff723ec3e52b3",
+      "license": "MIT",
+      "scope": "full tracked tree",
+      "quality_review": "initial source/provenance check only; not a full audit",
+      "path": "github-repositories/Souls-equal/Better-World-Edit---Bloxd.io"
+    },
+    {
+      "repository": "Souls-equal/block-pirate_v3",
+      "url": "https://github.com/Souls-equal/block-pirate_v3",
+      "commit": "56a950ca1253ad0222cacc3e528c9013b1d30c53",
+      "license": "AGPL-3.0",
+      "scope": "full tracked tree",
+      "quality_review": "initial source/provenance check only; not a full audit",
+      "path": "github-repositories/Souls-equal/block-pirate_v3"
+    },
+    {
+      "repository": "Souls-equal/BloxdBlock",
+      "url": "https://github.com/Souls-equal/BloxdBlock",
+      "commit": "b753e6186af7da4d78a7d7036fc884658fd5e51f",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "initial source/provenance check only; not a full audit",
+      "path": "github-repositories/Souls-equal/BloxdBlock"
+    },
+    {
+      "repository": "Souls-equal/C0NVICT-game",
+      "url": "https://github.com/Souls-equal/C0NVICT-game",
+      "commit": "79cad46d0ea87c1773b0c5dcfcfd0376fdfd743b",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "initial source/provenance check only; not a full audit",
+      "path": "github-repositories/Souls-equal/C0NVICT-game"
+    },
+    {
+      "repository": "Souls-equal/christmas-party",
+      "url": "https://github.com/Souls-equal/christmas-party",
+      "commit": "3639a8f3e4e5823a6a7019e69b6bb0fbf718eb07",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused local test suite only; not a security or in-game audit",
+      "path": "github-repositories/Souls-equal/christmas-party"
+    },
+    {
+      "repository": "Souls-equal/Eldoria",
+      "url": "https://github.com/Souls-equal/Eldoria",
+      "commit": "098ca0fb262302d3caee0b00d8f60e9aabbfda59",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused local test suite only; not a security or in-game audit",
+      "path": "github-repositories/Souls-equal/Eldoria"
+    },
+    {
+      "repository": "Souls-equal/Golf-Rush",
+      "url": "https://github.com/Souls-equal/Golf-Rush",
+      "commit": "026b23e1d034019dfb73faf25d78424f65ccd396",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused local test suite only; not a security or in-game audit",
+      "path": "github-repositories/Souls-equal/Golf-Rush"
+    },
+    {
+      "repository": "Souls-equal/huss-valley",
+      "url": "https://github.com/Souls-equal/huss-valley",
+      "commit": "2900f53d1b3dafd931906eaf7319ff03658e24b2",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused local test suite only; not a security or in-game audit",
+      "path": "github-repositories/Souls-equal/huss-valley"
+    },
+    {
+      "repository": "Souls-equal/no-exit",
+      "url": "https://github.com/Souls-equal/no-exit",
+      "commit": "55550199a3f96f86cb9b7a2d1544633aeff08e32",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused local test suite only; not a security or in-game audit",
+      "path": "github-repositories/Souls-equal/no-exit"
+    },
+    {
+      "repository": "Souls-equal/Shaders",
+      "url": "https://github.com/Souls-equal/Shaders",
+      "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "bounded static archive inventory; see shader-packs/Souls-equal/ANALYSIS.md; shaders uncompiled",
+      "path": "github-repositories/Souls-equal/Shaders"
+    },
+    {
+      "repository": "Souls-equal/Silkbound",
+      "url": "https://github.com/Souls-equal/Silkbound",
+      "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
+      "license": "Apache-2.0",
+      "scope": "partial: excluded assets/archives and assets/texture-pack pending third-party asset rights review",
+      "quality_review": "focused static mesh inventory; see meshes/Souls-equal/Silkbound/ANALYSIS.md; game and asset rights unverified",
+      "path": "github-repositories/Souls-equal/Silkbound"
+    },
+    {
+      "repository": "Souls-equal/Tsunami-Game",
+      "url": "https://github.com/Souls-equal/Tsunami-Game",
+      "commit": "42b90080380166230e295c70a9f98cc4448b80d5",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "focused persistence mocks; see improvements/tsunami-game/README.md; original map absent",
+      "path": "github-repositories/Souls-equal/Tsunami-Game"
+    }
+  ],
+  "removed_imports": [
+    {
+      "repository": "GlitchHunterCoder/Bloxd-BCOP",
+      "url": "https://github.com/GlitchHunterCoder/Bloxd-BCOP",
+      "commit": "8681392802cef88c1a358aa8f596de4c5bbd71df",
+      "license": "Apache-2.0",
+      "scope": "full tracked tree",
+      "quality_review": "not reviewed beyond provenance/license",
+      "path": "github-repositories/GlitchHunterCoder/Bloxd-BCOP",
+      "removal_reason": "Only README heading and license; no implementation or substantive documentation."
+    }
+  ]
+}

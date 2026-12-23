@@ -1,0 +1,12 @@
+{
+  "test": "Lucky's World strip packing vs expanded run grid",
+  "source": "improvements/luckys-world/world-code.js",
+  "seed": "0x6395a71b",
+  "requestedSeconds": 1800,
+  "elapsedSeconds": 1800,
+  "cases": 19218745,
+  "cells": 15224305008,
+  "boxes": 408883975,
+  "failure": null,
+  "limitations": "Deterministic generated valid contiguous runs covering Y -32..143, 1..8 columns and integer block identifiers; no actual terrain, engine writes, chunk loading, storage, concurrency, or Bloxd runtime. The generated input uses the same format expected by the packer."
+}

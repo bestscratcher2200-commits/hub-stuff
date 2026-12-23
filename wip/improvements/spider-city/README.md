@@ -1,0 +1,15 @@
+# Spider City / Arachnid Kit — experimental ownership fix
+
+[`world-code.js`](world-code.js) is a separate modified copy of the user's [original](../../user-projects/spider-city/world-code.js). The original remains unchanged.
+
+The held-item handler recognizes a correctly tagged tool even if it has a different display name. The original inventory ownership check only recognized the default display name, so `ensureTools` could give a duplicate of a tool that was already usable. The variant recognizes either the default name or the matching `webTool` tag, while still requiring the correct base item.
+
+The lasso now treats unloaded terrain as unknown rather than a clear line of sight, both when acquiring a target and during its periodic check while attached. Web projectiles also stop at unloaded terrain instead of moving across it and potentially hitting something beyond it.
+
+Spawn armor is now placed only in empty equipment slots. Existing gear and unreadable slots are left alone rather than using a non-atomic inventory transfer followed by replacement; this deliberately changes the original automatic replacement behavior to reduce duplication or loss risk. Webheart now requires a successful boolean health-change result and uses integer amounts, so a thrown/failed heal does not consume the cooldown. The return type and integer requirement follow the official `applyHealthChange` API reference.
+
+Notified player/world block changes now cause a tracked cobweb to be forgotten before expiry, reducing the risk of erasing a replacement. These callbacks are before-commit according to the [callback reference](https://github.com/Bloxdy/code-api/blob/main/CALLBACKS.md): if the change is later canceled, the temporary web may remain. Direct script writes may bypass notifications. Webs are still tracked only in memory and expiry checks block type, not a persistent ownership marker; reloads, unloaded chunks and replacements still need investigation. Do not combine this snippet with another callback without explicitly composing them.
+
+Run `node --test scripts/test-spider-city.cjs` from the repository root. The ten tests use a mocked API, including explicit boundary and tie behavior; no live Bloxd testing was performed. A separate [600-second deterministic differential run](../../references/spider-ray-fuzz-report.json) compared the voxel ray with an independent ray-box oracle: 12,671,195 cases, including 6,690,454 hits, produced no observed discrepancy. Reproduce with `node scripts/fuzz-spider-ray.cjs 600 references/spider-ray-fuzz-report.json`. The randomized run uses static full Air/Stone blocks and generally does not exercise exact ties; it excludes the starting voxel and does not cover partial shapes, live loading, entities, network behavior, or gameplay. The focused tie test characterizes X-first behavior rather than establishing that this is the preferred gameplay behavior.
+
+This is a narrow fix, not a full review. Empty-slot armor writes can still fail silently if the engine does not throw. Use a test world and back up valuable inventory/world data.

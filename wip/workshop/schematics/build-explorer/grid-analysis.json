@@ -1,0 +1,2437 @@
+{
+  "scope": "Counts include all saved nonzero cells including terrain, invisible, and interior blocks. Bounds use the viewer padded-grid coordinates, not world coordinates. Registry names are supplied and unverified in game.",
+  "builds": [
+    {
+      "id": "00",
+      "name": "ANGEL_AND_DEVIL_DEMON_SLAYER_SKY_PORTAL_SPAWN",
+      "declaredSize": [
+        85,
+        71,
+        85
+      ],
+      "selectionPosition": [
+        0,
+        0,
+        0
+      ],
+      "paddedShape": [
+        96,
+        96,
+        96
+      ],
+      "nonzeroCells": 83512,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          0,
+          0,
+          0
+        ],
+        "max": [
+          84,
+          68,
+          84
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 51,
+          "name": "White Wool",
+          "count": 20169
+        },
+        {
+          "id": 97,
+          "name": "White Concrete",
+          "count": 6955
+        },
+        {
+          "id": 8,
+          "name": "Snow",
+          "count": 6126
+        },
+        {
+          "id": 77,
+          "name": "Cyan Baked Clay",
+          "count": 5648
+        },
+        {
+          "id": 31,
+          "name": "Smooth Stone",
+          "count": 5618
+        },
+        {
+          "id": 131,
+          "name": "Dark Red Stone",
+          "count": 5602
+        },
+        {
+          "id": 129,
+          "name": "Stone Bricks",
+          "count": 3892
+        },
+        {
+          "id": 29,
+          "name": "Messy Stone",
+          "count": 3207
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "01",
+      "name": "ANIME_INFINITY_CASTLE_part04_y192",
+      "declaredSize": [
+        257,
+        64,
+        267
+      ],
+      "selectionPosition": [
+        0,
+        0,
+        0
+      ],
+      "paddedShape": [
+        288,
+        64,
+        288
+      ],
+      "nonzeroCells": 240062,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          0,
+          0,
+          0
+        ],
+        "max": [
+          256,
+          63,
+          266
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 19,
+          "name": "Pine Wood Planks",
+          "count": 95597
+        },
+        {
+          "id": 25,
+          "name": "Barkless Pine Log",
+          "count": 60926
+        },
+        {
+          "id": 145,
+          "name": "Golden Decoration",
+          "count": 9841
+        },
+        {
+          "id": 263,
+          "name": "Yellow Ceramic|meta|rot3",
+          "count": 5445
+        },
+        {
+          "id": 264,
+          "name": "Yellow Ceramic|meta|rot4",
+          "count": 5408
+        },
+        {
+          "id": 262,
+          "name": "Yellow Ceramic|meta|rot2",
+          "count": 5386
+        },
+        {
+          "id": 261,
+          "name": "Yellow Ceramic",
+          "count": 5367
+        },
+        {
+          "id": 7673,
+          "name": "Pine Fence Gate|meta|rot2|closed",
+          "count": 3748
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "02",
+      "name": "CHRISTMASBASE_LIBRARY_DESIGNED_BY_ZAZ",
+      "declaredSize": [
+        67,
+        37,
+        67
+      ],
+      "selectionPosition": [
+        0,
+        0,
+        0
+      ],
+      "paddedShape": [
+        96,
+        64,
+        96
+      ],
+      "nonzeroCells": 37784,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          0,
+          0,
+          0
+        ],
+        "max": [
+          66,
+          36,
+          66
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 26,
+          "name": "Barkless Cedar Log",
+          "count": 9738
+        },
+        {
+          "id": 2,
+          "name": "Dirt",
+          "count": 4012
+        },
+        {
+          "id": 948,
+          "name": "Super Compressed Messy Stone",
+          "count": 3234
+        },
+        {
+          "id": 96,
+          "name": "Red Concrete",
+          "count": 2851
+        },
+        {
+          "id": 98,
+          "name": "Green Concrete",
+          "count": 2760
+        },
+        {
+          "id": 25,
+          "name": "Barkless Pine Log",
+          "count": 1823
+        },
+        {
+          "id": 19,
+          "name": "Pine Wood Planks",
+          "count": 1373
+        },
+        {
+          "id": 1056,
+          "name": "Bookshelf",
+          "count": 1320
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "03",
+      "name": "Dr3am",
+      "declaredSize": [
+        228,
+        49,
+        135
+      ],
+      "selectionPosition": [
+        28,
+        8,
+        28
+      ],
+      "paddedShape": [
+        256,
+        64,
+        192
+      ],
+      "nonzeroCells": 75550,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          36,
+          19,
+          35
+        ],
+        "max": [
+          255,
+          56,
+          158
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 90,
+          "name": "Light Blue Concrete",
+          "count": 9960
+        },
+        {
+          "id": 55,
+          "name": "Yellow Wool",
+          "count": 9724
+        },
+        {
+          "id": 47,
+          "name": "Block of Iron",
+          "count": 8365
+        },
+        {
+          "id": 86,
+          "name": "Black Concrete",
+          "count": 5461
+        },
+        {
+          "id": 318,
+          "name": "Bread Block",
+          "count": 3878
+        },
+        {
+          "id": 4,
+          "name": "Grass Block",
+          "count": 3470
+        },
+        {
+          "id": 78,
+          "name": "Purple Baked Clay",
+          "count": 3338
+        },
+        {
+          "id": 240,
+          "name": "Brown Planks",
+          "count": 2187
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "04",
+      "name": "Golem_Hunt",
+      "declaredSize": [
+        87,
+        85,
+        103
+      ],
+      "selectionPosition": [
+        20,
+        9,
+        19
+      ],
+      "paddedShape": [
+        128,
+        96,
+        128
+      ],
+      "nonzeroCells": 74970,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          22,
+          11,
+          22
+        ],
+        "max": [
+          99,
+          89,
+          109
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 18310
+        },
+        {
+          "id": 34,
+          "name": "Andesite",
+          "count": 15709
+        },
+        {
+          "id": 2,
+          "name": "Dirt",
+          "count": 11387
+        },
+        {
+          "id": 911,
+          "name": "Pear Leaves",
+          "count": 8149
+        },
+        {
+          "id": 909,
+          "name": "Pear Log",
+          "count": 6624
+        },
+        {
+          "id": 102,
+          "name": "Maple Leaves",
+          "count": 2151
+        },
+        {
+          "id": 29,
+          "name": "Messy Stone",
+          "count": 2090
+        },
+        {
+          "id": 35,
+          "name": "Smooth Andesite",
+          "count": 1179
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "05",
+      "name": "SpaceCityDone",
+      "declaredSize": [
+        137,
+        65,
+        150
+      ],
+      "selectionPosition": [
+        15,
+        8,
+        23
+      ],
+      "paddedShape": [
+        160,
+        96,
+        192
+      ],
+      "nonzeroCells": 85101,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          15,
+          13,
+          23
+        ],
+        "max": [
+          148,
+          71,
+          165
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 84,
+          "name": "Gray Concrete",
+          "count": 11993
+        },
+        {
+          "id": 946,
+          "name": "Compressed Messy Stone",
+          "count": 8800
+        },
+        {
+          "id": 31,
+          "name": "Smooth Stone",
+          "count": 3980
+        },
+        {
+          "id": 79,
+          "name": "Blue Baked Clay",
+          "count": 3473
+        },
+        {
+          "id": 58,
+          "name": "Gray Wool",
+          "count": 2868
+        },
+        {
+          "id": 97,
+          "name": "White Concrete",
+          "count": 2860
+        },
+        {
+          "id": 86,
+          "name": "Black Concrete",
+          "count": 2769
+        },
+        {
+          "id": 71,
+          "name": "Light Blue Baked Clay",
+          "count": 2221
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "06",
+      "name": "TowerofTrials",
+      "declaredSize": [
+        60,
+        114,
+        227
+      ],
+      "selectionPosition": [
+        31,
+        13,
+        5
+      ],
+      "paddedShape": [
+        96,
+        128,
+        256
+      ],
+      "nonzeroCells": 28005,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          34,
+          23,
+          13
+        ],
+        "max": [
+          82,
+          118,
+          218
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 8501
+        },
+        {
+          "id": 19,
+          "name": "Pine Wood Planks",
+          "count": 4104
+        },
+        {
+          "id": 26,
+          "name": "Barkless Cedar Log",
+          "count": 2311
+        },
+        {
+          "id": 4,
+          "name": "Grass Block",
+          "count": 1353
+        },
+        {
+          "id": 25,
+          "name": "Barkless Pine Log",
+          "count": 1047
+        },
+        {
+          "id": 10,
+          "name": "Pine Log",
+          "count": 698
+        },
+        {
+          "id": 2,
+          "name": "Dirt",
+          "count": 644
+        },
+        {
+          "id": 5,
+          "name": "Sand",
+          "count": 636
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "07",
+      "name": "bloxd.gun.schem",
+      "declaredSize": [
+        92,
+        95,
+        126
+      ],
+      "selectionPosition": [
+        6,
+        9,
+        5
+      ],
+      "paddedShape": [
+        128,
+        128,
+        160
+      ],
+      "nonzeroCells": 20160,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          20,
+          18,
+          16
+        ],
+        "max": [
+          88,
+          81,
+          121
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 2975
+        },
+        {
+          "id": 64,
+          "name": "Green Wool",
+          "count": 2764
+        },
+        {
+          "id": 126,
+          "name": "Water",
+          "count": 1519
+        },
+        {
+          "id": 79,
+          "name": "Blue Baked Clay",
+          "count": 1449
+        },
+        {
+          "id": 3,
+          "name": "Messy Dirt",
+          "count": 1065
+        },
+        {
+          "id": 228,
+          "name": "White Planks",
+          "count": 875
+        },
+        {
+          "id": 1046,
+          "name": "Green Carpet",
+          "count": 786
+        },
+        {
+          "id": 1185,
+          "name": "Green Concrete Slab",
+          "count": 451
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "08",
+      "name": "bridge",
+      "declaredSize": [
+        20,
+        58,
+        92
+      ],
+      "selectionPosition": [
+        26,
+        1,
+        4
+      ],
+      "paddedShape": [
+        64,
+        64,
+        96
+      ],
+      "nonzeroCells": 30682,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          26,
+          1,
+          4
+        ],
+        "max": [
+          45,
+          58,
+          95
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 129,
+          "name": "Stone Bricks",
+          "count": 16797
+        },
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 7185
+        },
+        {
+          "id": 485,
+          "name": "Andesite Bricks",
+          "count": 1004
+        },
+        {
+          "id": 740,
+          "name": "Stone Bricks Slab|meta|rot1|top",
+          "count": 655
+        },
+        {
+          "id": 742,
+          "name": "Stone Bricks Slab|meta|rot2|side",
+          "count": 517
+        },
+        {
+          "id": 744,
+          "name": "Stone Bricks Slab|meta|rot4|side",
+          "count": 514
+        },
+        {
+          "id": 739,
+          "name": "Stone Bricks Slab",
+          "count": 469
+        },
+        {
+          "id": 484,
+          "name": "Engraved Andesite",
+          "count": 447
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "09",
+      "name": "cage",
+      "declaredSize": [
+        12,
+        14,
+        26
+      ],
+      "selectionPosition": [
+        22,
+        9,
+        4
+      ],
+      "paddedShape": [
+        64,
+        32,
+        32
+      ],
+      "nonzeroCells": 350,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          23,
+          9,
+          7
+        ],
+        "max": [
+          31,
+          22,
+          24
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 3196,
+          "name": "Wire|meta|conn|ny_py",
+          "count": 160
+        },
+        {
+          "id": 8071,
+          "name": "Cracked Darkstone Bricks",
+          "count": 56
+        },
+        {
+          "id": 8069,
+          "name": "Darkstone",
+          "count": 44
+        },
+        {
+          "id": 38,
+          "name": "Sandstone",
+          "count": 32
+        },
+        {
+          "id": 8074,
+          "name": "Smooth Darkstone",
+          "count": 21
+        },
+        {
+          "id": 37,
+          "name": "Smooth Granite",
+          "count": 18
+        },
+        {
+          "id": 954,
+          "name": "Board|meta|rot3",
+          "count": 3
+        },
+        {
+          "id": 952,
+          "name": "Board",
+          "count": 2
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "10",
+      "name": "cave part ice v2",
+      "declaredSize": [
+        83,
+        83,
+        138
+      ],
+      "selectionPosition": [
+        30,
+        6,
+        30
+      ],
+      "paddedShape": [
+        128,
+        96,
+        192
+      ],
+      "nonzeroCells": 26604,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          48,
+          14,
+          30
+        ],
+        "max": [
+          111,
+          87,
+          164
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 15573
+        },
+        {
+          "id": 139,
+          "name": "Ice",
+          "count": 4985
+        },
+        {
+          "id": 126,
+          "name": "Water",
+          "count": 1165
+        },
+        {
+          "id": 64,
+          "name": "Green Wool",
+          "count": 748
+        },
+        {
+          "id": 6,
+          "name": "Clay",
+          "count": 454
+        },
+        {
+          "id": 98,
+          "name": "Green Concrete",
+          "count": 383
+        },
+        {
+          "id": 241,
+          "name": "Green Planks",
+          "count": 371
+        },
+        {
+          "id": 73,
+          "name": "Lime Baked Clay",
+          "count": 343
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "11",
+      "name": "colour pallettes",
+      "declaredSize": [
+        68,
+        1,
+        159
+      ],
+      "selectionPosition": [
+        0,
+        1,
+        5
+      ],
+      "paddedShape": [
+        96,
+        32,
+        192
+      ],
+      "nonzeroCells": 917,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          0,
+          1,
+          5
+        ],
+        "max": [
+          64,
+          1,
+          157
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 84,
+          "name": "Gray Concrete",
+          "count": 53
+        },
+        {
+          "id": 3010,
+          "name": "White Neon",
+          "count": 51
+        },
+        {
+          "id": 991,
+          "name": "Iron Watermelon",
+          "count": 31
+        },
+        {
+          "id": 482,
+          "name": "Engraved Diorite",
+          "count": 29
+        },
+        {
+          "id": 483,
+          "name": "Diorite Bricks",
+          "count": 29
+        },
+        {
+          "id": 799,
+          "name": "Diorite Bricks Slab",
+          "count": 28
+        },
+        {
+          "id": 3011,
+          "name": "Red Neon",
+          "count": 27
+        },
+        {
+          "id": 1135,
+          "name": "White Concrete Slab|meta|rot3|side",
+          "count": 23
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "12",
+      "name": "d3 actually",
+      "declaredSize": [
+        47,
+        41,
+        60
+      ],
+      "selectionPosition": [
+        6,
+        23,
+        24
+      ],
+      "paddedShape": [
+        64,
+        64,
+        96
+      ],
+      "nonzeroCells": 18935,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          11,
+          23,
+          24
+        ],
+        "max": [
+          51,
+          60,
+          83
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 1750,
+          "name": "Gray Chalk Bricks",
+          "count": 5302
+        },
+        {
+          "id": 484,
+          "name": "Engraved Andesite",
+          "count": 2385
+        },
+        {
+          "id": 948,
+          "name": "Super Compressed Messy Stone",
+          "count": 2363
+        },
+        {
+          "id": 20,
+          "name": "Cedar Wood Planks",
+          "count": 1691
+        },
+        {
+          "id": 997,
+          "name": "Patterned Light Gray Glass",
+          "count": 1415
+        },
+        {
+          "id": 1222,
+          "name": "Cherry Log",
+          "count": 806
+        },
+        {
+          "id": 951,
+          "name": "Mega Compressed Messy Stone",
+          "count": 791
+        },
+        {
+          "id": 106,
+          "name": "Glass",
+          "count": 780
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "13",
+      "name": "d55",
+      "declaredSize": [
+        94,
+        74,
+        80
+      ],
+      "selectionPosition": [
+        11,
+        10,
+        30
+      ],
+      "paddedShape": [
+        128,
+        96,
+        128
+      ],
+      "nonzeroCells": 98022,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          12,
+          11,
+          31
+        ],
+        "max": [
+          104,
+          83,
+          109
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 31724
+        },
+        {
+          "id": 86,
+          "name": "Black Concrete",
+          "count": 19659
+        },
+        {
+          "id": 64,
+          "name": "Green Wool",
+          "count": 5081
+        },
+        {
+          "id": 73,
+          "name": "Lime Baked Clay",
+          "count": 5074
+        },
+        {
+          "id": 241,
+          "name": "Green Planks",
+          "count": 5015
+        },
+        {
+          "id": 98,
+          "name": "Green Concrete",
+          "count": 4953
+        },
+        {
+          "id": 34,
+          "name": "Andesite",
+          "count": 4476
+        },
+        {
+          "id": 484,
+          "name": "Engraved Andesite",
+          "count": 3842
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "14",
+      "name": "dungeon 1",
+      "declaredSize": [
+        49,
+        35,
+        79
+      ],
+      "selectionPosition": [
+        31,
+        2,
+        8
+      ],
+      "paddedShape": [
+        96,
+        64,
+        96
+      ],
+      "nonzeroCells": 27152,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          31,
+          2,
+          8
+        ],
+        "max": [
+          78,
+          36,
+          86
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 486,
+          "name": "Engraved Granite",
+          "count": 8656
+        },
+        {
+          "id": 33,
+          "name": "Smooth Diorite",
+          "count": 6730
+        },
+        {
+          "id": 35,
+          "name": "Smooth Andesite",
+          "count": 5193
+        },
+        {
+          "id": 948,
+          "name": "Super Compressed Messy Stone",
+          "count": 1856
+        },
+        {
+          "id": 47,
+          "name": "Block of Iron",
+          "count": 1568
+        },
+        {
+          "id": 996,
+          "name": "Patterned Gray Glass",
+          "count": 264
+        },
+        {
+          "id": 31,
+          "name": "Smooth Stone",
+          "count": 198
+        },
+        {
+          "id": 134,
+          "name": "Engraved Stone",
+          "count": 192
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "15",
+      "name": "dungeon 2 (2)",
+      "declaredSize": [
+        121,
+        122,
+        248
+      ],
+      "selectionPosition": [
+        11,
+        25,
+        28
+      ],
+      "paddedShape": [
+        160,
+        160,
+        288
+      ],
+      "nonzeroCells": 96901,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          11,
+          25,
+          28
+        ],
+        "max": [
+          131,
+          146,
+          275
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 20785
+        },
+        {
+          "id": 486,
+          "name": "Engraved Granite",
+          "count": 13279
+        },
+        {
+          "id": 33,
+          "name": "Smooth Diorite",
+          "count": 11766
+        },
+        {
+          "id": 35,
+          "name": "Smooth Andesite",
+          "count": 7065
+        },
+        {
+          "id": 1750,
+          "name": "Gray Chalk Bricks",
+          "count": 6025
+        },
+        {
+          "id": 485,
+          "name": "Andesite Bricks",
+          "count": 5326
+        },
+        {
+          "id": 948,
+          "name": "Super Compressed Messy Stone",
+          "count": 4443
+        },
+        {
+          "id": 19,
+          "name": "Pine Wood Planks",
+          "count": 3834
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "16",
+      "name": "dungeon 2",
+      "declaredSize": [
+        82,
+        43,
+        114
+      ],
+      "selectionPosition": [
+        22,
+        23,
+        11
+      ],
+      "paddedShape": [
+        128,
+        96,
+        128
+      ],
+      "nonzeroCells": 36025,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          22,
+          23,
+          11
+        ],
+        "max": [
+          100,
+          65,
+          120
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 30346
+        },
+        {
+          "id": 1491,
+          "name": "Lava",
+          "count": 3337
+        },
+        {
+          "id": 471,
+          "name": "Magma",
+          "count": 782
+        },
+        {
+          "id": 19,
+          "name": "Pine Wood Planks",
+          "count": 528
+        },
+        {
+          "id": 946,
+          "name": "Compressed Messy Stone",
+          "count": 198
+        },
+        {
+          "id": 40,
+          "name": "Coal Ore",
+          "count": 185
+        },
+        {
+          "id": 949,
+          "name": "Hyper Compressed Messy Stone",
+          "count": 129
+        },
+        {
+          "id": 126,
+          "name": "Water",
+          "count": 114
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "17",
+      "name": "dungeon 4",
+      "declaredSize": [
+        152,
+        82,
+        98
+      ],
+      "selectionPosition": [
+        11,
+        31,
+        21
+      ],
+      "paddedShape": [
+        192,
+        128,
+        128
+      ],
+      "nonzeroCells": 85616,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          11,
+          31,
+          21
+        ],
+        "max": [
+          162,
+          112,
+          118
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 127,
+          "name": "Invisible Solid",
+          "count": 30403
+        },
+        {
+          "id": 129,
+          "name": "Stone Bricks",
+          "count": 19605
+        },
+        {
+          "id": 1694,
+          "name": "Pine Grass Block",
+          "count": 13049
+        },
+        {
+          "id": 19,
+          "name": "Pine Wood Planks",
+          "count": 5405
+        },
+        {
+          "id": 136,
+          "name": "Cracked Stone Bricks",
+          "count": 3748
+        },
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 3712
+        },
+        {
+          "id": 135,
+          "name": "Mossy Stone Bricks",
+          "count": 3618
+        },
+        {
+          "id": 739,
+          "name": "Stone Bricks Slab",
+          "count": 1065
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "18",
+      "name": "dungeon defence",
+      "declaredSize": [
+        208,
+        57,
+        159
+      ],
+      "selectionPosition": [
+        9,
+        2,
+        7
+      ],
+      "paddedShape": [
+        224,
+        64,
+        192
+      ],
+      "nonzeroCells": 133350,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          9,
+          2,
+          7
+        ],
+        "max": [
+          215,
+          58,
+          165
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 129,
+          "name": "Stone Bricks",
+          "count": 35899
+        },
+        {
+          "id": 1694,
+          "name": "Pine Grass Block",
+          "count": 15953
+        },
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 9271
+        },
+        {
+          "id": 31,
+          "name": "Smooth Stone",
+          "count": 7224
+        },
+        {
+          "id": 19,
+          "name": "Pine Wood Planks",
+          "count": 5358
+        },
+        {
+          "id": 25,
+          "name": "Barkless Pine Log",
+          "count": 4848
+        },
+        {
+          "id": 20,
+          "name": "Cedar Wood Planks",
+          "count": 4256
+        },
+        {
+          "id": 1754,
+          "name": "Black Chalk Bricks",
+          "count": 4046
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "19",
+      "name": "dungeons 3.",
+      "declaredSize": [
+        47,
+        41,
+        60
+      ],
+      "selectionPosition": [
+        6,
+        23,
+        24
+      ],
+      "paddedShape": [
+        64,
+        64,
+        96
+      ],
+      "nonzeroCells": 18935,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          11,
+          23,
+          24
+        ],
+        "max": [
+          51,
+          60,
+          83
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 1750,
+          "name": "Gray Chalk Bricks",
+          "count": 5302
+        },
+        {
+          "id": 484,
+          "name": "Engraved Andesite",
+          "count": 2385
+        },
+        {
+          "id": 948,
+          "name": "Super Compressed Messy Stone",
+          "count": 2363
+        },
+        {
+          "id": 20,
+          "name": "Cedar Wood Planks",
+          "count": 1691
+        },
+        {
+          "id": 997,
+          "name": "Patterned Light Gray Glass",
+          "count": 1415
+        },
+        {
+          "id": 1222,
+          "name": "Cherry Log",
+          "count": 806
+        },
+        {
+          "id": 951,
+          "name": "Mega Compressed Messy Stone",
+          "count": 791
+        },
+        {
+          "id": 106,
+          "name": "Glass",
+          "count": 780
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "20",
+      "name": "fountain",
+      "declaredSize": [
+        17,
+        25,
+        16
+      ],
+      "selectionPosition": [
+        27,
+        1,
+        29
+      ],
+      "paddedShape": [
+        64,
+        32,
+        64
+      ],
+      "nonzeroCells": 813,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          27,
+          1,
+          29
+        ],
+        "max": [
+          43,
+          23,
+          44
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 86,
+          "name": "Black Concrete",
+          "count": 157
+        },
+        {
+          "id": 129,
+          "name": "Stone Bricks",
+          "count": 122
+        },
+        {
+          "id": 126,
+          "name": "Water",
+          "count": 93
+        },
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 73
+        },
+        {
+          "id": 1839,
+          "name": "Blue Chalk Slab",
+          "count": 45
+        },
+        {
+          "id": 31,
+          "name": "Smooth Stone",
+          "count": 38
+        },
+        {
+          "id": 742,
+          "name": "Stone Bricks Slab|meta|rot2|side",
+          "count": 36
+        },
+        {
+          "id": 727,
+          "name": "Smooth Stone Slab",
+          "count": 31
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "21",
+      "name": "hallway",
+      "declaredSize": [
+        100,
+        34,
+        52
+      ],
+      "selectionPosition": [
+        16,
+        15,
+        6
+      ],
+      "paddedShape": [
+        128,
+        64,
+        64
+      ],
+      "nonzeroCells": 26506,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          17,
+          15,
+          6
+        ],
+        "max": [
+          115,
+          48,
+          57
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 1750,
+          "name": "Gray Chalk Bricks",
+          "count": 10319
+        },
+        {
+          "id": 19,
+          "name": "Pine Wood Planks",
+          "count": 2882
+        },
+        {
+          "id": 485,
+          "name": "Andesite Bricks",
+          "count": 1997
+        },
+        {
+          "id": 10,
+          "name": "Pine Log",
+          "count": 1663
+        },
+        {
+          "id": 946,
+          "name": "Compressed Messy Stone",
+          "count": 1237
+        },
+        {
+          "id": 2,
+          "name": "Dirt",
+          "count": 858
+        },
+        {
+          "id": 240,
+          "name": "Brown Planks",
+          "count": 811
+        },
+        {
+          "id": 4,
+          "name": "Grass Block",
+          "count": 788
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "22",
+      "name": "ice race 1st part v2",
+      "declaredSize": [
+        312,
+        41,
+        107
+      ],
+      "selectionPosition": [
+        7,
+        25,
+        18
+      ],
+      "paddedShape": [
+        320,
+        96,
+        128
+      ],
+      "nonzeroCells": 11419,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          9,
+          27,
+          19
+        ],
+        "max": [
+          318,
+          65,
+          124
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 139,
+          "name": "Ice",
+          "count": 3282
+        },
+        {
+          "id": 8,
+          "name": "Snow",
+          "count": 821
+        },
+        {
+          "id": 121,
+          "name": "White Glass",
+          "count": 767
+        },
+        {
+          "id": 492,
+          "name": "Cedar Leaves",
+          "count": 637
+        },
+        {
+          "id": 51,
+          "name": "White Wool",
+          "count": 433
+        },
+        {
+          "id": 126,
+          "name": "Water",
+          "count": 415
+        },
+        {
+          "id": 25,
+          "name": "Barkless Pine Log",
+          "count": 406
+        },
+        {
+          "id": 488,
+          "name": "Ice Bricks",
+          "count": 397
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "23",
+      "name": "k1 also",
+      "declaredSize": [
+        243,
+        91,
+        242
+      ],
+      "selectionPosition": [
+        0,
+        2,
+        1
+      ],
+      "paddedShape": [
+        256,
+        96,
+        256
+      ],
+      "nonzeroCells": 213573,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          0,
+          2,
+          1
+        ],
+        "max": [
+          242,
+          92,
+          242
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 483,
+          "name": "Diorite Bricks",
+          "count": 23580
+        },
+        {
+          "id": 991,
+          "name": "Iron Watermelon",
+          "count": 14828
+        },
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 14352
+        },
+        {
+          "id": 129,
+          "name": "Stone Bricks",
+          "count": 13414
+        },
+        {
+          "id": 73,
+          "name": "Lime Baked Clay",
+          "count": 11397
+        },
+        {
+          "id": 64,
+          "name": "Green Wool",
+          "count": 6890
+        },
+        {
+          "id": 18,
+          "name": "Jungle Wood Planks",
+          "count": 6880
+        },
+        {
+          "id": 60,
+          "name": "Cyan Wool",
+          "count": 6307
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "24",
+      "name": "k11",
+      "declaredSize": [
+        181,
+        123,
+        216
+      ],
+      "selectionPosition": [
+        5,
+        27,
+        14
+      ],
+      "paddedShape": [
+        192,
+        160,
+        256
+      ],
+      "nonzeroCells": 1206675,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          8,
+          27,
+          14
+        ],
+        "max": [
+          185,
+          149,
+          229
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 897932
+        },
+        {
+          "id": 483,
+          "name": "Diorite Bricks",
+          "count": 28746
+        },
+        {
+          "id": 86,
+          "name": "Black Concrete",
+          "count": 28291
+        },
+        {
+          "id": 73,
+          "name": "Lime Baked Clay",
+          "count": 16836
+        },
+        {
+          "id": 129,
+          "name": "Stone Bricks",
+          "count": 15796
+        },
+        {
+          "id": 991,
+          "name": "Iron Watermelon",
+          "count": 15173
+        },
+        {
+          "id": 64,
+          "name": "Green Wool",
+          "count": 14569
+        },
+        {
+          "id": 241,
+          "name": "Green Planks",
+          "count": 14029
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "25",
+      "name": "k22",
+      "declaredSize": [
+        47,
+        83,
+        60
+      ],
+      "selectionPosition": [
+        21,
+        4,
+        11
+      ],
+      "paddedShape": [
+        96,
+        96,
+        96
+      ],
+      "nonzeroCells": 8176,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          21,
+          4,
+          11
+        ],
+        "max": [
+          67,
+          75,
+          70
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 126,
+          "name": "Water",
+          "count": 2510
+        },
+        {
+          "id": 5,
+          "name": "Sand",
+          "count": 555
+        },
+        {
+          "id": 82,
+          "name": "Red Baked Clay",
+          "count": 345
+        },
+        {
+          "id": 67,
+          "name": "Baked Clay",
+          "count": 339
+        },
+        {
+          "id": 22,
+          "name": "Barkless Aspen Log",
+          "count": 307
+        },
+        {
+          "id": 131,
+          "name": "Dark Red Stone",
+          "count": 288
+        },
+        {
+          "id": 958,
+          "name": "Brown Mushroom Block",
+          "count": 283
+        },
+        {
+          "id": 38,
+          "name": "Sandstone",
+          "count": 249
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "26",
+      "name": "mansion",
+      "declaredSize": [
+        54,
+        74,
+        78
+      ],
+      "selectionPosition": [
+        3,
+        1,
+        10
+      ],
+      "paddedShape": [
+        64,
+        96,
+        96
+      ],
+      "nonzeroCells": 30020,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          3,
+          1,
+          10
+        ],
+        "max": [
+          56,
+          69,
+          87
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 25,
+          "name": "Barkless Pine Log",
+          "count": 6048
+        },
+        {
+          "id": 33,
+          "name": "Smooth Diorite",
+          "count": 4360
+        },
+        {
+          "id": 19,
+          "name": "Pine Wood Planks",
+          "count": 3443
+        },
+        {
+          "id": 483,
+          "name": "Diorite Bricks",
+          "count": 1458
+        },
+        {
+          "id": 2045,
+          "name": "Leather Block",
+          "count": 1102
+        },
+        {
+          "id": 667,
+          "name": "Pine Slab",
+          "count": 921
+        },
+        {
+          "id": 668,
+          "name": "Pine Slab|meta|rot1|top",
+          "count": 796
+        },
+        {
+          "id": 669,
+          "name": "Pine Slab|meta|rot1|side",
+          "count": 647
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "27",
+      "name": "spawn dungeons 2",
+      "declaredSize": [
+        151,
+        46,
+        108
+      ],
+      "selectionPosition": [
+        3,
+        25,
+        13
+      ],
+      "paddedShape": [
+        160,
+        96,
+        128
+      ],
+      "nonzeroCells": 40841,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          11,
+          39,
+          23
+        ],
+        "max": [
+          142,
+          58,
+          115
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 129,
+          "name": "Stone Bricks",
+          "count": 19211
+        },
+        {
+          "id": 31,
+          "name": "Smooth Stone",
+          "count": 6580
+        },
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 5075
+        },
+        {
+          "id": 29,
+          "name": "Messy Stone",
+          "count": 4872
+        },
+        {
+          "id": 1491,
+          "name": "Lava",
+          "count": 1008
+        },
+        {
+          "id": 951,
+          "name": "Mega Compressed Messy Stone",
+          "count": 880
+        },
+        {
+          "id": 739,
+          "name": "Stone Bricks Slab",
+          "count": 737
+        },
+        {
+          "id": 742,
+          "name": "Stone Bricks Slab|meta|rot2|side",
+          "count": 440
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "28",
+      "name": "spawn+enchant+crate",
+      "declaredSize": [
+        87,
+        57,
+        80
+      ],
+      "selectionPosition": [
+        14,
+        9,
+        29
+      ],
+      "paddedShape": [
+        128,
+        96,
+        128
+      ],
+      "nonzeroCells": 36228,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          14,
+          9,
+          30
+        ],
+        "max": [
+          100,
+          65,
+          108
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 4,
+          "name": "Grass Block",
+          "count": 7639
+        },
+        {
+          "id": 127,
+          "name": "Invisible Solid",
+          "count": 3518
+        },
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 2921
+        },
+        {
+          "id": 946,
+          "name": "Compressed Messy Stone",
+          "count": 2073
+        },
+        {
+          "id": 130,
+          "name": "Dark Red Brick",
+          "count": 1541
+        },
+        {
+          "id": 485,
+          "name": "Andesite Bricks",
+          "count": 1261
+        },
+        {
+          "id": 1750,
+          "name": "Gray Chalk Bricks",
+          "count": 1042
+        },
+        {
+          "id": 29,
+          "name": "Messy Stone",
+          "count": 972
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "29",
+      "name": "statue",
+      "declaredSize": [
+        13,
+        32,
+        14
+      ],
+      "selectionPosition": [
+        25,
+        1,
+        11
+      ],
+      "paddedShape": [
+        64,
+        64,
+        32
+      ],
+      "nonzeroCells": 817,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          26,
+          1,
+          12
+        ],
+        "max": [
+          34,
+          28,
+          24
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 31,
+          "name": "Smooth Stone",
+          "count": 430
+        },
+        {
+          "id": 730,
+          "name": "Smooth Stone Slab|meta|rot2|side",
+          "count": 67
+        },
+        {
+          "id": 729,
+          "name": "Smooth Stone Slab|meta|rot1|side",
+          "count": 64
+        },
+        {
+          "id": 731,
+          "name": "Smooth Stone Slab|meta|rot3|side",
+          "count": 64
+        },
+        {
+          "id": 732,
+          "name": "Smooth Stone Slab|meta|rot4|side",
+          "count": 61
+        },
+        {
+          "id": 727,
+          "name": "Smooth Stone Slab",
+          "count": 32
+        },
+        {
+          "id": 728,
+          "name": "Smooth Stone Slab|meta|rot1|top",
+          "count": 19
+        },
+        {
+          "id": 37,
+          "name": "Smooth Granite",
+          "count": 17
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "30",
+      "name": "tavern",
+      "declaredSize": [
+        82,
+        67,
+        41
+      ],
+      "selectionPosition": [
+        22,
+        1,
+        18
+      ],
+      "paddedShape": [
+        128,
+        96,
+        64
+      ],
+      "nonzeroCells": 16597,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          22,
+          1,
+          18
+        ],
+        "max": [
+          103,
+          66,
+          58
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 18,
+          "name": "Jungle Wood Planks",
+          "count": 1679
+        },
+        {
+          "id": 1113,
+          "name": "Barkless Pear Log",
+          "count": 1336
+        },
+        {
+          "id": 129,
+          "name": "Stone Bricks",
+          "count": 1307
+        },
+        {
+          "id": 19,
+          "name": "Pine Wood Planks",
+          "count": 915
+        },
+        {
+          "id": 28,
+          "name": "Stone",
+          "count": 550
+        },
+        {
+          "id": 32,
+          "name": "Diorite",
+          "count": 531
+        },
+        {
+          "id": 668,
+          "name": "Pine Slab|meta|rot1|top",
+          "count": 444
+        },
+        {
+          "id": 910,
+          "name": "Pear Wood Planks",
+          "count": 296
+        }
+      ],
+      "unmappedIds": []
+    },
+    {
+      "id": "31",
+      "name": "twee",
+      "declaredSize": [
+        14,
+        23,
+        16
+      ],
+      "selectionPosition": [
+        10,
+        1,
+        15
+      ],
+      "paddedShape": [
+        32,
+        32,
+        32
+      ],
+      "nonzeroCells": 408,
+      "nonzeroOutsideDeclaredSelection": 0,
+      "boundsNonzeroInclusive": {
+        "min": [
+          12,
+          1,
+          17
+        ],
+        "max": [
+          21,
+          21,
+          27
+        ]
+      },
+      "topMaterials": [
+        {
+          "id": 1046,
+          "name": "Green Carpet",
+          "count": 42
+        },
+        {
+          "id": 64,
+          "name": "Green Wool",
+          "count": 37
+        },
+        {
+          "id": 1186,
+          "name": "Green Concrete Slab|meta|rot1|top",
+          "count": 34
+        },
+        {
+          "id": 1123,
+          "name": "Rocket",
+          "count": 29
+        },
+        {
+          "id": 1185,
+          "name": "Green Concrete Slab",
+          "count": 29
+        },
+        {
+          "id": 13,
+          "name": "Aspen Log",
+          "count": 23
+        },
+        {
+          "id": 105,
+          "name": "Watermelon",
+          "count": 19
+        },
+        {
+          "id": 1000,
+          "name": "Patterned Lime Glass",
+          "count": 14
+        }
+      ],
+      "unmappedIds": []
+    }
+  ]
+}
