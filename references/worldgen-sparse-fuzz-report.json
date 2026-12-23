@@ -1,0 +1,17 @@
+{
+  "status": "completed",
+  "scope": "Deterministic sequential set/get/remove against independent bounded integer-index map; no serialization, migration, concurrency, performance guarantee, full generator or live engine.",
+  "secondsRequested": 1200,
+  "elapsedMs": 1200000,
+  "operations": 966502000,
+  "counts": {
+    "set": 322156381,
+    "get": 322187394,
+    "remove": 322158225
+  },
+  "coordinateValues": 14,
+  "finalEntries": 1410,
+  "finalSeed": 3846595532,
+  "sourceSha256": "7334fb7fa52b8f1598b0614854aaaf370a6a16b985fd6e45b24f0e76d319502a",
+  "typescript": "5.7.3"
+}

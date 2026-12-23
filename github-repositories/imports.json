@@ -25,7 +25,7 @@
       "commit": "fbc77d8e4ebf4a7c884397870767c1ebfd9be2db",
       "license": "MIT",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused reference navigation; see references/imported-reference-guide.md; claims not verified",
       "path": "github-repositories/owcer/Bloxd-miscellaneous-docs"
     },
     {
@@ -34,7 +34,7 @@
       "commit": "0159c889a9658ce64962d2932c0b8c0093532622",
       "license": "MIT",
       "scope": "full tracked tree",
-      "quality_review": "first-pass triage and focused characterization; not a full audit",
+      "quality_review": "focused ATS example purchase review and mocks; see improvements/shop-ats/README.md; not a full audit",
       "path": "github-repositories/owcer/Bloxd-Shop-API-Docs"
     },
     {
@@ -43,7 +43,7 @@
       "commit": "dcc43f02ee9d94a50ac51e4735fcf26fabac9069",
       "license": "MIT",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused reference navigation; see references/imported-reference-guide.md; claims not verified",
       "path": "github-repositories/owcer/awesome-bloxd"
     },
     {
@@ -61,7 +61,7 @@
       "commit": "5ec2fcdb363ea14d03252d9623b4acbf0e679fa4",
       "license": "MIT",
       "scope": "full tracked tree",
-      "quality_review": "focused source review and local mock tests; see deeper-review-2026-12-19.md",
+      "quality_review": "focused timer mocks; see improvements/async-chain/README.md; not a full audit",
       "path": "github-repositories/bulebrainbrand/bloxdio-asyncChain"
     },
     {
@@ -88,7 +88,7 @@
       "commit": "68e9f38d3f3291d5bad576a4ee89ff7d6eb902ab",
       "license": "MIT",
       "scope": "full tracked tree",
-      "quality_review": "first-pass triage and focused characterization; not a full audit",
+      "quality_review": "focused browser persistence and selector tests; see improvements/texture-editor/README.md; native compatibility unverified",
       "path": "github-repositories/polkkang047-jpg/bloxd-texture-pack-generator"
     },
     {
@@ -97,7 +97,7 @@
       "commit": "6d1ec4f77d0d708156ac2fee15e205845536f83e",
       "license": "Apache-2.0",
       "scope": "full tracked tree",
-      "quality_review": "first-pass triage and focused characterization; not a full audit",
+      "quality_review": "focused browser catalog, preview and export tests; see improvements/music-editor/README.md; native audio unverified",
       "path": "github-repositories/EPICOO00000/Bmusic-V2"
     },
     {
@@ -106,7 +106,7 @@
       "commit": "6f9ce0b7f674c5a0ce38fae7c31e425b9086447d",
       "license": "Apache-2.0",
       "scope": "full tracked tree",
-      "quality_review": "first-pass triage and focused characterization; not a full audit",
+      "quality_review": "focused microtask mocks; see improvements/bloxd-async/README.md; custom Promise incomplete",
       "path": "github-repositories/GlitchHunterCoder/Bloxd-Async"
     },
     {
@@ -115,7 +115,7 @@
       "commit": "7bbbb9ef473d677d8e4157105a1dcb072495e52a",
       "license": "Apache-2.0",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused reference navigation; see references/imported-reference-guide.md; mostly blank snapshot",
       "path": "github-repositories/GlitchHunterCoder/Bloxd-DevRef"
     },
     {
@@ -124,7 +124,7 @@
       "commit": "4fcfbb6fb3c016641262c7bccf4c0e6479e90cd4",
       "license": "Apache-2.0",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused tokenizer mocks; see improvements/transpiler/README.md; generated code unverified",
       "path": "github-repositories/GlitchHunterCoder/Bloxd-Transpiler"
     },
     {
@@ -142,7 +142,7 @@
       "commit": "08d776012edeefb03ac92a73c882c5369de897e3",
       "license": "MIT",
       "scope": "full tracked tree",
-      "quality_review": "focused source review and local mock tests; see deeper-review-2026-12-19.md",
+      "quality_review": "focused input and lifecycle mocks; see improvements/cutscenes/README.md; not a full audit",
       "path": "github-repositories/KingCobraTheGreat/cutscenes"
     },
     {
@@ -160,7 +160,7 @@
       "commit": "32ca134c989400a72a86cf1b9e3d647f9eb26a69",
       "license": "MIT",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused beacon mocks and heuristic embedded-text recovery; binary format and native compatibility unverified",
       "path": "github-repositories/sulfrox/bloxd.io_schematics"
     },
     {
@@ -178,7 +178,7 @@
       "commit": "57c727f7d3da0f3ddfc25073a0e1e2261555075c",
       "license": "CC0-1.0",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused prompt navigation; see references/imported-reference-guide.md; generated code unverified",
       "path": "github-repositories/owcer/bbs---bloxd-build-slop"
     },
     {
@@ -196,7 +196,7 @@
       "commit": "e18cbc5d501b2f8f9bd511bf28422d29007c50dc",
       "license": "MIT",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused prompt navigation; see references/imported-reference-guide.md; external instructions untrusted",
       "path": "github-repositories/owcer/Ocelote-Bloxd-Assistant"
     },
     {
@@ -214,7 +214,7 @@
       "commit": "e2aeb79c4816581070588bcb7b133ce4a8012d76",
       "license": "Apache-2.0",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused reference navigation; see references/imported-reference-guide.md; example typecheck limitation",
       "path": "github-repositories/GlitchHunterCoder/Bloxd-AetherScript"
     },
     {
@@ -223,7 +223,7 @@
       "commit": "d6103ad46ab5900c485ddfef41b7da56a3cbb1f3",
       "license": "Apache-2.0",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused unsafe-probe mocks; see improvements/auto-doc/README.md; not a sandbox",
       "path": "github-repositories/GlitchHunterCoder/Bloxd-AutoDoc"
     },
     {
@@ -259,7 +259,7 @@
       "commit": "d1dac2f8239d2e9919ccef68fab1b21c3827a8ea",
       "license": "Apache-2.0",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused reference navigation; see references/imported-reference-guide.md; claims not verified",
       "path": "github-repositories/GlitchHunterCoder/Bloxd-Essay"
     },
     {
@@ -268,7 +268,7 @@
       "commit": "88eb33059f4b44983a0181cf4780f82a129a2682",
       "license": "Apache-2.0",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused microtask mocks; see improvements/game-engine/README.md; global overrides unaudited",
       "path": "github-repositories/GlitchHunterCoder/Bloxd-GameEngine"
     },
     {
@@ -295,7 +295,7 @@
       "commit": "d434ecd6fdfef73a13e708d770a0d5119fb58e3b",
       "license": "Apache-2.0",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused isolated-VM review; see improvements/prototree/README.md; unsafe incomplete experiment",
       "path": "github-repositories/GlitchHunterCoder/Bloxd-ProtoTree"
     },
     {
@@ -313,7 +313,7 @@
       "commit": "302185cc9de6e495f0d5caf4ab3e43c20eb13291",
       "license": "Apache-2.0",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused reference navigation; see references/imported-reference-guide.md; missing declarations",
       "path": "github-repositories/GlitchHunterCoder/Bloxd-TSDocs"
     },
     {
@@ -322,7 +322,7 @@
       "commit": "cf84cb22dfeb395df442ce6562299e54d8ffb06b",
       "license": "GPL-3.0",
       "scope": "partial: excluded fonts/*, images/*",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused browser and segmented-export tests; see improvements/animation-editor/README.md; native behavior unverified",
       "path": "github-repositories/Tridentify/animation-editor"
     },
     {
@@ -367,7 +367,7 @@
       "commit": "dadb5cf53aa8b49fc8edbe5d932b278d70f4bc85",
       "license": "MIT",
       "scope": "full tracked tree",
-      "quality_review": "not reviewed beyond provenance/license",
+      "quality_review": "focused lifecycle mocks; see improvements/day-night-cycle/README.md; no live validation",
       "path": "github-repositories/kentaki65/Day-night-cycle-v3"
     },
     {
@@ -376,7 +376,7 @@
       "commit": "892224595ffc0e5ef164c9ea34d088016077b746",
       "license": "MIT",
       "scope": "full tracked tree",
-      "quality_review": "partial static review (see quality-notes.md)",
+      "quality_review": "focused geometry, access and job-isolation mocks; see improvements/path-snap/README.md; not a full audit",
       "path": "github-repositories/kentaki65/PathSnap"
     },
     {
@@ -394,7 +394,7 @@
       "commit": "26ad2b82c185411f3bc3d513694d17566e6e05e3",
       "license": "MIT",
       "scope": "partial: excluded output.js",
-      "quality_review": "first-pass triage and focused characterization; not a full audit",
+      "quality_review": "focused sparse-map and sampling mocks; see improvements/world-generator/README.md; not a full build or audit",
       "path": "github-repositories/kentaki65/WorldGenerator"
     },
     {
@@ -493,7 +493,7 @@
       "commit": "d617b822a09fc1af562698d915ed4d34e7f12c7f",
       "license": "Apache-2.0",
       "scope": "full tracked tree",
-      "quality_review": "initial source/provenance check only; not a full audit",
+      "quality_review": "bounded static archive inventory; see shader-packs/Souls-equal/ANALYSIS.md; shaders uncompiled",
       "path": "github-repositories/Souls-equal/Shaders"
     },
     {
@@ -502,7 +502,7 @@
       "commit": "eee04c9a60b45488d4c4eaa3599428cfcc8b1184",
       "license": "Apache-2.0",
       "scope": "partial: excluded assets/archives and assets/texture-pack pending third-party asset rights review",
-      "quality_review": "initial source/provenance check only; not a full audit",
+      "quality_review": "focused static mesh inventory; see meshes/Souls-equal/Silkbound/ANALYSIS.md; game and asset rights unverified",
       "path": "github-repositories/Souls-equal/Silkbound"
     },
     {
@@ -511,7 +511,7 @@
       "commit": "42b90080380166230e295c70a9f98cc4448b80d5",
       "license": "Apache-2.0",
       "scope": "full tracked tree",
-      "quality_review": "focused local test suite only; not a security or in-game audit",
+      "quality_review": "focused persistence mocks; see improvements/tsunami-game/README.md; original map absent",
       "path": "github-repositories/Souls-equal/Tsunami-Game"
     }
   ],

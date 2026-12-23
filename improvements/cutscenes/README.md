@@ -1,0 +1,7 @@
+# Cutscenes — partial input and lifecycle review
+
+MIT derivative of [KingCobraTheGreat/cutscenes](../../github-repositories/KingCobraTheGreat/cutscenes/) at `08d776012edeefb03ac92a73c882c5369de897e3`. The original is unchanged and the source copyright notice is retained.
+
+The variant preserves zero-duration holds, gives each player and scene its own generation token, snapshots camera vectors and transition values, and rejects selected invalid/non-finite times and vectors before touching the camera. `forgetCutscene(playerId)` invalidates its token; call it from an existing player-leave handler if appropriate. The prior scene token is restored if timer registration throws, including after a callback was queued. Five focused mock tests run with `NODE_PATH` pointing to TypeScript and `node --test scripts/test-cutscenes.cjs`; two earlier tests in `scripts/test-improvements.cjs` cover stale resets and separate players.
+
+The upstream plugin imports are still required. This is not a camera integration or live-world test. Timer cancellation is not implemented, camera timing (including nonzero hold duration) is not validated against Bloxd, and other camera controllers can conflict. The scheduler or camera API can throw after changing state; there is no atomic camera update or recovery. Call `forgetCutscene` on leave to avoid retaining that player's active token, but this does not reset their camera or cancel the timer. The accepted vector/time checks are not a complete validation of easing, color, FOV range or native constraints.

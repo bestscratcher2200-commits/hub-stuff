@@ -1,0 +1,1762 @@
+{
+  "00": {
+    "name": "ANGEL_AND_DEVIL_DEMON_SLAYER_SKY_PORTAL_SPAWN",
+    "theme": "A focal object against a split backdrop",
+    "observed": "The preview shows a broad contrasting base with a circular, more colorful focal structure above it.",
+    "interpretation": "A central structure stays readable because the surroundings create a strong large-scale contrast; this is an interpretation, not known creator intent.",
+    "steps": [
+      "Block out the large backdrop first, including its two distinct regions.",
+      "Place a compact focal structure where it can be seen from the intended approach.",
+      "Add detailing and transitions only after checking contrast from a distance."
+    ],
+    "reference": "Study the difference between a large backdrop/base and a concentrated focal point; the preview does not establish the original sky or lighting.",
+    "pairs": [
+      {
+        "materials": [
+          "White Wool",
+          "White Concrete"
+        ],
+        "face_contacts": 4002,
+        "vertical_contacts": 1145
+      },
+      {
+        "materials": [
+          "Snow",
+          "White Wool"
+        ],
+        "face_contacts": 2746,
+        "vertical_contacts": 861
+      },
+      {
+        "materials": [
+          "White Wool",
+          "Patterned White Glass"
+        ],
+        "face_contacts": 2186,
+        "vertical_contacts": 825
+      },
+      {
+        "materials": [
+          "Red Baked Clay",
+          "Dark Red Stone"
+        ],
+        "face_contacts": 2160,
+        "vertical_contacts": 687
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        43,
+        8,
+        83
+      ],
+      "note": "This saved White Concrete cell is adjacent in the grid to White Wool. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "01": {
+    "name": "ANIME_INFINITY_CASTLE_part04_y192",
+    "theme": "Repeating framed volumes and voids",
+    "observed": "The preview shows a dense group of repeated wood-and-gold-looking structures within a much larger rectangular boundary; the file is explicitly one part.",
+    "interpretation": "Dark framing, bright infill, repeated levels and the spaces between masses work together. The file is only part 04.",
+    "steps": [
+      "Lay out separated primary masses and reserve their negative spaces.",
+      "Build one framed bay with the actual gate, trapdoor and slab states.",
+      "Repeat the bay with purposeful changes in height and spacing; inspect the complete reference before extrapolating."
+    ],
+    "reference": "Study repetition and voids between structures, but do not copy its appearance from this preview: thousands of gates and trapdoors remain simplified.",
+    "pairs": [
+      {
+        "materials": [
+          "Barkless Pine Log",
+          "Yellow Ceramic"
+        ],
+        "face_contacts": 26052,
+        "vertical_contacts": 12397
+      },
+      {
+        "materials": [
+          "Pine Wood Planks",
+          "Barkless Pine Log"
+        ],
+        "face_contacts": 17883,
+        "vertical_contacts": 5855
+      },
+      {
+        "materials": [
+          "Golden Decoration",
+          "Maple Trapdoor"
+        ],
+        "face_contacts": 11279,
+        "vertical_contacts": 4
+      },
+      {
+        "materials": [
+          "Barkless Pine Log",
+          "Maple Trapdoor"
+        ],
+        "face_contacts": 10303,
+        "vertical_contacts": 3033
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        130,
+        10,
+        187
+      ],
+      "note": "This saved Yellow Ceramic cell is adjacent in the grid to Barkless Pine Log. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "02": {
+    "name": "CHRISTMASBASE_LIBRARY_DESIGNED_BY_ZAZ",
+    "theme": "An elaborate interior inside a simple shell",
+    "observed": "The preview\u2019s exterior reads as a decorated red/green box; a horizontal cut reveals a center, four prominent arms and a highly organized perimeter.",
+    "interpretation": "A relatively simple outside can frame a highly ordered, colorful interior. The center and major axes give the detail a structure.",
+    "steps": [
+      "Sketch the center and four axes before the perimeter.",
+      "Place larger shelves, walls and circulation around those axes.",
+      "Layer trim, carpets and smaller accents; inspect the interior using height cut."
+    ],
+    "reference": "An apparently simple outer silhouette can conceal a rich, legible interior. The raw registry includes Bookshelf, wood families, red/green blocks and carpets; exact materials and lighting remain version-dependent.",
+    "pairs": [
+      {
+        "materials": [
+          "Barkless Pine Log",
+          "Barkless Cedar Log"
+        ],
+        "face_contacts": 2226,
+        "vertical_contacts": 174
+      },
+      {
+        "materials": [
+          "Barkless Cedar Log",
+          "Super Compressed Messy Stone"
+        ],
+        "face_contacts": 2137,
+        "vertical_contacts": 273
+      },
+      {
+        "materials": [
+          "Green Wool",
+          "Green Concrete"
+        ],
+        "face_contacts": 2084,
+        "vertical_contacts": 1090
+      },
+      {
+        "materials": [
+          "Super Compressed Messy Stone",
+          "Hyper Compressed Messy Stone"
+        ],
+        "face_contacts": 2006,
+        "vertical_contacts": 0
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        32,
+        22,
+        1
+      ],
+      "note": "This saved Barkless Pine Log cell is adjacent in the grid to Barkless Cedar Log. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "03": {
+    "name": "Dr3am",
+    "theme": "Treat this as a collection of areas",
+    "observed": "The wide selection contains several separated colored masses in the overview; the camera and partial models make the full composition hard to judge.",
+    "interpretation": "The selection contains separated masses and the distant view does not establish their connection or exact purpose.",
+    "steps": [
+      "Use the height cut and zoom to isolate one area.",
+      "Sketch its large colors and volumes before assigning a function.",
+      "Check metadata and in-game behavior before assuming how areas connect."
+    ],
+    "reference": "Do not infer a complete design from the miniature view; inspect its individual areas and metadata before using it as a layout reference.",
+    "pairs": [
+      {
+        "materials": [
+          "Block of Iron",
+          "Yellow Wool"
+        ],
+        "face_contacts": 1669,
+        "vertical_contacts": 1632
+      },
+      {
+        "materials": [
+          "Yellow Wool",
+          "Brown Planks"
+        ],
+        "face_contacts": 1595,
+        "vertical_contacts": 1527
+      },
+      {
+        "materials": [
+          "White Wool",
+          "Light Blue Concrete"
+        ],
+        "face_contacts": 1377,
+        "vertical_contacts": 858
+      },
+      {
+        "materials": [
+          "Brown Planks",
+          "Bread Block"
+        ],
+        "face_contacts": 1310,
+        "vertical_contacts": 1296
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        116,
+        37,
+        85
+      ],
+      "note": "This saved Yellow Wool cell is adjacent in the grid to Block of Iron. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "04": {
+    "name": "Golem_Hunt",
+    "theme": "A central arena framed by an irregular site",
+    "observed": "The preview shows a round central enclosure set in a lobed green base, framed by two tall branching tree-like elements.",
+    "interpretation": "The circular center, lobed base and tall tree-like forms create contrasts in shape and scale. Gameplay labels indicate intent, not tested behavior.",
+    "steps": [
+      "Outline a center and an irregular outer boundary.",
+      "Place the tallest framing forms where they support the focal view.",
+      "Develop entrance, equipment and play space, then test routes and collisions in-game."
+    ],
+    "reference": "Combine a simple central volume with an irregular outer silhouette and a deliberately taller natural frame. Saved labels indicate entry/exit, equipment and a golem-related activity; they do not prove exact gameplay.",
+    "pairs": [
+      {
+        "materials": [
+          "Maple Leaves",
+          "Pear Leaves"
+        ],
+        "face_contacts": 4157,
+        "vertical_contacts": 1389
+      },
+      {
+        "materials": [
+          "Dirt",
+          "Andesite"
+        ],
+        "face_contacts": 3644,
+        "vertical_contacts": 3644
+      },
+      {
+        "materials": [
+          "Stone",
+          "Messy Stone"
+        ],
+        "face_contacts": 3324,
+        "vertical_contacts": 1076
+      },
+      {
+        "materials": [
+          "Stone",
+          "Andesite"
+        ],
+        "face_contacts": 2515,
+        "vertical_contacts": 2515
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        55,
+        82,
+        84
+      ],
+      "note": "This saved Maple Leaves cell is adjacent in the grid to Pear Leaves. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "05": {
+    "name": "SpaceCityDone",
+    "theme": "Controlled accents within a dense technological palette",
+    "observed": "The preview combines dense rectilinear masses at different heights with saturated accents and a large dark volume.",
+    "interpretation": "Rectilinear masses, dark/light surfaces and saturated accents help separate zones; the exact intended route is unverified.",
+    "steps": [
+      "Arrange a few main volumes and leave readable circulation.",
+      "Develop a gray material family with distinct textures.",
+      "Reserve strong colors for selected zones and test both texture packs."
+    ],
+    "reference": "Differentiate a collection of structures with massing and restrained accent colors, rather than making every surface equally busy. Saved labels indicate numbered rooms and up/down navigation.",
+    "pairs": [
+      {
+        "materials": [
+          "Gray Concrete",
+          "Gray Planks"
+        ],
+        "face_contacts": 3173,
+        "vertical_contacts": 877
+      },
+      {
+        "materials": [
+          "Gray Wool",
+          "Gray Concrete"
+        ],
+        "face_contacts": 2911,
+        "vertical_contacts": 919
+      },
+      {
+        "materials": [
+          "Gray Concrete",
+          "Compressed Messy Stone"
+        ],
+        "face_contacts": 2311,
+        "vertical_contacts": 591
+      },
+      {
+        "materials": [
+          "Gray Wool",
+          "Gray Planks"
+        ],
+        "face_contacts": 1598,
+        "vertical_contacts": 531
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        120,
+        52,
+        67
+      ],
+      "note": "This saved Gray Planks cell is adjacent in the grid to Gray Concrete. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "06": {
+    "name": "TowerofTrials",
+    "theme": "Vertical progression and scale",
+    "observed": "The selection is very tall and elongated; the overview shows only scattered elements at this zoom level.",
+    "interpretation": "A tall, elongated selection cannot be understood from one overview; labels mention levels, but the route has not been play-tested.",
+    "steps": [
+      "Locate individual platforms at different heights using the cut.",
+      "Check spacing, sightlines and checkpoints at player scale.",
+      "Build a short playable segment and test movement before extending it."
+    ],
+    "reference": "Treat vertical progression, checkpoints, sightlines and the relationship between separated platforms as the design problem. Saved text mentions levels and encouragement, but the route was not play-tested.",
+    "pairs": [
+      {
+        "materials": [
+          "Barkless Cedar Log",
+          "Cedar Slab"
+        ],
+        "face_contacts": 792,
+        "vertical_contacts": 201
+      },
+      {
+        "materials": [
+          "Pine Wood Planks",
+          "Barkless Cedar Log"
+        ],
+        "face_contacts": 607,
+        "vertical_contacts": 299
+      },
+      {
+        "materials": [
+          "Pine Log",
+          "Pine Wood Planks"
+        ],
+        "face_contacts": 566,
+        "vertical_contacts": 122
+      },
+      {
+        "materials": [
+          "Pine Wood Planks",
+          "Barkless Pine Log"
+        ],
+        "face_contacts": 558,
+        "vertical_contacts": 83
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        55,
+        109,
+        150
+      ],
+      "note": "This saved Cedar Slab|meta|rot1|top cell is adjacent in the grid to Barkless Cedar Log. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "07": {
+    "name": "bloxd.gun.schem",
+    "theme": "Floating terrain as a layered silhouette",
+    "observed": "The preview shows an irregular floating landscape with several tall tree silhouettes, strong vertical drops and a distinct detached form.",
+    "interpretation": "Irregular edges, hanging forms, tall trees and concentrated accents give the island more depth than a flat platform.",
+    "steps": [
+      "Shape the main landmass from several viewing angles.",
+      "Add larger descending forms and varied tree silhouettes.",
+      "Blend surface materials around actual slopes, paths and water rather than uniformly."
+    ],
+    "reference": "Use a combination of edge shape, varied tree heights and downward extensions to avoid a flat rectangular island; exact materials remain unverified.",
+    "pairs": [
+      {
+        "materials": [
+          "Blue Baked Clay",
+          "Water"
+        ],
+        "face_contacts": 1519,
+        "vertical_contacts": 970
+      },
+      {
+        "materials": [
+          "Green Wool",
+          "Green Concrete Slab"
+        ],
+        "face_contacts": 617,
+        "vertical_contacts": 224
+      },
+      {
+        "materials": [
+          "Stone",
+          "Green Wool"
+        ],
+        "face_contacts": 570,
+        "vertical_contacts": 214
+      },
+      {
+        "materials": [
+          "Stone",
+          "Light Gray Wool"
+        ],
+        "face_contacts": 524,
+        "vertical_contacts": 211
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        51,
+        30,
+        69
+      ],
+      "note": "This saved Water cell is adjacent in the grid to Blue Baked Clay. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "08": {
+    "name": "bridge",
+    "theme": "Arch rhythm before surface texture",
+    "observed": "The preview shows a long elevated masonry form with repeated arch openings, narrow supports, a rhythmic upper edge and one more heavily landscaped end.",
+    "interpretation": "The large openings and piers establish the silhouette; upper-edge details operate at a smaller scale.",
+    "steps": [
+      "Lay out the span and repeated arch openings before filling masonry.",
+      "Create one pier, arch and upper-edge bay; check slab states and depth.",
+      "Repeat and adapt the ends to the terrain, then weather selectively."
+    ],
+    "reference": "Read the whole silhouette and negative-space rhythm before surface texture. The raw data shows Stone Bricks touching Stone Bricks Slab 6,081 times and Andesite Bricks 1,358 times; this is adjacency, not proof each contact is visible.",
+    "pairs": [
+      {
+        "materials": [
+          "Stone Bricks",
+          "Stone Bricks Slab"
+        ],
+        "face_contacts": 6081,
+        "vertical_contacts": 1983
+      },
+      {
+        "materials": [
+          "Stone Bricks",
+          "Andesite Bricks"
+        ],
+        "face_contacts": 1358,
+        "vertical_contacts": 498
+      },
+      {
+        "materials": [
+          "Stone Bricks",
+          "Andesite Bricks Slab"
+        ],
+        "face_contacts": 484,
+        "vertical_contacts": 233
+      },
+      {
+        "materials": [
+          "Stone Bricks Slab",
+          "Andesite Bricks Slab"
+        ],
+        "face_contacts": 419,
+        "vertical_contacts": 207
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        35,
+        1,
+        60
+      ],
+      "note": "This saved Stone Bricks cell is adjacent in the grid to Stone Bricks Slab|meta|rot2|side. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "09": {
+    "name": "cage",
+    "theme": "Thin components and missing context",
+    "observed": "The supplied selection decodes to 350 non-air cells; its preview is a compact cage-like assembly with thin vertical wires. The user reports a larger terrain context.",
+    "interpretation": "The stored file contains a small wire assembly, while the user reports a larger terrain setting. The wire model remains an approximation.",
+    "steps": [
+      "Inspect the saved object and its metadata without assuming it includes the surrounding world.",
+      "Test thin block models and orientation in Bloxd.",
+      "Design a site around the object only when the wider context is known."
+    ],
+    "reference": "The wire model was corrected from a cube approximation, but a larger surrounding world cannot be inferred from this file alone.",
+    "pairs": [
+      {
+        "materials": [
+          "Darkstone",
+          "Cracked Darkstone Bricks"
+        ],
+        "face_contacts": 62,
+        "vertical_contacts": 0
+      },
+      {
+        "materials": [
+          "Cracked Darkstone Bricks",
+          "Smooth Darkstone"
+        ],
+        "face_contacts": 30,
+        "vertical_contacts": 0
+      },
+      {
+        "materials": [
+          "Wire",
+          "Darkstone"
+        ],
+        "face_contacts": 22,
+        "vertical_contacts": 22
+      },
+      {
+        "materials": [
+          "Darkstone",
+          "Smooth Darkstone"
+        ],
+        "face_contacts": 18,
+        "vertical_contacts": 0
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        26,
+        19,
+        17
+      ],
+      "note": "This saved Cracked Darkstone Bricks cell is adjacent in the grid to Darkstone. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "10": {
+    "name": "cave part ice v2",
+    "theme": "Partial course and environmental landmark",
+    "observed": "The overview shows a compact rounded mass paired with a taller cool-colored element.",
+    "interpretation": "A rounded area and a cool-colored vertical feature offer contrasting forms; the full route is not established.",
+    "steps": [
+      "Identify the main enclosure and the contrasting landmark.",
+      "Locate saved checkpoint cues and test movement distances.",
+      "Add surrounding terrain and atmosphere after the route works."
+    ],
+    "reference": "Treat this as a partial course or environment selection, not proof of the complete ice-cave route. Saved labels include a checkpoint and course-completion message.",
+    "pairs": [
+      {
+        "materials": [
+          "Stone",
+          "Ice"
+        ],
+        "face_contacts": 1308,
+        "vertical_contacts": 645
+      },
+      {
+        "materials": [
+          "Stone",
+          "Stone Slab"
+        ],
+        "face_contacts": 917,
+        "vertical_contacts": 299
+      },
+      {
+        "materials": [
+          "Stone",
+          "Green Wool"
+        ],
+        "face_contacts": 831,
+        "vertical_contacts": 316
+      },
+      {
+        "materials": [
+          "Stone",
+          "Water"
+        ],
+        "face_contacts": 731,
+        "vertical_contacts": 212
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        75,
+        23,
+        101
+      ],
+      "note": "This saved Stone cell is adjacent in the grid to Ice. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "11": {
+    "name": "colour pallettes",
+    "theme": "A physical block and color sampler",
+    "observed": "This is a very wide, one-block-high selection with scattered swatches; the overview is too small to read each sample.",
+    "interpretation": "The flat selection is a collection of swatches, not a finished building. Names and average colors alone cannot guarantee the visual result.",
+    "steps": [
+      "Zoom into a swatch or inspect exact block IDs.",
+      "Compare value, hue and texture under both default packs.",
+      "Create a small sample surface before applying a palette to a full build."
+    ],
+    "reference": "Use it as a hands-on palette experiment; inspect individual IDs and in-game materials before adopting exact combinations.",
+    "pairs": [
+      {
+        "materials": [
+          "Engraved Diorite",
+          "Iron Watermelon"
+        ],
+        "face_contacts": 22,
+        "vertical_contacts": 0
+      },
+      {
+        "materials": [
+          "Diorite Bricks",
+          "Diorite Bricks Slab"
+        ],
+        "face_contacts": 22,
+        "vertical_contacts": 0
+      },
+      {
+        "materials": [
+          "Engraved Diorite",
+          "Diorite Bricks Slab"
+        ],
+        "face_contacts": 18,
+        "vertical_contacts": 0
+      },
+      {
+        "materials": [
+          "Diorite Bricks",
+          "Iron Watermelon"
+        ],
+        "face_contacts": 18,
+        "vertical_contacts": 0
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        39,
+        1,
+        80
+      ],
+      "note": "This saved Engraved Diorite cell is adjacent in the grid to Iron Watermelon. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "12": {
+    "name": "d3 actually",
+    "theme": "Repeated encounters and related saved layout",
+    "observed": "The overview shows two main raised masses with a shared blocky enclosure; saved labels refer to an end point and difficulty.",
+    "interpretation": "The two major masses and saved difficulty/end labels suggest a room-based design, but the behavior is not tested.",
+    "steps": [
+      "Sketch the distinct masses and their possible transitions.",
+      "Prototype one room with readable entrances and player clearances.",
+      "Vary room purpose, lighting and obstacles; test the actual route."
+    ],
+    "reference": "For modular encounter design, separate the room role and transition logic from decorative surface treatment. This has the same decoded voxel array as dungeons 3., though metadata was not established identical.",
+    "pairs": [
+      {
+        "materials": [
+          "Super Compressed Messy Stone",
+          "Gray Chalk Bricks"
+        ],
+        "face_contacts": 1904,
+        "vertical_contacts": 821
+      },
+      {
+        "materials": [
+          "Engraved Andesite",
+          "Super Compressed Messy Stone"
+        ],
+        "face_contacts": 1278,
+        "vertical_contacts": 173
+      },
+      {
+        "materials": [
+          "Black Wool",
+          "Glass"
+        ],
+        "face_contacts": 808,
+        "vertical_contacts": 97
+      },
+      {
+        "materials": [
+          "Cedar Wood Planks",
+          "Super Compressed Messy Stone"
+        ],
+        "face_contacts": 669,
+        "vertical_contacts": 46
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        35,
+        33,
+        49
+      ],
+      "note": "This saved Super Compressed Messy Stone cell is adjacent in the grid to Gray Chalk Bricks. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "13": {
+    "name": "d55",
+    "theme": "Landscape within strong boundaries",
+    "observed": "The preview shows a lush raised area surrounded or backed by large dark planes; those planes can obscure the composition.",
+    "interpretation": "A green raised area, water-like accents and strong dark planes read as a layered composition; the planes may be context or hidden construction.",
+    "steps": [
+      "Use cuts to separate ground, water, backdrop and structures.",
+      "Shape paths and elevation before distributing plants.",
+      "Validate which boundaries are intended to be seen from player height."
+    ],
+    "reference": "Inspect sections and hidden boundaries before deciding what is terrain, intentional set dressing or selection context.",
+    "pairs": [
+      {
+        "materials": [
+          "Green Wool",
+          "Green Planks"
+        ],
+        "face_contacts": 6110,
+        "vertical_contacts": 1533
+      },
+      {
+        "materials": [
+          "Green Wool",
+          "Lime Baked Clay"
+        ],
+        "face_contacts": 6102,
+        "vertical_contacts": 1628
+      },
+      {
+        "materials": [
+          "Lime Baked Clay",
+          "Green Planks"
+        ],
+        "face_contacts": 6090,
+        "vertical_contacts": 1509
+      },
+      {
+        "materials": [
+          "Green Wool",
+          "Green Concrete"
+        ],
+        "face_contacts": 5957,
+        "vertical_contacts": 1523
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        62,
+        31,
+        49
+      ],
+      "note": "This saved Green Wool cell is adjacent in the grid to Green Planks. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "14": {
+    "name": "dungeon 1",
+    "theme": "Layered modular floor plans",
+    "observed": "The preview shows stacked horizontal levels broken into several rectangular footprints; a cut shows repeated room-like blocks rather than one solid slab.",
+    "interpretation": "Stacked levels and repeated room-like footprints create a rhythm across floors. Saved labels are clues, not evidence that doors work.",
+    "steps": [
+      "Lay out one level and its major openings.",
+      "Stack and adapt the footprint for different levels rather than duplicating every prop.",
+      "Check transitions, headroom and wayfinding in the game."
+    ],
+    "reference": "Study vertical staging, repeated structural rhythm and how room modules are grouped. Saved labels refer to multiple numbered doors/rooms and difficulty; they do not prove the route works.",
+    "pairs": [
+      {
+        "materials": [
+          "Smooth Diorite",
+          "Super Compressed Messy Stone"
+        ],
+        "face_contacts": 976,
+        "vertical_contacts": 0
+      },
+      {
+        "materials": [
+          "Smooth Diorite",
+          "Engraved Granite"
+        ],
+        "face_contacts": 482,
+        "vertical_contacts": 8
+      },
+      {
+        "materials": [
+          "Smooth Diorite",
+          "Smooth Andesite"
+        ],
+        "face_contacts": 251,
+        "vertical_contacts": 54
+      },
+      {
+        "materials": [
+          "Iron Ladder",
+          "Hyper Compressed Messy Stone"
+        ],
+        "face_contacts": 226,
+        "vertical_contacts": 0
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        57,
+        3,
+        37
+      ],
+      "note": "This saved Super Compressed Messy Stone cell is adjacent in the grid to Smooth Diorite. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "15": {
+    "name": "dungeon 2 (2)",
+    "theme": "Large selections can contain separated stages",
+    "observed": "The very large selection has several separated major masses in its overview; saved text includes dungeon labels and environmental fragments.",
+    "interpretation": "Several masses are separated across a long selection; a distant camera does not reveal the complete sequence.",
+    "steps": [
+      "Use top view and height cut to find each area.",
+      "List potential transition points without assuming they are reachable.",
+      "Build and play-test individual stage connections."
+    ],
+    "reference": "Study sequencing and transitions at a larger scale, but do not describe the entire path from a single distant camera.",
+    "pairs": [
+      {
+        "materials": [
+          "Super Compressed Messy Stone",
+          "Gray Chalk Bricks"
+        ],
+        "face_contacts": 1878,
+        "vertical_contacts": 812
+      },
+      {
+        "materials": [
+          "Smooth Diorite",
+          "Engraved Granite"
+        ],
+        "face_contacts": 1563,
+        "vertical_contacts": 893
+      },
+      {
+        "materials": [
+          "Pine Wood Planks",
+          "Brown Planks"
+        ],
+        "face_contacts": 1086,
+        "vertical_contacts": 10
+      },
+      {
+        "materials": [
+          "Smooth Diorite",
+          "Super Compressed Messy Stone"
+        ],
+        "face_contacts": 976,
+        "vertical_contacts": 0
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        35,
+        32,
+        271
+      ],
+      "note": "This saved Super Compressed Messy Stone cell is adjacent in the grid to Gray Chalk Bricks. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "16": {
+    "name": "dungeon 2",
+    "theme": "Stone mass, openings and hazard contrast",
+    "observed": "The corrected exact-name preview shows a gray stone-heavy network of masses with a conspicuous lava-colored area.",
+    "interpretation": "Gray volumes contrast with a lava-colored area; their gameplay role remains untested.",
+    "steps": [
+      "Block out rooms and negative space in stone.",
+      "Mark hazard zones and safe paths as separate design decisions.",
+      "Test sightlines, risk and movement before adding surface detail."
+    ],
+    "reference": "Build a progression from spatial contrast and hazards rather than color alone; the decoded data includes Stone, Lava and Magma, but gameplay behavior is untested.",
+    "pairs": [
+      {
+        "materials": [
+          "Stone",
+          "Lava"
+        ],
+        "face_contacts": 1134,
+        "vertical_contacts": 90
+      },
+      {
+        "materials": [
+          "Magma",
+          "Lava"
+        ],
+        "face_contacts": 667,
+        "vertical_contacts": 667
+      },
+      {
+        "materials": [
+          "Stone",
+          "Coal Ore"
+        ],
+        "face_contacts": 520,
+        "vertical_contacts": 190
+      },
+      {
+        "materials": [
+          "Pine Wood Planks",
+          "Stone"
+        ],
+        "face_contacts": 364,
+        "vertical_contacts": 106
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        82,
+        28,
+        89
+      ],
+      "note": "This saved Lava cell is adjacent in the grid to Stone. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "17": {
+    "name": "dungeon 4",
+    "theme": "Fortification and a related masonry family",
+    "observed": "The preview reads as a fortified, enclosed mass with towers or corner projections.",
+    "interpretation": "The enclosed form and towers provide structure, while related stone variants offer surface variation. Adjacent-cell counts include hidden cells.",
+    "steps": [
+      "Lay out enclosure, corners and major entry.",
+      "Prototype one wall segment using brick, mossy and cracked variants.",
+      "Place weathering based on the local surface; avoid assuming all contacts are visible."
+    ],
+    "reference": "Use a coherent fortification language and vary surface condition. Stone Bricks touch Mossy Stone Bricks 7,761 times and Cracked Stone Bricks 4,747 times in the decoded grid.",
+    "pairs": [
+      {
+        "materials": [
+          "Stone Bricks",
+          "Mossy Stone Bricks"
+        ],
+        "face_contacts": 7761,
+        "vertical_contacts": 3454
+      },
+      {
+        "materials": [
+          "Stone Bricks",
+          "Cracked Stone Bricks"
+        ],
+        "face_contacts": 4747,
+        "vertical_contacts": 2235
+      },
+      {
+        "materials": [
+          "Stone",
+          "Stone Bricks"
+        ],
+        "face_contacts": 4324,
+        "vertical_contacts": 2302
+      },
+      {
+        "materials": [
+          "Mossy Stone Bricks",
+          "Cracked Stone Bricks"
+        ],
+        "face_contacts": 2818,
+        "vertical_contacts": 1933
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        96,
+        61,
+        94
+      ],
+      "note": "This saved Stone Bricks cell is adjacent in the grid to Mossy Stone Bricks. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "18": {
+    "name": "dungeon defence",
+    "theme": "Dungeon Defence \u00b7 extensive book-filled area",
+    "observed": "The source region X176\u2013199, Y0\u201315, Z24\u201363 contains hundreds of bookshelf states. Several 8-block bins contain 40\u201368 bookshelf cells, along with smaller carpet clusters.",
+    "interpretation": "Investigate shelving as room-scale architecture, not a few isolated props. These automated bins do not identify room edges, walkability, or how much shelving is visible.",
+    "steps": [
+      "Use the height cut to expose the surrounding level.",
+      "Inspect the example cell and its six neighbors, then trace the stack horizontally and vertically.",
+      "Rebuild the principle with a different layout; verify actual models and clearances in game."
+    ],
+    "reference": "Think at settlement scale: perimeter, landmarks, building hierarchy and open circulation spaces must work together. Room functions and player traversal require live verification.",
+    "pairs": [
+      {
+        "materials": [
+          "Smooth Stone",
+          "Stone Bricks"
+        ],
+        "face_contacts": 4632,
+        "vertical_contacts": 215
+      },
+      {
+        "materials": [
+          "Stone",
+          "Stone Bricks"
+        ],
+        "face_contacts": 3024,
+        "vertical_contacts": 2009
+      },
+      {
+        "materials": [
+          "Pine Wood Planks",
+          "Pine Slab"
+        ],
+        "face_contacts": 2855,
+        "vertical_contacts": 965
+      },
+      {
+        "materials": [
+          "Stone Bricks",
+          "Stone Bricks Slab"
+        ],
+        "face_contacts": 2511,
+        "vertical_contacts": 770
+      }
+    ],
+    "example": {
+      "label": "Inspect this source cell",
+      "coord": [
+        185,
+        4,
+        27
+      ],
+      "note": "Exact source coordinate, not proof of room ownership or creator intent."
+    }
+  },
+  "19": {
+    "name": "dungeons 3.",
+    "theme": "A duplicate grid with independent metadata",
+    "observed": "The decoded voxel array matches d3 actually; their full files or metadata may still differ.",
+    "interpretation": "Its decoded voxel array matches d3 actually; metadata and original files are not established identical.",
+    "steps": [
+      "Compare its visible masses and openings with d3 actually.",
+      "Use one room as a prototype for scale and transitions.",
+      "Verify saved text and functionality separately rather than assuming the files are fully identical."
+    ],
+    "reference": "Treat as a related reference instead of counting the same block layout as independent evidence.",
+    "pairs": [
+      {
+        "materials": [
+          "Super Compressed Messy Stone",
+          "Gray Chalk Bricks"
+        ],
+        "face_contacts": 1904,
+        "vertical_contacts": 821
+      },
+      {
+        "materials": [
+          "Engraved Andesite",
+          "Super Compressed Messy Stone"
+        ],
+        "face_contacts": 1278,
+        "vertical_contacts": 173
+      },
+      {
+        "materials": [
+          "Black Wool",
+          "Glass"
+        ],
+        "face_contacts": 808,
+        "vertical_contacts": 97
+      },
+      {
+        "materials": [
+          "Cedar Wood Planks",
+          "Super Compressed Messy Stone"
+        ],
+        "face_contacts": 669,
+        "vertical_contacts": 46
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        35,
+        33,
+        49
+      ],
+      "note": "This saved Super Compressed Messy Stone cell is adjacent in the grid to Gray Chalk Bricks. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "20": {
+    "name": "fountain",
+    "theme": "A prop composed in vertical layers",
+    "observed": "The preview shows a compact vertically organized fountain with a wide base and rising center.",
+    "interpretation": "The wide base, narrower transitions and rising center produce a readable silhouette even at small scale.",
+    "steps": [
+      "Mark the footprint and central axis.",
+      "Build a wide basin and tiered central form.",
+      "Add water and details, checking their actual game rendering."
+    ],
+    "reference": "Build a prop\u2019s silhouette in layers: base, intermediate transition and focal center. Water/glass rendering still differs from Bloxd.",
+    "pairs": [
+      {
+        "materials": [
+          "Stone Bricks",
+          "Stone Bricks Slab"
+        ],
+        "face_contacts": 192,
+        "vertical_contacts": 69
+      },
+      {
+        "materials": [
+          "Stone",
+          "Stone Slab"
+        ],
+        "face_contacts": 84,
+        "vertical_contacts": 31
+      },
+      {
+        "materials": [
+          "Stone",
+          "Stone Bricks"
+        ],
+        "face_contacts": 68,
+        "vertical_contacts": 18
+      },
+      {
+        "materials": [
+          "Water",
+          "Stone Bricks"
+        ],
+        "face_contacts": 60,
+        "vertical_contacts": 5
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        35,
+        6,
+        35
+      ],
+      "note": "This saved Stone Bricks cell is adjacent in the grid to Stone Bricks Slab|meta|rot2|side. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "21": {
+    "name": "hallway",
+    "theme": "A long circulation space",
+    "observed": "The preview shows an elongated built mass adjacent to a greener or more open section; metadata includes trade-room and navigation labels.",
+    "interpretation": "An elongated structure and greener zone are visible; saved text refers to trade and navigation, but exact connections are not proven.",
+    "steps": [
+      "Block out a long route with destination and turning points.",
+      "Repeat structural bays, then vary places that need emphasis.",
+      "Test player movement, interaction locations and sightlines."
+    ],
+    "reference": "A corridor can serve circulation, narrative and interaction at once. Do not infer exact connectivity from one overview.",
+    "pairs": [
+      {
+        "materials": [
+          "Pine Wood Planks",
+          "Brown Planks"
+        ],
+        "face_contacts": 2082,
+        "vertical_contacts": 12
+      },
+      {
+        "materials": [
+          "Pine Log",
+          "Gray Chalk Bricks"
+        ],
+        "face_contacts": 1813,
+        "vertical_contacts": 177
+      },
+      {
+        "materials": [
+          "Pine Wood Planks",
+          "Gray Chalk Bricks"
+        ],
+        "face_contacts": 1756,
+        "vertical_contacts": 656
+      },
+      {
+        "materials": [
+          "Gray Chalk Bricks",
+          "Gray Chalk Bricks Slab"
+        ],
+        "face_contacts": 1385,
+        "vertical_contacts": 669
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        77,
+        27,
+        47
+      ],
+      "note": "This saved Pine Wood Planks cell is adjacent in the grid to Brown Planks. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "22": {
+    "name": "ice race 1st part v2",
+    "theme": "A course judged at player scale",
+    "observed": "This is a very long selection whose overview shows relatively small, separated elements at this zoom.",
+    "interpretation": "The overview is too distant to assess jumps or route readability. The file is explicitly a first part.",
+    "steps": [
+      "Inspect one platform sequence close up.",
+      "Prototype checkpoints and transitions with actual movement constraints.",
+      "Play-test momentum, visibility and recovery in Bloxd."
+    ],
+    "reference": "Judge platform spacing and player-readable checkpoints at actual player scale, not just the bounding box. Live movement and collision are not tested.",
+    "pairs": [
+      {
+        "materials": [
+          "White Wool",
+          "Red Wool"
+        ],
+        "face_contacts": 608,
+        "vertical_contacts": 264
+      },
+      {
+        "materials": [
+          "Ice",
+          "Ice Bricks"
+        ],
+        "face_contacts": 554,
+        "vertical_contacts": 34
+      },
+      {
+        "materials": [
+          "Barkless Pine Log",
+          "Pine Slab"
+        ],
+        "face_contacts": 231,
+        "vertical_contacts": 95
+      },
+      {
+        "materials": [
+          "Pine Wood Planks",
+          "Pine Slab"
+        ],
+        "face_contacts": 215,
+        "vertical_contacts": 46
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        56,
+        32,
+        74
+      ],
+      "note": "This saved White Wool cell is adjacent in the grid to Red Wool. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "23": {
+    "name": "k1 also",
+    "theme": "K1 \u00b7 stripes built from different block shapes",
+    "observed": "At Z187\u2013195, nine red/white stripes align across bed states (X211\u2013212/Y48), concrete slabs (X213\u2013214/Y48), carpets (X215\u2013216/Y48) and side banners (X217/Y47). A focused view places this projection against a larger building.",
+    "interpretation": "The same color rhythm continues through several block families and height courses. These bed states are part of a canopy-like assembly, not evidence of bedrooms. Actual geometry and carpet rendering need an in-game check.",
+    "steps": [
+      "Use the height cut to expose the surrounding level.",
+      "Inspect the example cell and its six neighbors, then trace the stack horizontally and vertically.",
+      "Rebuild the principle with a different layout; verify actual models and clearances in game."
+    ],
+    "reference": "Use a strong vertical focal building, lower support structures and a perimeter/landscape to create hierarchy. Registry counts and appearance can be affected by the pack and approximation.",
+    "pairs": [
+      {
+        "materials": [
+          "Lime Baked Clay",
+          "Green Concrete"
+        ],
+        "face_contacts": 11578,
+        "vertical_contacts": 2870
+      },
+      {
+        "materials": [
+          "Green Wool",
+          "Lime Baked Clay"
+        ],
+        "face_contacts": 11449,
+        "vertical_contacts": 2864
+      },
+      {
+        "materials": [
+          "Lime Baked Clay",
+          "Green Planks"
+        ],
+        "face_contacts": 11298,
+        "vertical_contacts": 2794
+      },
+      {
+        "materials": [
+          "Diorite Bricks",
+          "Diorite Bricks Slab"
+        ],
+        "face_contacts": 11207,
+        "vertical_contacts": 3233
+      }
+    ],
+    "example": {
+      "label": "Inspect a striped bed state",
+      "coord": [
+        211,
+        48,
+        189
+      ],
+      "note": "A red bed state lies in a row alternating with white bed states; inspect adjacent Z cells and compare X213\u2013216 for the corresponding slabs and carpets."
+    }
+  },
+  "24": {
+    "name": "k11",
+    "theme": "K11 \u00b7 a layered cooking cluster",
+    "observed": "At (182,55\u201359,181): pine planks, a rotated furnace, chopping board, closed pine trapdoor, then dangling rope. At the furnace height, a worktop and auto crafter occupy its \u2212Z and +Z neighbors. An aligned Tavern column has the same numeric states.",
+    "interpretation": "This is one layered cluster, not a proven single appliance or room. The surrounding 13 \u00d7 9 \u00d7 13 region is only partly identical to Tavern; inspect the higher structure and openings before drawing conclusions.",
+    "steps": [
+      "Use the height cut to expose the surrounding level.",
+      "Inspect the example cell and its six neighbors, then trace the stack horizontally and vertically.",
+      "Rebuild the principle with a different layout; verify actual models and clearances in game."
+    ],
+    "reference": "When studying a larger snapshot, separate buried terrain from authored facades. The source includes large quantities of Stone, which can dominate automatic counts.",
+    "pairs": [
+      {
+        "materials": [
+          "Lime Baked Clay",
+          "Green Planks"
+        ],
+        "face_contacts": 17192,
+        "vertical_contacts": 4239
+      },
+      {
+        "materials": [
+          "Lime Baked Clay",
+          "Green Concrete"
+        ],
+        "face_contacts": 16918,
+        "vertical_contacts": 4158
+      },
+      {
+        "materials": [
+          "Green Wool",
+          "Lime Baked Clay"
+        ],
+        "face_contacts": 16797,
+        "vertical_contacts": 4186
+      },
+      {
+        "materials": [
+          "Green Concrete",
+          "Green Planks"
+        ],
+        "face_contacts": 15303,
+        "vertical_contacts": 3922
+      }
+    ],
+    "example": {
+      "label": "Inspect the furnace stack",
+      "coord": [
+        182,
+        56,
+        181
+      ],
+      "note": "Inspect source (182,56,181): furnace, with a chopping board above; check six neighbors and height cut. Actual models and room boundaries are unverified."
+    }
+  },
+  "25": {
+    "name": "k22",
+    "theme": "K22 \u00b7 fixtures across several elevations",
+    "observed": "In the X32\u201347, Z48\u201355 region, furnace states occur around Y24, potion tables around Y26 and bookshelves at Y29. Nearby crates and carpets occur at different heights.",
+    "interpretation": "This is a dense multi-height lead, not proof that every block belongs to one room. Trace walls and openings before converting this cluster into a plan.",
+    "steps": [
+      "Use the height cut to expose the surrounding level.",
+      "Inspect the example cell and its six neighbors, then trace the stack horizontally and vertically.",
+      "Rebuild the principle with a different layout; verify actual models and clearances in game."
+    ],
+    "reference": "Contrast low irregular terrain with a narrow tall landmark; check how silhouettes read from more than one angle.",
+    "pairs": [
+      {
+        "materials": [
+          "Sand",
+          "Water"
+        ],
+        "face_contacts": 618,
+        "vertical_contacts": 307
+      },
+      {
+        "materials": [
+          "Baked Clay",
+          "Red Baked Clay"
+        ],
+        "face_contacts": 259,
+        "vertical_contacts": 145
+      },
+      {
+        "materials": [
+          "Red Baked Clay",
+          "Dark Red Stone"
+        ],
+        "face_contacts": 252,
+        "vertical_contacts": 131
+      },
+      {
+        "materials": [
+          "Overgrown Grass Block",
+          "Overgrown Pine Grass Block"
+        ],
+        "face_contacts": 218,
+        "vertical_contacts": 2
+      }
+    ],
+    "example": {
+      "label": "Inspect a furnace state",
+      "coord": [
+        36,
+        24,
+        51
+      ],
+      "note": "Exact source coordinate, not proof of room ownership or creator intent."
+    }
+  },
+  "26": {
+    "name": "mansion",
+    "theme": "One dominant dome, many connected volumes",
+    "observed": "The overview shows a large domed central mass, projecting round volumes and smaller steep-roofed towers; a mid-height cut reveals several connected circular and rectangular zones.",
+    "interpretation": "The major dome, smaller curved masses and steep accents form a hierarchy. Framing and infill reinforce those forms.",
+    "steps": [
+      "Sketch the primary dome and neighboring circular/rectangular volumes.",
+      "Resolve how the curved masses join before adding detailed trim.",
+      "Carry the structural language through windows, interiors and roof edges."
+    ],
+    "reference": "Use a primary dome for hierarchy, then repeat and vary curved sub-masses. Pair framing, infill and cutouts so detail supports the overall silhouette. The decoded material pairs include Barkless Pine Log/Pine Slab and Smooth Diorite/Diorite Bricks.",
+    "pairs": [
+      {
+        "materials": [
+          "Barkless Pine Log",
+          "Pine Slab"
+        ],
+        "face_contacts": 3703,
+        "vertical_contacts": 1273
+      },
+      {
+        "materials": [
+          "Pine Wood Planks",
+          "Pine Slab"
+        ],
+        "face_contacts": 3201,
+        "vertical_contacts": 1179
+      },
+      {
+        "materials": [
+          "Pine Wood Planks",
+          "Barkless Pine Log"
+        ],
+        "face_contacts": 2275,
+        "vertical_contacts": 709
+      },
+      {
+        "materials": [
+          "Workbench",
+          "Mailbox"
+        ],
+        "face_contacts": 2175,
+        "vertical_contacts": 0
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        37,
+        11,
+        25
+      ],
+      "note": "This saved Pine Slab|meta|rot3|side cell is adjacent in the grid to Barkless Pine Log. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "27": {
+    "name": "spawn dungeons 2",
+    "theme": "A surface can conceal lower spaces",
+    "observed": "The current overview is dominated by a broad gray cross-shaped upper surface, which can hide content underneath.",
+    "interpretation": "The overview is dominated by a gray cross-shaped surface; a height cut is needed before interpreting what lies below.",
+    "steps": [
+      "Use the height cut to expose lower levels.",
+      "Map possible rooms and connectors without assuming they are walkable.",
+      "Test scale and movement before adding decoration."
+    ],
+    "reference": "Use height cuts before deciding that an apparently plain mass has no interior detail; some hidden models and metadata remain unrendered.",
+    "pairs": [
+      {
+        "materials": [
+          "Stone",
+          "Smooth Stone"
+        ],
+        "face_contacts": 6063,
+        "vertical_contacts": 1754
+      },
+      {
+        "materials": [
+          "Messy Stone",
+          "Smooth Stone"
+        ],
+        "face_contacts": 5869,
+        "vertical_contacts": 1753
+      },
+      {
+        "materials": [
+          "Stone",
+          "Messy Stone"
+        ],
+        "face_contacts": 5813,
+        "vertical_contacts": 1643
+      },
+      {
+        "materials": [
+          "Smooth Stone",
+          "Stone Bricks"
+        ],
+        "face_contacts": 4861,
+        "vertical_contacts": 1864
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        65,
+        52,
+        43
+      ],
+      "note": "This saved Smooth Stone cell is adjacent in the grid to Stone. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "28": {
+    "name": "spawn+enchant+crate",
+    "theme": "A central hub with distinct destinations",
+    "observed": "The preview and cut show a circular-walled green area, several distinct focal features, branching paths and a contrasting attached exterior area.",
+    "interpretation": "A circular green area, routes and distinct features create possible orientation cues; interaction labels do not prove functionality.",
+    "steps": [
+      "Plan an arrival point and several visually distinct destinations.",
+      "Use paths, boundaries and landmarks to clarify their relationship.",
+      "Check wayfinding and interactions in the actual world."
+    ],
+    "reference": "Make a hub readable through a central orientation point, distinct destinations and paths. Metadata mentions exchange and crate interactions, but it is not a gameplay test.",
+    "pairs": [
+      {
+        "materials": [
+          "Stone",
+          "Messy Stone"
+        ],
+        "face_contacts": 1320,
+        "vertical_contacts": 662
+      },
+      {
+        "materials": [
+          "Stone",
+          "Andesite"
+        ],
+        "face_contacts": 1236,
+        "vertical_contacts": 621
+      },
+      {
+        "materials": [
+          "Messy Stone",
+          "Andesite"
+        ],
+        "face_contacts": 656,
+        "vertical_contacts": 366
+      },
+      {
+        "materials": [
+          "Green Wool",
+          "Plum Leaves"
+        ],
+        "face_contacts": 591,
+        "vertical_contacts": 186
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        49,
+        33,
+        108
+      ],
+      "note": "This saved Messy Stone cell is adjacent in the grid to Stone. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "29": {
+    "name": "statue",
+    "theme": "Readable sculpture at small scale",
+    "observed": "The overview shows a compact upright humanoid-like silhouette built from a narrow stone family.",
+    "interpretation": "A compact upright figure relies on outline, proportion and controlled depth rather than a wide palette.",
+    "steps": [
+      "Block out head, torso, arms and legs as large masses.",
+      "Inspect the silhouette from front and side.",
+      "Refine depth and material variation without obscuring the figure."
+    ],
+    "reference": "For sculpture, prioritize readable outline, head/torso/limb proportions and a few controlled depth changes before adding texture.",
+    "pairs": [
+      {
+        "materials": [
+          "Smooth Stone",
+          "Smooth Stone Slab"
+        ],
+        "face_contacts": 540,
+        "vertical_contacts": 152
+      },
+      {
+        "materials": [
+          "Smooth Granite",
+          "Smooth Granite Slab"
+        ],
+        "face_contacts": 40,
+        "vertical_contacts": 4
+      },
+      {
+        "materials": [
+          "Smooth Stone",
+          "Mango Block"
+        ],
+        "face_contacts": 10,
+        "vertical_contacts": 4
+      },
+      {
+        "materials": [
+          "Stone",
+          "Smooth Stone"
+        ],
+        "face_contacts": 8,
+        "vertical_contacts": 4
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        31,
+        22,
+        21
+      ],
+      "note": "This saved Smooth Stone Slab cell is adjacent in the grid to Smooth Stone. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "30": {
+    "name": "tavern",
+    "theme": "Interlocking roofs and a detailed lower edge",
+    "observed": "The preview shows an elongated steep-roofed structure with a taller vertical accent and a tree-like element; a cut shows a long interior footprint.",
+    "interpretation": "The tavern uses a long main roof, smaller projecting forms, masonry verticals and detailed ground-level transitions. The renderer approximates some special models.",
+    "steps": [
+      "Draw the silhouette and major roof intersections from several sides.",
+      "Prototype a framed wall bay, eave and chimney using exact block states.",
+      "Fit interiors and site to the structure; verify player access and appearance."
+    ],
+    "reference": "Give a building a clear roofline and secondary vertical accent, then organize an interior around its long axis. The saved metadata includes brewery-related text, but exact interior function is not independently verified.",
+    "pairs": [
+      {
+        "materials": [
+          "Diorite",
+          "Barkless Pear Log"
+        ],
+        "face_contacts": 837,
+        "vertical_contacts": 456
+      },
+      {
+        "materials": [
+          "Pear Slab",
+          "Barkless Pear Log"
+        ],
+        "face_contacts": 394,
+        "vertical_contacts": 138
+      },
+      {
+        "materials": [
+          "Jungle Wood Planks",
+          "Barkless Pear Log"
+        ],
+        "face_contacts": 386,
+        "vertical_contacts": 147
+      },
+      {
+        "materials": [
+          "Jungle Wood Planks",
+          "Jungle Slab"
+        ],
+        "face_contacts": 360,
+        "vertical_contacts": 71
+      }
+    ],
+    "example": {
+      "label": "Inspect a neighboring-block example",
+      "coord": [
+        68,
+        11,
+        39
+      ],
+      "note": "This saved Diorite cell is adjacent in the grid to Barkless Pear Log. One cell is air-adjacent, but either may be hidden or partial; this does not establish visible contact or the creator\u2019s intention."
+    }
+  },
+  "31": {
+    "name": "twee",
+    "theme": "A tree assembled from unconventional shapes",
+    "observed": "The preview shows a small, irregular layered tree-like form with a narrow trunk.",
+    "interpretation": "The 408-cell tree includes green carpets, wool, slab states, rockets and watermelon among other IDs. Their exact in-game visual contribution is unverified.",
+    "steps": [
+      "Block out an irregular canopy and a slender trunk.",
+      "Experiment with layered partial blocks, controlled gaps and related greens.",
+      "Verify special model shapes and colors in the chosen texture pack."
+    ],
+    "reference": "At small scale, vary branch and canopy depth instead of using a perfectly filled ball; some carpet and custom-model details remain approximate.",
+    "pairs": [
+      {
+        "materials": [
+          "Green Wool",
+          "Green Concrete Slab"
+        ],
+        "face_contacts": 36,
+        "vertical_contacts": 6
+      },
+      {
+        "materials": [
+          "Rocket",
+          "Green Concrete Slab"
+        ],
+        "face_contacts": 31,
+        "vertical_contacts": 3
+      },
+      {
+        "materials": [
+          "Green Carpet",
+          "Green Concrete Slab"
+        ],
+        "face_contacts": 22,
+        "vertical_contacts": 5
+      },
+      {
+        "materials": [
+          "Green Wool",
+          "Rocket"
+        ],
+        "face_contacts": 21,
+        "vertical_contacts": 5
+      }
+    ],
+    "example": {
+      "label": "Inspect an unconventional tree block",
+      "coord": [
+        12,
+        13,
+        22
+      ],
+      "note": "A Rocket block occurs within the tree selection. The saved ID is exact; its visual role and the viewer model should be verified in-game."
+    }
+  }
+}

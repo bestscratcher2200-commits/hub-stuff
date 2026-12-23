@@ -74,45 +74,64 @@ out: number
 */
 const activeCutscenes = new Map<PlayerId, object>()
 
+// Call on player leave if this module owns the cutscene lifecycle. Timers are not cancelled.
+export function forgetCutscene(playerId: PlayerId) {
+    activeCutscenes.delete(playerId)
+}
+
 export function createCutscene(playerId: PlayerId, keyframes: CutsceneKeyframes, transition: CutsceneTransition) {
-    let pId = playerId
-    if (transition?.in < 200 || transition?.out < 200) throw new Error('transition in/out must be 200 or more')
+    const pId = playerId
+    const inMs = transition?.in ?? 200
+    const outMs = transition?.out ?? 200
+    const holdMs = transition?.hold ?? 200
+    const colour = transition?.colour || transition?.color || '#000000'
+    if (!Number.isFinite(inMs) || inMs < 200 || !Number.isFinite(outMs) || outMs < 200 || !Number.isFinite(holdMs) || holdMs < 0) {
+        throw new Error('invalid transition times')
+    }
+    if (!Array.isArray(keyframes) || keyframes.length === 0) throw new Error('at least one keyframe is required')
+    const vector = (value: unknown): value is [number, number, number] =>
+        Array.isArray(value) && value.length === 3 && value.every(Number.isFinite)
     let keyframe = []
     let lastCount = 0
     for (let frame of keyframes) {
+        if (!frame || !Number.isFinite(frame.moveTime) || frame.moveTime < 0 || !vector(frame.camPos)) throw new Error('invalid keyframe')
         if (frame.facingBlock && frame.camDir) throw new Error('keyframe cannot have a facing block and direction')
+        if ((frame.facingBlock && !vector(frame.facingBlock)) || (frame.camDir && !vector(frame.camDir))) throw new Error('invalid camera vector')
+        if (frame.fov !== undefined && !Number.isFinite(frame.fov)) throw new Error('invalid field of view')
+        lastCount += frame.moveTime
+        if (!Number.isFinite(lastCount)) throw new Error('cutscene duration is too large')
         keyframe.push({
-            timeMs: lastCount + frame.moveTime,
-            position: frame.camPos,
-            lookAt: frame.facingBlock,
-            lookDirection: frame.camDir,
+            timeMs: lastCount,
+            position: [...frame.camPos],
+            lookAt: frame.facingBlock && [...frame.facingBlock],
+            lookDirection: frame.camDir && [...frame.camDir],
             easing: frame.easing,
             fov: frame.fov
         })
-        lastCount += frame.moveTime
     }
+    const delay = lastCount + inMs + outMs
+    if (!Number.isFinite(delay)) throw new Error('cutscene duration is too large')
     const token = {}
+    const previousToken = activeCutscenes.get(pId)
     activeCutscenes.set(pId, token)
-    setTimeout(()=>{
+    try {
+      setTimeout(()=>{
         if (activeCutscenes.get(pId) !== token) return
         activeCutscenes.delete(pId)
         api.setClientOption(pId, 'gameCamera', {
             mode: 'default',
-            transition: {
-                colour: transition?.colour || transition?.color || '#000000',
-                holdMs: transition?.hold ?? 200,
-                outMs: transition?.in || 200,
-                inMs: transition?.out || 200
-            }
+            transition: { colour, holdMs, outMs: inMs, inMs: outMs }
         })
-    }, lastCount + (transition?.in || 200) + (transition?.out || 200))
+      }, delay)
+    } catch (error) {
+      // A helper may throw before or after registering the callback; invalidate the new token.
+      if (previousToken === undefined) activeCutscenes.delete(pId)
+      else activeCutscenes.set(pId, previousToken)
+      throw error
+    }
     api.setClientOption(pId, 'gameCamera', {
         mode: 'path',
-        transition: {
-            holdMs: transition?.hold ?? 200,
-            outMs: transition?.in || 200,
-            inMs: transition?.out || 200
-        },
+        transition: { holdMs, outMs: inMs, inMs: outMs },
         hideHud: true,
         letterbox: true,
         keyframes: keyframe

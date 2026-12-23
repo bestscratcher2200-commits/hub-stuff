@@ -1,0 +1,948 @@
+# Block Names - liste officielle Bloxd (racines seules).
+# Sert au build : tout bloc ecrit par le code doit figurer ici.
+# Les variantes |meta|... ne sont pas listees : elles derivent d'une racine.
+Dirt
+Messy Dirt
+Grass Block
+Sand
+Clay
+Gravel
+Snow
+Maple Log
+Pine Log
+Plum Log
+Cedar Log
+Aspen Log
+Jungle Log
+Maple Wood Planks
+Aspen Wood Planks
+Plum Wood Planks
+Jungle Wood Planks
+Pine Wood Planks
+Cedar Wood Planks
+Barkless Maple Log
+Barkless Aspen Log
+Barkless Plum Log
+Barkless Jungle Log
+Barkless Pine Log
+Barkless Cedar Log
+Stone
+Messy Stone
+Smooth Stone
+Diorite
+Smooth Diorite
+Andesite
+Smooth Andesite
+Granite
+Smooth Granite
+Sandstone
+Yellowstone
+Coal Ore
+Iron Ore
+Gold Ore
+Lapis Lazuli Ore
+Emerald Ore
+Diamond Ore
+Block of Coal
+Block of Iron
+Block of Gold
+Block of Lapis Lazuli
+Block of Emerald
+White Wool
+Orange Wool
+Magenta Wool
+Light Blue Wool
+Yellow Wool
+Lime Wool
+Pink Wool
+Gray Wool
+Light Gray Wool
+Cyan Wool
+Purple Wool
+Blue Wool
+Brown Wool
+Green Wool
+Red Wool
+Black Wool
+Baked Clay
+White Baked Clay
+Orange Baked Clay
+Magenta Baked Clay
+Light Blue Baked Clay
+Yellow Baked Clay
+Lime Baked Clay
+Pink Baked Clay
+Gray Baked Clay
+Light Gray Baked Clay
+Cyan Baked Clay
+Purple Baked Clay
+Blue Baked Clay
+Brown Baked Clay
+Green Baked Clay
+Red Baked Clay
+Black Baked Clay
+Gray Concrete
+Light Gray Concrete
+Black Concrete
+Blue Concrete
+Brown Concrete
+Cyan Concrete
+Light Blue Concrete
+Lime Concrete
+Magenta Concrete
+Orange Concrete
+Pink Concrete
+Purple Concrete
+Red Concrete
+White Concrete
+Green Concrete
+Yellow Concrete
+Pine Leaves
+Aspen Leaves
+Maple Leaves
+Jungle Leaves
+Watermelon
+Glass
+Black Glass
+Blue Glass
+Brown Glass
+Cyan Glass
+Gray Glass
+Light Gray Glass
+Green Glass
+Light Blue Glass
+Lime Glass
+Magenta Glass
+Orange Glass
+Pink Glass
+Purple Glass
+Red Glass
+White Glass
+Yellow Glass
+Dim Lamp On
+Dim Lamp Off
+Water
+Invisible Solid
+Bricks
+Stone Bricks
+Dark Red Brick
+Dark Red Stone
+Block of Quartz
+Chiseled Block of Quartz
+Engraved Stone
+Mossy Stone Bricks
+Cracked Stone Bricks
+Smooth Sandstone
+Engraved Sandstone
+Ice
+Obsidian
+Hay Bale
+Sponge
+Beacon
+Golden Decoration
+Moonstone Explosive
+Bedrock
+Smooth Double Stone Slab
+Cactus
+Grass
+Dandelion
+Poppy
+Red Tulip
+Pink Tulip
+White Tulip
+Orange Tulip
+Daisy
+Bluebell
+Forget-me-not
+Allium
+Azure Bluet
+Lily of the Valley
+Shadow Rose
+Furnace
+Workbench
+Block of Diamond
+Maple Door
+_Maple Door Top
+Maple Trapdoor
+Aspen Sapling
+Maple Sapling
+Jungle Sapling
+Plum Sapling
+Pine Sapling
+Cedar Sapling
+Chest
+Protector
+Fat Cactus
+Dry Fat Cactus
+Maple Ladder
+Vines
+Iron Ladder
+White Planks
+Orange Planks
+Magenta Planks
+Light Blue Planks
+Yellow Planks
+Lime Planks
+Pink Planks
+Gray Planks
+Light Gray Planks
+Cyan Planks
+Purple Planks
+Blue Planks
+Brown Planks
+Green Planks
+Red Planks
+Black Planks
+Artisan Bench
+White Ceramic
+Orange Ceramic
+Magenta Ceramic
+Light Blue Ceramic
+Yellow Ceramic
+Lime Ceramic
+Pink Ceramic
+Gray Ceramic
+Light Gray Ceramic
+Cyan Ceramic
+Purple Ceramic
+Blue Ceramic
+Brown Ceramic
+Green Ceramic
+Red Ceramic
+Black Ceramic
+Wheat Seeds
+Wheat_stage1
+Wheat_stage2
+Wheat_stage3
+Wheat_stage4
+Wheat_stage5
+Wheat
+Tilled Soil
+Bread Block
+ReservedBread BlockRotation1
+ReservedBread BlockRotation2
+ReservedBread BlockRotation3
+Mossy Messy Stone
+White Bed
+_White Bed Head
+Orange Bed
+_Orange Bed Head
+Magenta Bed
+_Magenta Bed Head
+Light Blue Bed
+_Light Blue Bed Head
+Yellow Bed
+_Yellow Bed Head
+Lime Bed
+_Lime Bed Head
+Pink Bed
+_Pink Bed Head
+Gray Bed
+_Gray Bed Head
+Light Gray Bed
+_Light Gray Bed Head
+Cyan Bed
+_Cyan Bed Head
+Purple Bed
+_Purple Bed Head
+Blue Bed
+_Blue Bed Head
+Brown Bed
+_Brown Bed Head
+Green Bed
+_Green Bed Head
+Red Bed
+_Red Bed Head
+Black Bed
+_Black Bed Head
+Apple Block
+Moonstone Ore
+Moonstone Chest
+Block of Moonstone
+Magma
+Useless Soil
+Marked Sandstone
+Red Sandstone
+Smooth Red Sandstone
+Engraved Red Sandstone
+Marked Red Sandstone
+Green Stone
+Green Bricks
+Dark Green Bricks
+Sandstone Bricks
+Engraved Diorite
+Diorite Bricks
+Engraved Andesite
+Andesite Bricks
+Engraved Granite
+Granite Bricks
+Ice Bricks
+Placeholder Packed Ice
+Placeholder Blue Ice
+Plum Leaves
+Cedar Leaves
+Palm Leaves
+Palm Log
+Palm Wood Planks
+Palm Sapling
+Pine Door
+_Pine Door Top
+Plum Door
+_Plum Door Top
+Cedar Door
+_Cedar Door Top
+Aspen Door
+_Aspen Door Top
+Jungle Door
+_Jungle Door Top
+Palm Door
+_Palm Door Top
+Pine Trapdoor
+Plum Trapdoor
+Cedar Trapdoor
+Aspen Trapdoor
+Jungle Trapdoor
+Palm Trapdoor
+Red Sand
+Red Sandstone Bricks
+Rocky Dirt
+Autumn Maple Leaves
+Fallen Maple Leaves
+Maple Slab
+Pine Slab
+Plum Slab
+Cedar Slab
+Aspen Slab
+Jungle Slab
+Palm Slab
+Dirt Slab
+Grass Slab
+Messy Stone Slab
+Stone Slab
+Smooth Stone Slab
+Engraved Stone Slab
+Stone Bricks Slab
+Mossy Stone Slab
+Mossy Stone Bricks Slab
+Andesite Slab
+Smooth Andesite Slab
+Engraved Andesite Slab
+Andesite Bricks Slab
+Diorite Slab
+Smooth Diorite Slab
+Engraved Diorite Slab
+Diorite Bricks Slab
+Granite Slab
+Smooth Granite Slab
+Engraved Granite Slab
+Granite Bricks Slab
+Sandstone Slab
+Smooth Sandstone Slab
+Engraved Sandstone Slab
+Marked Sandstone Slab
+Sandstone Bricks Slab
+Red Sandstone Slab
+Smooth Red Sandstone Slab
+Engraved Red Sandstone Slab
+Marked Red Sandstone Slab
+Red Sandstone Bricks Slab
+Bricks Slab
+Ice Bricks Slab
+Plum Block
+Coconut Block
+Pear Log
+Pear Wood Planks
+Pear Leaves
+Pear Door
+_Pear Door Top
+Pear Trapdoor
+Pear Sapling
+Pear Slab
+Pear Block
+Compressed Messy Stone
+Extra Compressed Messy Stone
+Super Compressed Messy Stone
+Hyper Compressed Messy Stone
+Ultra Compressed Messy Stone
+Mega Compressed Messy Stone
+Board
+Net
+Cobweb
+Brown Mushroom Block
+Red Mushroom Block
+Mushroom Stem
+Fireball Block
+Iceball Block
+Watermelon Seeds
+Attached Watermelon Stem
+Pumpkin Seeds
+Attached Pumpkin Stem
+Pumpkin
+Carved Pumpkin
+Jack o'Lantern
+Melon Seeds
+Attached Melon Stem
+Melon
+Iron Watermelon
+Patterned Black Glass
+Patterned Blue Glass
+Patterned Brown Glass
+Patterned Cyan Glass
+Patterned Gray Glass
+Patterned Light Gray Glass
+Patterned Green Glass
+Patterned Light Blue Glass
+Patterned Lime Glass
+Patterned Magenta Glass
+Patterned Orange Glass
+Patterned Pink Glass
+Patterned Purple Glass
+Patterned Red Glass
+Patterned White Glass
+Patterned Yellow Glass
+Potion Table
+Pine Ladder
+Plum Ladder
+Cedar Ladder
+Aspen Ladder
+Jungle Ladder
+Palm Ladder
+Pear Ladder
+Black Carpet
+Blue Carpet
+Brown Carpet
+Cyan Carpet
+Gray Carpet
+Light Gray Carpet
+Green Carpet
+Light Blue Carpet
+Lime Carpet
+Magenta Carpet
+Orange Carpet
+Pink Carpet
+Purple Carpet
+Red Carpet
+White Carpet
+Yellow Carpet
+Bookshelf
+Empty Bookshelf
+Mailbox
+Rice
+Rice_stage1
+Rice_stage2
+Rice_stage3
+Rice_stage4
+Rice_stage5
+Cranberries
+Cranberries_stage1
+Cranberries_stage2
+Red Mushroom
+Brown Mushroom
+Cotton Seeds
+Cotton_stage1
+Cotton_stage2
+Cotton_stage3
+Tribe Protector
+Tall Grass
+Faction Protector
+Barkless Palm Log
+Barkless Pear Log
+Mystery Block
+Rocket
+Super Rocket
+Green Concrete Slab
+Gray Concrete Slab
+Cyan Concrete Slab
+Brown Concrete Slab
+Blue Concrete Slab
+Black Concrete Slab
+Grenade
+Cherry Log
+Barkless Cherry Log
+Cherry Wood Planks
+Cherry Leaves
+Fallen Cherry Leaves
+Cherry Door
+_Cherry Door Top
+Cherry Trapdoor
+Cherry Sapling
+Cherry Slab
+Cherry Ladder
+Cherry Block
+Bouncy Bomb Block
+Obby Rocket
+Wood Spikes
+Stone Spikes
+Iron Spikes
+Gold Spikes
+Diamond Spikes
+Kill Spikes
+Corn Block
+Corn Seeds
+Corn Seeds_stage1
+Corn Plant_stage1
+Corn Plant_stage2
+Corn Plant_stage3
+Corn Plant_stage4
+Corn Plant_stage5
+Corn Plant
+Loot Chest
+Melting Ice
+Bone Block
+Pig Spawner Block
+Cow Spawner Block
+Sheep Spawner Block
+Cave Golem Spawner Block
+Draugr Zombie Spawner Block
+Draugr Skeleton Spawner Block
+Empty Spawner Block
+Frost Golem Spawner Block
+Frost Zombie Spawner Block
+Frost Skeleton Spawner Block
+Snowy Messy Stone
+Snowy Stone Slab
+Draugr Knight Spawner Block
+Packed Snow
+Carved Messy Stone
+Spectral Grass
+Spectral Log
+Barkless Spectral Log
+Spectral Wood Planks
+Spectral Leaves
+Spectral Door
+_Spectral Door Top
+Spectral Trapdoor
+Spectral Sapling
+Spectral Slab
+Spectral Ladder
+Wood Enchanting Table
+Stone Enchanting Table
+Iron Enchanting Table
+Gold Enchanting Table
+Diamond Enchanting Table
+Pine Grass Block
+Pine Grass Slab
+Pine Grass
+Pine Fern
+Fallen Pine Cone
+Pine Cone Block
+Wolf Spawner Block
+Bear Spawner Block
+Deer Spawner Block
+Stag Spawner Block
+Bone Antlers
+Gold Antlers
+Salvaging Table
+Chalk
+Yellow Chalk
+White Chalk
+Red Chalk
+Purple Chalk
+Pink Chalk
+Orange Chalk
+Magenta Chalk
+Lime Chalk
+Light Gray Chalk
+Light Blue Chalk
+Green Chalk
+Gray Chalk
+Cyan Chalk
+Brown Chalk
+Blue Chalk
+Black Chalk
+Leaf Bed
+_Leaf Bed Head
+Jungle Grass Block
+Jungle Grass Slab
+Jungle Tall Grass
+Catnip
+Mango Log
+Barkless Mango Log
+Mango Wood Planks
+Mango Leaves
+Mango Door
+_Mango Door Top
+Mango Trapdoor
+Mango Sapling
+Mango Slab
+Mango Ladder
+Mango Block
+Banana Block
+Banana Seeds
+Attached Banana Stem
+Dangling Rope
+Dangling Vine
+Gorilla Spawner Block
+Wildcat Spawner Block
+Fruity Maple Leaves
+Pine Cone Leaves
+Fruity Plum Leaves
+Fruity Palm Leaves
+Fruity Pear Leaves
+Fruity Cherry Leaves
+Fruity Mango Leaves
+Draugr Huntress Spawner Block
+Magma Golem Spawner Block
+Black Portal
+Blue Portal
+Brown Portal
+Cyan Portal
+Gray Portal
+Green Portal
+Grey Portal
+Light Blue Portal
+Light Gray Portal
+Lime Portal
+Magenta Portal
+Orange Portal
+Pink Portal
+Purple Portal
+Red Portal
+White Portal
+Yellow Portal
+Leather Block
+Horse Spawner Block
+Tomato Plant
+Tomato Plant_stage1
+Carrot Plant
+Carrot Plant_stage1
+Potato Plant
+Potato Plant_stage1
+Strawberry Bush
+Strawberry Bush_stage1
+Strawberry Bush_stage2
+Sugar Cane Plant
+Sugar Cane Plant_stage1
+Lettuce Plant
+Lettuce Plant_stage1
+Coffee Plant
+Coffee Plant_stage1
+Cauliflower Plant
+Cauliflower Plant_stage1
+Parsnip Plant
+Parsnip Plant_stage1
+Blueberry Bush
+Blueberry Bush_stage1
+Blueberry Bush_stage2
+Red Cabbage Plant
+Red Cabbage Plant_stage1
+Beetroot Plant
+Beetroot Plant_stage1
+Autumn Aspen Leaves
+Autumn Fern
+Iron Chest
+Crate
+Carrot Block
+Carrot Seeds
+Potato Block
+Potato Seeds
+Beetroot Block
+Beetroot Seeds
+Draugr Banner
+_Draugr Banner Flag
+Spirit Golem Spawner Block
+Spirit Wolf Spawner Block
+Spirit Bear Spawner Block
+Spirit Stag Spawner Block
+Spirit Gorilla Spawner Block
+Fertilised Soil
+Hollow Crate
+Draugr Warper Spawner Block
+Radar
+_Radar Back
+_Radar Dish
+Lucky Block
+Ultra Lucky Block
+Gold Trophy
+INTERNAL_MESH_Gold Trophy
+Frost Wraith Spawner Block
+Draugr Reaver Spawner Block
+Skull Banner
+_Skull Banner Flag
+Rainbow Banner
+_Rainbow Banner Flag
+Weapon Lucky Block
+Boiling Pot
+Chopping Board
+Frying Pan
+Hob Boiling
+Hob Frying
+Kitchen Worktop
+Slicing Board
+Wood Trophy
+Stone Trophy
+Iron Trophy
+Diamond Trophy
+Moonstone Trophy
+Bin
+Vending Machine
+_Vending Machine Top
+Torch
+Yellow Torch
+White Torch
+Red Torch
+Purple Torch
+Pink Torch
+Orange Torch
+Magenta Torch
+Lime Torch
+Light Gray Torch
+Light Blue Torch
+Green Torch
+Gray Torch
+Cyan Torch
+Brown Torch
+Blue Torch
+Black Torch
+Yellow Neon
+White Neon
+Red Neon
+Purple Neon
+Pink Neon
+Orange Neon
+Magenta Neon
+Lime Neon
+Light Gray Neon
+Light Blue Neon
+Green Neon
+Gray Neon
+Cyan Neon
+Brown Neon
+Blue Neon
+Black Neon
+Landing Pad
+Weak Jump Pad
+Jump Pad
+Strong Jump Pad
+Super Jump Pad
+Gun Lucky Block
+Ghost Chest
+Ghost Lucky Block
+Ghost Mystery Block
+Football
+Pet Lucky Block
+Glowing Mushroom
+Crystal
+Slime Trail
+Overgrown Grass Block
+Overgrown Pine Grass Block
+Overgrown Jungle Grass Block
+Smoke Block
+Pipe
+Rare Lucky Block
+Super Lucky Block
+Rare Weapon Lucky Block
+Super Weapon Lucky Block
+Building Lucky Block
+Rare Building Lucky Block
+Super Building Lucky Block
+Armour Lucky Block
+Rare Armour Lucky Block
+Super Armour Lucky Block
+Tools Lucky Block
+Rare Tools Lucky Block
+Super Tools Lucky Block
+Food Lucky Block
+Rare Food Lucky Block
+Super Food Lucky Block
+Potion Lucky Block
+Rare Potion Lucky Block
+Super Potion Lucky Block
+Block Destroyer TNT
+Toxic Waste Barrel
+Toxic Waste
+Ancient Maple Log
+Evil Lucky Block
+Tiki Terror Spawner Block
+Maple Fence
+_Pine Fence Top
+_Pine Fence
+Plum Fence
+_Plum Fence Top
+Cedar Fence
+_Cedar Fence Top
+Aspen Fence
+_Aspen Fence Top
+Jungle Fence
+_Jungle Fence Top
+Palm Fence
+_Palm Fence Top
+Pear Fence
+_Pear Fence Top
+Cherry Fence
+_Cherry Fence Top
+Spectral Fence
+_Spectral Fence Top
+Mango Fence
+_Mango Fence Top
+Noticeboard
+Standing Noticeboard
+Pure Coal Ore
+Pure Iron Ore
+Pure Gold Ore
+Pure Diamond Ore
+Pure Moonstone Ore
+Maple Fence Gate
+_Maple Fence Gate Top
+Pine Fence Gate
+_Pine Fence Gate Top
+Plum Fence Gate
+_Plum Fence Gate Top
+Cedar Fence Gate
+_Cedar Fence Gate Top
+Aspen Fence Gate
+_Aspen Fence Gate Top
+Jungle Fence Gate
+_Jungle Fence Gate Top
+Palm Fence Gate
+_Palm Fence Gate Top
+Pear Fence Gate
+_Pear Fence Gate Top
+Cherry Fence Gate
+_Cherry Fence Gate Top
+Spectral Fence Gate
+_Spectral Fence Gate Top
+Mango Fence Gate
+_Mango Fence Gate Top
+Iron Goofy Golem Spawner Block
+Gold Goofy Golem Spawner Block
+Diamond Goofy Golem Spawner Block
+Moonstone Goofy Golem Spawner Block
+Cannon
+Crystal Block
+Rope Block
+Ash
+Coal Deposit
+Iron Deposit
+Stone Deposit
+Copper Deposit
+Gold Deposit
+Homestead Core
+Drop Pad
+Copper Ore
+Burner Drill
+Crusher
+Smelter
+Generator
+Press
+Wire Mill
+Conveyor Belt
+Splitter
+Voltite Ore
+Alloy Kiln
+Electric Drill
+Assembler
+Sorting Gate
+Belt Loader
+Storage Silo
+Charge Vault
+Machine Bench
+Parts Bench
+Tool Bench
+Tree Cutter
+Voltite Deposit
+Volt Engine
+Deep Drill
+Shatter Mill
+Sky Tap
+Fast Belt
+Charging Pad
+Crystal Vat
+Starframe
+Forge Hopper
+Comet Ore
+Comet Heart
+Recycler
+Belt Lift
+Belt Drop
+Crop Harvester
+Belt Tunnel
+Pure Copper Ore
+Pure Voltite Ore
+Darkstone
+Darkstone Bricks
+Cracked Darkstone Bricks
+Molten Darkstone Bricks
+Engraved Darkstone
+Smooth Darkstone
+Scorpion Eggs Block
+Stone Generator
+Wheat Helper
+Carrot Helper
+Melon Helper
+Showcase
+Pine Item Pedestal
+Plum Item Pedestal
+Cedar Item Pedestal
+Aspen Item Pedestal
+Jungle Item Pedestal
+Palm Item Pedestal
+Pear Item Pedestal
+Cherry Item Pedestal
+Spectral Item Pedestal
+Mango Item Pedestal
+Uranium Ore
+Uranium Deposit
+Sky Spring
+Atomic Bench
+Pump
+Condenser
+Centrifuge
+Synthesizer
+Mob Farm
+Fluid Tank
+Reactor Controller
+Reactor Frame
+Reactor Casing
+Reactor Glass
+Reactor Port
+Fuel Rod
+Graphite Block
+Coolant Channel
+Reactor Slag
+Atomic Bomb
+Battery Controller
+Battery Casing
+Battery Cell
+Collider
+Laser
+Wireless Terminal
+Dense Silo
+Express Belt
+Fast Loader
+Uranium Glass
+Glow Lamp
+Isotope Comet Ore
+Isotope Comet Heart
+Fluid Pipe
+Coolant Mixer
+Coolant Pipe
+Scaffolding
+Nova Trophy
+Uranium Block
+Pure Uranium Ore
+Copper Block
+Voltite Block
+Nova Bomb
+Placed Water
+Placed Lava
+Lava
+Red Present
+Green Present
+Blue Present
+Yellow Present
+Code Block
+Toxin Ball Block
+Drop Location Block
+Checkpoint Block
+Custom Lobby Block
+Trader Shop Spawn Block
+Wizard Shop Spawn Block
+Finish Block
+Goal Block (Red)
+Goal Block (Blue)
+Obby Death Block
+Obby Absorb Block
+Obby Absorb Death Block
+Spawn Block (White)
+Lantern

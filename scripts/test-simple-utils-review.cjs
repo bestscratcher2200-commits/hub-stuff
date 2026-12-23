@@ -23,3 +23,10 @@ test('sbr chunk precheck can miss an adjacent chunk when a region crosses a 32-b
  const result=context.sbr.checkAndLoadChunks([31,0,0],[32,0,0]);
  assert.equal(result,true);assert.deepEqual(probes,[[31,0,0]]);
 });
+test('bta returns offsets from the scan origin, not absolute world coordinates',()=>{
+ const source=fencedAfter('bta.md','world code:').split('//use like this:')[0];
+ const c=vm.createContext({console,api:{isNearInterrupt:()=>false,isBlockInLoadedChunk:()=>true,getBlockId:()=>7}});vm.runInContext(source,c,{timeout:1000});
+ vm.runInContext("result=null;bta([100,10,200],[100,10,200],false,false,value=>result=value)",c);
+ for(let i=0;i<20 && !c.result;i++)c.bta.tick();
+ assert.deepEqual(JSON.parse(JSON.stringify(c.result)),[[[0,0,0],[0,0,0],7]]);
+});

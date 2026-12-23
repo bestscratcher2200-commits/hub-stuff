@@ -1,0 +1,5 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const src=fs.readFileSync('improvements/animation-editor/script.js','utf8');let part=src.slice(src.indexOf('function evaluateAnimationMath'),src.indexOf('var importAnimationCode'));let ctx=vm.createContext({Function:()=>{throw Error('dynamic compilation forbidden')}});vm.runInContext(part,ctx);
+test('arithmetic subset respects precedence, powers, signs and pi',()=>{for(const [s,v] of [['1+2*3',7],['10/2+3',8],['2**3**2',512],['-2**2',-4],['2**-2',.25],['Math.PI/2',Math.PI/2]])assert.equal(ctx.evaluateAnimationMath(s),v,s)});
+test('invalid, unbounded and non-finite expressions are rejected',()=>{for(const s of ['1/0','1+globalThis.x','2'.repeat(513),'3***2','2+'])assert.throws(()=>ctx.evaluateAnimationMath(s),undefined,s)});
+test('math substitution retains malformed expressions and does not compile code',()=>{assert.equal(ctx.evalMathThing('{"x":Math.PI/2,"y":2+3*4}'),`{"x":${Math.PI/2},"y":14}`);assert.equal(ctx.evalMathThing('{"x":1/0}'),'{"x":1/0}')});

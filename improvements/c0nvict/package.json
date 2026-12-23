@@ -1,0 +1,16 @@
+{
+  "name": "c0nvict-game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "C0NVICT — sources Bloxd.io lisibles et bundle World Code compact",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node tools/build-world-code.mjs",
+    "watch": "node tools/build-world-code.mjs --watch",
+    "check": "node tools/build-world-code.mjs --check && node --check world-code/worldcode.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

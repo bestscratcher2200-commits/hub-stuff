@@ -46,7 +46,11 @@ export class WeightedDistribution<T> {
     this.distribution = items.map(item => {
       const { weight, value } = item;
 
-      cumulativeProbability += weight / totalWeight;
+      const nextProbability = cumulativeProbability + weight / totalWeight;
+      if (nextProbability <= cumulativeProbability) {
+        throw new Error("A weight is too small to represent in the cumulative distribution");
+      }
+      cumulativeProbability = nextProbability;
 
       return { cumulativeProbability, value };
     });
@@ -54,6 +58,9 @@ export class WeightedDistribution<T> {
 
   sample(random: SeededRandom): T {
     const randomValue = random.next();
+    if (!Number.isFinite(randomValue) || randomValue < 0 || randomValue >= 1) {
+      throw new RangeError("Random value must be finite and in [0, 1)");
+    }
 
     for (const item of this.distribution) {
       if (randomValue < item.cumulativeProbability) {

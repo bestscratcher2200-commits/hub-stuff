@@ -41,12 +41,16 @@ AsyncChain = class{
 
 var timeoutQueue = []
 
-var setTimeout = (func,time,...args) => {
-  const funcRunTime = api.now() + time
+var setTimeout = (func,time=0,...args) => {
+  if (typeof func !== "function") throw new TypeError("Callback must be a function")
+  if (!Number.isFinite(time) || time < 0) throw new RangeError("Delay must be finite and nonnegative")
+  const now = api.now()
+  const funcRunTime = now + time
+  if (!Number.isFinite(now) || !Number.isFinite(funcRunTime)) throw new RangeError("Invalid clock or deadline")
   add: {
     for(let i = 0;i<timeoutQueue.length;i++){
       const {runTime} = timeoutQueue[i]
-      if(funcRunTime <= runTime){
+      if(funcRunTime < runTime){
         timeoutQueue.splice(i,0,{runTime:funcRunTime,func,interval:null,args})
         break add;
         }
@@ -56,12 +60,15 @@ var setTimeout = (func,time,...args) => {
   }
 
 var setInterval = (func,interval,...args) => {
+  if (typeof func !== "function") throw new TypeError("Callback must be a function")
   if (!Number.isFinite(interval) || interval <= 0) throw new RangeError("Interval must be finite and positive")
-  const funcRunTime = api.now() + interval
+  const now = api.now()
+  const funcRunTime = now + interval
+  if (!Number.isFinite(now) || !Number.isFinite(funcRunTime)) throw new RangeError("Invalid clock or deadline")
   add: {
     for(let i = 0;i<timeoutQueue.length;i++){
       const {runTime} = timeoutQueue[i]
-      if(funcRunTime <= runTime){
+      if(funcRunTime < runTime){
         timeoutQueue.splice(i,0,{runTime:funcRunTime,func,interval,args})
         break add;
         }
@@ -72,6 +79,7 @@ var setInterval = (func,interval,...args) => {
 
 tick = () => {
   const now = api.now()
+  if (!Number.isFinite(now)) return
   // Bound work even when callbacks enqueue more immediately due work.
   let remaining = 100
   while(remaining-- > 0){
@@ -79,9 +87,9 @@ tick = () => {
     if(timeoutQueue[0].runTime > now)break;
     const {runTime,func,interval,args} = timeoutQueue[0]
     timeoutQueue.shift()
-    if(interval != null){
-      setInterval(func,interval,...args)
-      }
-    func(...args)
+    try {
+      if(interval != null) setInterval(func,interval,...args)
+      func(...args)
+    } catch (error) { try { api.log("AsyncChain timer callback failed") } catch {} }
     }
 }

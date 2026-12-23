@@ -1,0 +1,5 @@
+# Nebula UI packs
+
+Sixteen unchanged ZIPs (eight themes, each in normal-font and pixel-font variants) copied from [the pinned Souls-equal/Shaders GitHub import](../../../github-repositories/Souls-equal/Shaders/t-packs/) at `d617b822a09fc1af562698d915ed4d34e7f12c7f`. The source repository includes the adjacent [Apache-2.0 license](LICENSE); individual asset rights and compatibility still need review. They are **UI CSS packs**, not block texture packs or Bloxdhub Workshop downloads.
+
+Static inspection found one `css/nebula.css` in each archive. The eight pixel variants textually reference `fonts.gstatic.com`; those fonts are not included and may require network access and external permissions. The eight normal variants had no `http`/`https` hostname matched by the narrow scan. This is not a complete CSS parser, security audit, or in-game rendering test. No CSS was applied and no external requests were made. See [analysis.json](analysis.json), reproduce with `python3 scripts/analyze-nebula-ui-packs.py` / `python3 scripts/test-nebula-ui-packs.py`, and compare copies using `node --test scripts/test-categorized-assets.cjs`.

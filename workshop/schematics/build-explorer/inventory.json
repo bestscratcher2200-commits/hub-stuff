@@ -1,0 +1,813 @@
+{
+  "source_sha256": "2a1ad5841c8e3ae1d5a6647d6b4becdfa632650c5d068cc1b0620bb15e2bdc56",
+  "build_count": 32,
+  "embedded_file_count": 84,
+  "grids": [
+    {
+      "id": "00",
+      "name": "ANGEL_AND_DEVIL_DEMON_SLAYER_SKY_PORTAL_SPAWN",
+      "declared_size_xyz": [
+        85,
+        71,
+        85
+      ],
+      "padded_shape_xyz": [
+        96,
+        96,
+        96
+      ],
+      "selection_position_xyz": [
+        0,
+        0,
+        0
+      ],
+      "nonzero_cells": 83512,
+      "manifest_non_air": 83512,
+      "palette_matches": true,
+      "grid_sha256": "0e04ab7dd251bae7e97b526e2cec5ab90b239b98f39007440b355a1b786fee9f",
+      "metadata_record_count_claimed": 0,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "01",
+      "name": "ANIME_INFINITY_CASTLE_part04_y192",
+      "declared_size_xyz": [
+        257,
+        64,
+        267
+      ],
+      "padded_shape_xyz": [
+        288,
+        64,
+        288
+      ],
+      "selection_position_xyz": [
+        0,
+        0,
+        0
+      ],
+      "nonzero_cells": 240062,
+      "manifest_non_air": 240062,
+      "palette_matches": true,
+      "grid_sha256": "2e1de12151001adf1bf70e01ea98dafd8489b652b5ce57432f6baeed37b1521f",
+      "metadata_record_count_claimed": 0,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "02",
+      "name": "CHRISTMASBASE_LIBRARY_DESIGNED_BY_ZAZ",
+      "declared_size_xyz": [
+        67,
+        37,
+        67
+      ],
+      "padded_shape_xyz": [
+        96,
+        64,
+        96
+      ],
+      "selection_position_xyz": [
+        0,
+        0,
+        0
+      ],
+      "nonzero_cells": 37784,
+      "manifest_non_air": 37784,
+      "palette_matches": true,
+      "grid_sha256": "0f242a04eec3516b3d5e4b1ca663e61761ddb891ad04d310068f94ad78d81c39",
+      "metadata_record_count_claimed": 0,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "03",
+      "name": "Dr3am",
+      "declared_size_xyz": [
+        228,
+        49,
+        135
+      ],
+      "padded_shape_xyz": [
+        256,
+        64,
+        192
+      ],
+      "selection_position_xyz": [
+        28,
+        8,
+        28
+      ],
+      "nonzero_cells": 75550,
+      "manifest_non_air": 75550,
+      "palette_matches": true,
+      "grid_sha256": "2954c2a7ccdad30303662542133c7a282e3340d847ca8b7bdbb476148d3f45a8",
+      "metadata_record_count_claimed": 312,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "04",
+      "name": "Golem_Hunt",
+      "declared_size_xyz": [
+        87,
+        85,
+        103
+      ],
+      "padded_shape_xyz": [
+        128,
+        96,
+        128
+      ],
+      "selection_position_xyz": [
+        20,
+        9,
+        19
+      ],
+      "nonzero_cells": 74970,
+      "manifest_non_air": 74970,
+      "palette_matches": true,
+      "grid_sha256": "4bfec79337a2509e3d6e52c780a87b84e43c9322eb1bc0c0e9dfa3e6f7a6dfe9",
+      "metadata_record_count_claimed": 180,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "05",
+      "name": "SpaceCityDone",
+      "declared_size_xyz": [
+        137,
+        65,
+        150
+      ],
+      "padded_shape_xyz": [
+        160,
+        96,
+        192
+      ],
+      "selection_position_xyz": [
+        15,
+        8,
+        23
+      ],
+      "nonzero_cells": 85101,
+      "manifest_non_air": 85101,
+      "palette_matches": true,
+      "grid_sha256": "9717ff3ca2a6f52264aaa2faeb3dd438dc644b2086987a26c58e76cb72d65854",
+      "metadata_record_count_claimed": 191,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "06",
+      "name": "TowerofTrials",
+      "declared_size_xyz": [
+        60,
+        114,
+        227
+      ],
+      "padded_shape_xyz": [
+        96,
+        128,
+        256
+      ],
+      "selection_position_xyz": [
+        31,
+        13,
+        5
+      ],
+      "nonzero_cells": 28005,
+      "manifest_non_air": 28005,
+      "palette_matches": true,
+      "grid_sha256": "52a715f0b5dc37c54e383f8846048d9c556df4320a1a89996143b3b348068854",
+      "metadata_record_count_claimed": 314,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "07",
+      "name": "bloxd.gun.schem",
+      "declared_size_xyz": [
+        92,
+        95,
+        126
+      ],
+      "padded_shape_xyz": [
+        128,
+        128,
+        160
+      ],
+      "selection_position_xyz": [
+        6,
+        9,
+        5
+      ],
+      "nonzero_cells": 20160,
+      "manifest_non_air": 20160,
+      "palette_matches": true,
+      "grid_sha256": "659dc588c3c35472b4f14876b15c83393c669a94542d99245d9d3e81b78dadd3",
+      "metadata_record_count_claimed": 262,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "08",
+      "name": "bridge",
+      "declared_size_xyz": [
+        20,
+        58,
+        92
+      ],
+      "padded_shape_xyz": [
+        64,
+        64,
+        96
+      ],
+      "selection_position_xyz": [
+        26,
+        1,
+        4
+      ],
+      "nonzero_cells": 30682,
+      "manifest_non_air": 30682,
+      "palette_matches": true,
+      "grid_sha256": "daa8b5f2d95709ea56122b56d1ceb0e181edfb9038ee4f7cf1b6bde39a19d021",
+      "metadata_record_count_claimed": 0,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "09",
+      "name": "cage",
+      "declared_size_xyz": [
+        12,
+        14,
+        26
+      ],
+      "padded_shape_xyz": [
+        64,
+        32,
+        32
+      ],
+      "selection_position_xyz": [
+        22,
+        9,
+        4
+      ],
+      "nonzero_cells": 350,
+      "manifest_non_air": 350,
+      "palette_matches": true,
+      "grid_sha256": "f1ae8c937053b9f6c5cf6888d8f986be768ecd57e405ae7e34eedb1d491bc58b",
+      "metadata_record_count_claimed": 6,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "10",
+      "name": "cave part ice v2",
+      "declared_size_xyz": [
+        83,
+        83,
+        138
+      ],
+      "padded_shape_xyz": [
+        128,
+        96,
+        192
+      ],
+      "selection_position_xyz": [
+        30,
+        6,
+        30
+      ],
+      "nonzero_cells": 26604,
+      "manifest_non_air": 26604,
+      "palette_matches": true,
+      "grid_sha256": "978e11217b7f1db384d1df6afee101d8a245836b03abe7be87c4f47b99058940",
+      "metadata_record_count_claimed": 6,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "11",
+      "name": "colour pallettes",
+      "declared_size_xyz": [
+        68,
+        1,
+        159
+      ],
+      "padded_shape_xyz": [
+        96,
+        32,
+        192
+      ],
+      "selection_position_xyz": [
+        0,
+        1,
+        5
+      ],
+      "nonzero_cells": 917,
+      "manifest_non_air": 917,
+      "palette_matches": true,
+      "grid_sha256": "b2e3879bc732668a2d9cf99156866db7c89862f29e2f0f49beeb5fac5297b583",
+      "metadata_record_count_claimed": 11,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "12",
+      "name": "d3 actually",
+      "declared_size_xyz": [
+        47,
+        41,
+        60
+      ],
+      "padded_shape_xyz": [
+        64,
+        64,
+        96
+      ],
+      "selection_position_xyz": [
+        6,
+        23,
+        24
+      ],
+      "nonzero_cells": 18935,
+      "manifest_non_air": 18935,
+      "palette_matches": true,
+      "grid_sha256": "8b16467fa5dd4f26c437a600b594b31228d0a4494d15885214c81dd8cc6bd702",
+      "metadata_record_count_claimed": 58,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "13",
+      "name": "d55",
+      "declared_size_xyz": [
+        94,
+        74,
+        80
+      ],
+      "padded_shape_xyz": [
+        128,
+        96,
+        128
+      ],
+      "selection_position_xyz": [
+        11,
+        10,
+        30
+      ],
+      "nonzero_cells": 98022,
+      "manifest_non_air": 98022,
+      "palette_matches": true,
+      "grid_sha256": "3dfe4c2c6bccd198c10d57fcc73443da4b3ad059e24a59c3633784a3ada5e61d",
+      "metadata_record_count_claimed": 1,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "14",
+      "name": "dungeon 1",
+      "declared_size_xyz": [
+        49,
+        35,
+        79
+      ],
+      "padded_shape_xyz": [
+        96,
+        64,
+        96
+      ],
+      "selection_position_xyz": [
+        31,
+        2,
+        8
+      ],
+      "nonzero_cells": 27152,
+      "manifest_non_air": 27152,
+      "palette_matches": true,
+      "grid_sha256": "b0137274815d5b4952abd0ac3ba7fa6abe959d9589ed21694d4fa4a3d60dc2c1",
+      "metadata_record_count_claimed": 359,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "15",
+      "name": "dungeon 2 (2)",
+      "declared_size_xyz": [
+        121,
+        122,
+        248
+      ],
+      "padded_shape_xyz": [
+        160,
+        160,
+        288
+      ],
+      "selection_position_xyz": [
+        11,
+        25,
+        28
+      ],
+      "nonzero_cells": 96901,
+      "manifest_non_air": 96901,
+      "palette_matches": true,
+      "grid_sha256": "c404d110662d130031d2ae96fb4bec3c4fe5aeac96b57f3652cf622c709ddb30",
+      "metadata_record_count_claimed": 1073,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "16",
+      "name": "dungeon 2",
+      "declared_size_xyz": [
+        82,
+        43,
+        114
+      ],
+      "padded_shape_xyz": [
+        128,
+        96,
+        128
+      ],
+      "selection_position_xyz": [
+        22,
+        23,
+        11
+      ],
+      "nonzero_cells": 36025,
+      "manifest_non_air": 36025,
+      "palette_matches": true,
+      "grid_sha256": "2f73ea0c1466dedf3f3a8ee3f5efc0edb3e1d0afa87f1989e4320e31c5b5b052",
+      "metadata_record_count_claimed": 69,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "17",
+      "name": "dungeon 4",
+      "declared_size_xyz": [
+        152,
+        82,
+        98
+      ],
+      "padded_shape_xyz": [
+        192,
+        128,
+        128
+      ],
+      "selection_position_xyz": [
+        11,
+        31,
+        21
+      ],
+      "nonzero_cells": 85616,
+      "manifest_non_air": 85616,
+      "palette_matches": true,
+      "grid_sha256": "118b349e6590c5b91867e7510acea3ec5a118e5dee7cae309a4de232e0147564",
+      "metadata_record_count_claimed": 189,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "18",
+      "name": "dungeon defence",
+      "declared_size_xyz": [
+        208,
+        57,
+        159
+      ],
+      "padded_shape_xyz": [
+        224,
+        64,
+        192
+      ],
+      "selection_position_xyz": [
+        9,
+        2,
+        7
+      ],
+      "nonzero_cells": 133350,
+      "manifest_non_air": 133350,
+      "palette_matches": true,
+      "grid_sha256": "cf37ffb002efa9b12beb0c71fd0923e449dd49d396d0663cb8199f57b66f7859",
+      "metadata_record_count_claimed": 111,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "19",
+      "name": "dungeons 3.",
+      "declared_size_xyz": [
+        47,
+        41,
+        60
+      ],
+      "padded_shape_xyz": [
+        64,
+        64,
+        96
+      ],
+      "selection_position_xyz": [
+        6,
+        23,
+        24
+      ],
+      "nonzero_cells": 18935,
+      "manifest_non_air": 18935,
+      "palette_matches": true,
+      "grid_sha256": "8b16467fa5dd4f26c437a600b594b31228d0a4494d15885214c81dd8cc6bd702",
+      "metadata_record_count_claimed": 58,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "20",
+      "name": "fountain",
+      "declared_size_xyz": [
+        17,
+        25,
+        16
+      ],
+      "padded_shape_xyz": [
+        64,
+        32,
+        64
+      ],
+      "selection_position_xyz": [
+        27,
+        1,
+        29
+      ],
+      "nonzero_cells": 813,
+      "manifest_non_air": 813,
+      "palette_matches": true,
+      "grid_sha256": "43da8628f48d420e22d6f75f0daca6e94cd9aa18f2623c7bdd8a18b00cf55424",
+      "metadata_record_count_claimed": 0,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "21",
+      "name": "hallway",
+      "declared_size_xyz": [
+        100,
+        34,
+        52
+      ],
+      "padded_shape_xyz": [
+        128,
+        64,
+        64
+      ],
+      "selection_position_xyz": [
+        16,
+        15,
+        6
+      ],
+      "nonzero_cells": 26506,
+      "manifest_non_air": 26506,
+      "palette_matches": true,
+      "grid_sha256": "3486343ed83de41723101f9b995bc466da0e4ef0124ce3616b71af37d8e8b981",
+      "metadata_record_count_claimed": 267,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "22",
+      "name": "ice race 1st part v2",
+      "declared_size_xyz": [
+        312,
+        41,
+        107
+      ],
+      "padded_shape_xyz": [
+        320,
+        96,
+        128
+      ],
+      "selection_position_xyz": [
+        7,
+        25,
+        18
+      ],
+      "nonzero_cells": 11419,
+      "manifest_non_air": 11419,
+      "palette_matches": true,
+      "grid_sha256": "8d3633199ae41e2726bc7ea9ffe0342714149a013861d79689a7d93c84c66fd3",
+      "metadata_record_count_claimed": 2,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "23",
+      "name": "k1 also",
+      "declared_size_xyz": [
+        243,
+        91,
+        242
+      ],
+      "padded_shape_xyz": [
+        256,
+        96,
+        256
+      ],
+      "selection_position_xyz": [
+        0,
+        2,
+        1
+      ],
+      "nonzero_cells": 213573,
+      "manifest_non_air": 213573,
+      "palette_matches": true,
+      "grid_sha256": "7e48f5d8a9aad1ee6bb4f12138b47e94f856abd5a228c71363d386067ea292e2",
+      "metadata_record_count_claimed": 528,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "24",
+      "name": "k11",
+      "declared_size_xyz": [
+        181,
+        123,
+        216
+      ],
+      "padded_shape_xyz": [
+        192,
+        160,
+        256
+      ],
+      "selection_position_xyz": [
+        5,
+        27,
+        14
+      ],
+      "nonzero_cells": 1206675,
+      "manifest_non_air": 1206675,
+      "palette_matches": true,
+      "grid_sha256": "564b60b1b454ac52c84761846509aeea0fc7f77117bf19d82495b9854f481b6b",
+      "metadata_record_count_claimed": 755,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "25",
+      "name": "k22",
+      "declared_size_xyz": [
+        47,
+        83,
+        60
+      ],
+      "padded_shape_xyz": [
+        96,
+        96,
+        96
+      ],
+      "selection_position_xyz": [
+        21,
+        4,
+        11
+      ],
+      "nonzero_cells": 8176,
+      "manifest_non_air": 8176,
+      "palette_matches": true,
+      "grid_sha256": "c74f07a12966b4fbd5eabc7c7af7cbb862a184301cdfac09fd4a5ab4a5b9dcd0",
+      "metadata_record_count_claimed": 31,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "26",
+      "name": "mansion",
+      "declared_size_xyz": [
+        54,
+        74,
+        78
+      ],
+      "padded_shape_xyz": [
+        64,
+        96,
+        96
+      ],
+      "selection_position_xyz": [
+        3,
+        1,
+        10
+      ],
+      "nonzero_cells": 30020,
+      "manifest_non_air": 30020,
+      "palette_matches": true,
+      "grid_sha256": "19d5e55997e3874133ee640c87cf0f6453aa26aa559b9dda8fb5c10101edbce7",
+      "metadata_record_count_claimed": 25,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "27",
+      "name": "spawn dungeons 2",
+      "declared_size_xyz": [
+        151,
+        46,
+        108
+      ],
+      "padded_shape_xyz": [
+        160,
+        96,
+        128
+      ],
+      "selection_position_xyz": [
+        3,
+        25,
+        13
+      ],
+      "nonzero_cells": 40841,
+      "manifest_non_air": 40841,
+      "palette_matches": true,
+      "grid_sha256": "81293d5ade1a5af2a6dfcd7c11f0256fa592bb954d65f1893108b15f0665ce53",
+      "metadata_record_count_claimed": 134,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "28",
+      "name": "spawn+enchant+crate",
+      "declared_size_xyz": [
+        87,
+        57,
+        80
+      ],
+      "padded_shape_xyz": [
+        128,
+        96,
+        128
+      ],
+      "selection_position_xyz": [
+        14,
+        9,
+        29
+      ],
+      "nonzero_cells": 36228,
+      "manifest_non_air": 36228,
+      "palette_matches": true,
+      "grid_sha256": "486ec592d90537a66ab2e7260cec52dfb5b483f553e16c62e1515bf2375a718e",
+      "metadata_record_count_claimed": 203,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "29",
+      "name": "statue",
+      "declared_size_xyz": [
+        13,
+        32,
+        14
+      ],
+      "padded_shape_xyz": [
+        64,
+        64,
+        32
+      ],
+      "selection_position_xyz": [
+        25,
+        1,
+        11
+      ],
+      "nonzero_cells": 817,
+      "manifest_non_air": 817,
+      "palette_matches": true,
+      "grid_sha256": "0a5b859664665a1dbc6c6513a21999955f2718d7381f752e3f0edb3e66e5093f",
+      "metadata_record_count_claimed": 0,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "30",
+      "name": "tavern",
+      "declared_size_xyz": [
+        82,
+        67,
+        41
+      ],
+      "padded_shape_xyz": [
+        128,
+        96,
+        64
+      ],
+      "selection_position_xyz": [
+        22,
+        1,
+        18
+      ],
+      "nonzero_cells": 16597,
+      "manifest_non_air": 16597,
+      "palette_matches": true,
+      "grid_sha256": "0e5c522d9199d7c4d0fcc94e6300a02231c1bf6eecd45263fb37465fb9f85bf4",
+      "metadata_record_count_claimed": 262,
+      "extracted_metadata": {}
+    },
+    {
+      "id": "31",
+      "name": "twee",
+      "declared_size_xyz": [
+        14,
+        23,
+        16
+      ],
+      "padded_shape_xyz": [
+        32,
+        32,
+        32
+      ],
+      "selection_position_xyz": [
+        10,
+        1,
+        15
+      ],
+      "nonzero_cells": 408,
+      "manifest_non_air": 408,
+      "palette_matches": true,
+      "grid_sha256": "09577b23a85371975d776262dcaa46a77d9d7b1e156ac510941f9618c92577f1",
+      "metadata_record_count_claimed": 14,
+      "extracted_metadata": {}
+    }
+  ],
+  "identical_grid_groups": [
+    [
+      "12",
+      "19"
+    ]
+  ]
+}

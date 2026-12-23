@@ -11,7 +11,7 @@ The [account inventory](souls-equal-inventory.json) records 28 public repositori
 - **[Aura RNG](Souls-equal/aura-RNG/):** configurable aura collection with shop and visual effects, with modular code and a generated World Code bundle.
 - **[Golf Rush](Souls-equal/Golf-Rush/), [Huss Valley](Souls-equal/huss-valley/), [NO EXIT](Souls-equal/no-exit/), and [Tsunami Game](Souls-equal/Tsunami-Game/):** different game mechanics with local tests and setup guidance. Tsunami's World Code expects map-specific supporting Code Blocks; do not assume it builds a standalone map.
 - **[Block Pirate v3](Souls-equal/block-pirate_v3/), [C0NVICT](Souls-equal/C0NVICT-game/), and [Silkbound](Souls-equal/Silkbound/):** larger game sources. Silkbound's README distinguishes its working baseline from historical builds and warns that components are not automatically compatible. We have not independently validated these games in-game.
-- **[Better World Edit](Souls-equal/Better-World-Edit---Bloxd.io/) and [BloxdBlock](Souls-equal/BloxdBlock/):** world-edit tools and a visual Bloxd code editor. World editing can overwrite builds: use a disposable backup world and review permissions.
+- **[Better World Edit](Souls-equal/Better-World-Edit---Bloxd.io/) and [BloxdBlock](Souls-equal/BloxdBlock/):** world-edit tools and a visual Bloxd code editor. World editing can overwrite builds: use a disposable backup world and review permissions. A [partial BloxdBlock variant](../improvements/bloxd-block/README.md) protects selected malformed-save cases and stores backpack entries; browser storage and other editor behavior are not fully audited. A [partial Better World Edit variant](../improvements/better-world-edit/README.md) guards owner/shop handling and disables destructive tool grants by default; editing remains dangerous.
 - **[Shaders](Souls-equal/Shaders/):** source for a file-share site and multiple shader archives. Six archives are also indexed by category in [shader-packs](../shader-packs/Souls-equal/). Its UI pack archives are not assumed to be texture packs. The site itself distinguishes illustration from in-game visuals.
 - **[37 Silkbound MeshForge files](Souls-equal/Silkbound/assets/meshes/)** are indexed under [meshes](../meshes/). Their compatibility and asset rights have not been independently verified.
 
@@ -26,8 +26,10 @@ We ran the projects' own `*.test.js`, `*.test.cjs`, and `*.test.mjs` files with 
 | Eldoria | 57 / 57 | Local and mock-world tests |
 | Golf-Rush | 159 / 159 | Local and mock-world tests |
 | huss-valley | 78 / 78 | Local and mock-world tests |
-| no-exit | 111 / 111 | Source test file only; the separate generated-bundle runner was not executed |
+| no-exit | 111 / 111 source; 111 / 111 generated bundle | Both local suites passed in a later temporary-copy build check; no live game |
 | Tsunami-Game | 83 / 83 | Local game and demo tests |
+
+A later build consistency check copied these seven projects to temporary directories, installed their lockfile dependencies with `npm ci --ignore-scripts`, and ran `npm run check`. All seven passed their own generated-bundle checks; NO EXIT's check also ran its 111 source and 111 generated-bundle tests. These checks use the pinned project tools and dependencies, do not modify the imports, and do not verify in-game behavior. The other six projects' test totals in the table come from the earlier test run.
 
 Independently, `node --check` examined **517 imported `.js` files**. It reported two non-standalone Silkbound files: `code-blocks/chapter-1/registry.js` contains JSON-style registry data, and `world-code/world_code.template.js` has generation placeholders. These failures do not by themselves show broken executable code. HTML-embedded JavaScript, shaders, assets, gameplay and network interactions were not validated by this check. No test was run for the other six imported projects beyond this syntax/provenance check.
 

@@ -1,0 +1,166 @@
+{
+  "scope": "Bounded static ZIP/JSON/UTF-8 inventory; no extraction, WGSL compilation, execution, security audit, licensing verification or live Bloxd test.",
+  "archives": [
+    {
+      "archive": "aurora-original.zip",
+      "archiveBytes": 16789,
+      "archiveSha256": "f83f701ce164341fb41344ff0df502ff823ec1db92579101c22ed1ecdf1d91d4",
+      "entryCount": 8,
+      "uncompressedBytesRead": 48370,
+      "extensions": {
+        ".json": 1,
+        ".wgsl": 6
+      },
+      "wgslUtf8Files": 6,
+      "manifest": {
+        "apiVersion": 5,
+        "name": "Aurora",
+        "author": "K4miNoK4mi"
+      },
+      "warnings": [],
+      "entrySha256": {
+        "aurora/pack.json": "b8d2f6883986ba224503cf52944fbc5baf9f10dd808493b1c320c7ead6ecd5d6",
+        "aurora/pack.wgsl": "d2966f49a1508dbc1b040ca097529db671e2ffb8cb9ce897bbffc86b25e9eefb",
+        "aurora/settings.wgsl": "d84b594072ee79ef51584011323385e8aeb0020d814b30dd14cae5375a1bedf6",
+        "aurora/common.wgsl": "3c51225cb797b5efcf99665f1c2b2d22d4d93413d62396225f6b380b2cbd7ce5",
+        "aurora/material.wgsl": "98cfc0cfb24173f937816c6242857d61b56b1e96fabac93278a6a417e417db46",
+        "aurora/water.wgsl": "4561872c0ef762b82ec547993f68b20379dffe26f0b52ec62d7585deeb8d9b50",
+        "aurora/ids.wgsl": "201fd87773a2cd847e847c0ef90881c09b933e6a5a5d578314a15e86adf39cb5"
+      }
+    },
+    {
+      "archive": "aurora-v12.zip",
+      "archiveBytes": 17036,
+      "archiveSha256": "4592bfadf6d1662607afdcef290961796af0676f29a561e97873ec90217b2100",
+      "entryCount": 8,
+      "uncompressedBytesRead": 49110,
+      "extensions": {
+        ".json": 1,
+        ".wgsl": 6
+      },
+      "wgslUtf8Files": 6,
+      "manifest": {
+        "apiVersion": 5,
+        "name": "Aurora",
+        "author": "K4miNoK4mi"
+      },
+      "warnings": [],
+      "entrySha256": {
+        "aurora/pack.json": "b8d2f6883986ba224503cf52944fbc5baf9f10dd808493b1c320c7ead6ecd5d6",
+        "aurora/pack.wgsl": "d2966f49a1508dbc1b040ca097529db671e2ffb8cb9ce897bbffc86b25e9eefb",
+        "aurora/settings.wgsl": "d9f8eef545ee987f8b4fdf87c5bc53435e625c9e15fd60a3088fb4d0047fa014",
+        "aurora/common.wgsl": "3c51225cb797b5efcf99665f1c2b2d22d4d93413d62396225f6b380b2cbd7ce5",
+        "aurora/material.wgsl": "dd357e2f7d6adb631fdffc28ac7fee1afdb3df06e8c8d32968161aede815b619",
+        "aurora/water.wgsl": "4561872c0ef762b82ec547993f68b20379dffe26f0b52ec62d7585deeb8d9b50",
+        "aurora/ids.wgsl": "201fd87773a2cd847e847c0ef90881c09b933e6a5a5d578314a15e86adf39cb5"
+      }
+    },
+    {
+      "archive": "aurora-v9.zip",
+      "archiveBytes": 15703,
+      "archiveSha256": "b809e83196b9d5197eea8bbf5346e05a30fd677bb90c66677cc37c4146954bab",
+      "entryCount": 8,
+      "uncompressedBytesRead": 45074,
+      "extensions": {
+        ".json": 1,
+        ".wgsl": 6
+      },
+      "wgslUtf8Files": 6,
+      "manifest": {
+        "apiVersion": 5,
+        "name": "Aurora",
+        "author": "K4miNoK4mi"
+      },
+      "warnings": [],
+      "entrySha256": {
+        "aurora/pack.json": "b8d2f6883986ba224503cf52944fbc5baf9f10dd808493b1c320c7ead6ecd5d6",
+        "aurora/pack.wgsl": "d2966f49a1508dbc1b040ca097529db671e2ffb8cb9ce897bbffc86b25e9eefb",
+        "aurora/settings.wgsl": "fec6aa9b4c774c9350d987c73467f06fc1eee58d304b724671746b324659049b",
+        "aurora/common.wgsl": "17d056d6028e81b56467d57114c8e74c1d8028ec813ca63eaa406a689dafe085",
+        "aurora/material.wgsl": "7fe8d883db8a5db6c14ceba943d2d9521aa546d83c00d744db54973535a976cc",
+        "aurora/water.wgsl": "4561872c0ef762b82ec547993f68b20379dffe26f0b52ec62d7585deeb8d9b50",
+        "aurora/ids.wgsl": "201fd87773a2cd847e847c0ef90881c09b933e6a5a5d578314a15e86adf39cb5"
+      }
+    },
+    {
+      "archive": "emberfall-v5.zip",
+      "archiveBytes": 8163,
+      "archiveSha256": "7e3648cd06ed4db6653a9153ac1ff159774c960c1b9b25e1aafcf59e61a41c4e",
+      "entryCount": 6,
+      "uncompressedBytesRead": 19765,
+      "extensions": {
+        ".json": 1,
+        ".wgsl": 5
+      },
+      "wgslUtf8Files": 5,
+      "manifest": {
+        "apiVersion": 5,
+        "name": "Emberfall",
+        "author": "Arena Agent",
+        "version": "1.0.1"
+      },
+      "warnings": [],
+      "entrySha256": {
+        "pack.json": "6222ce8953f79f701cfabb40a0c678030f059933261055db4bb868790c83f035",
+        "shaders/01-config.wgsl": "5ff3da4e405da93f863c36969fa7de23a296aef4989058139448f7903d07fd25",
+        "shaders/02-common.wgsl": "43ae38d8e05caf31003da46ae69c01ead11c118358e03d448894fb7dca11ccb9",
+        "shaders/10-terrain.wgsl": "4354c429f115f3939cbb06ecf931fcb7bae680367c2f9028e603a0dcb6661b24",
+        "shaders/20-liquid.wgsl": "7ebeb71e201db3892b1d3273dd622f88ef08d2a527d569a6a247d7039dffbe8f",
+        "shaders/30-vertex.wgsl": "d801bff65a811da20201b0150614a251d12bfb3252ffd662ea4d156a040bbb65"
+      }
+    },
+    {
+      "archive": "frostbound-v5.zip",
+      "archiveBytes": 9843,
+      "archiveSha256": "f01855eed024f702ad5bd7c009a235c93f70f1d406cc984b9a396c923fd2a809",
+      "entryCount": 6,
+      "uncompressedBytesRead": 23696,
+      "extensions": {
+        ".json": 1,
+        ".wgsl": 5
+      },
+      "wgslUtf8Files": 5,
+      "manifest": {
+        "apiVersion": 5,
+        "name": "Frostbound",
+        "author": "Arena Agent",
+        "version": "1.0.1"
+      },
+      "warnings": [],
+      "entrySha256": {
+        "pack.json": "1d7e929d121a6c017e8ea6dd36a16b91a245628c87d76b78d50246a4da0944d1",
+        "shaders/01-config.wgsl": "029638af9495f3ee4ab968fdc5ff09338b2fd52ce42f1b621a74a1322afcbdcd",
+        "shaders/02-common.wgsl": "4bd0beeac90e20b16acc7da9121bceb2f92d33db32ad70ebf6aa4a79e43151be",
+        "shaders/10-surface.wgsl": "5551ed4642bf37176814f8297c86d4cb4ac776c548cf18a4c990c9a9007e3789",
+        "shaders/20-light.wgsl": "5f449bbd5f6d88e7ad6c5a0030a942928c9fbfe6df7057e5fa7c9e2a3148167a",
+        "shaders/30-liquid.wgsl": "25748a5f7c5e4cfde993d8ec4b829a1b741c3ad52d4911a81549418017fdf05c"
+      }
+    },
+    {
+      "archive": "sunrise-v5.zip",
+      "archiveBytes": 8108,
+      "archiveSha256": "a03523df78ff8a97e585f87ce31c76c179c88eb75501dffc555735daa4172ad3",
+      "entryCount": 5,
+      "uncompressedBytesRead": 19880,
+      "extensions": {
+        ".json": 1,
+        ".wgsl": 4
+      },
+      "wgslUtf8Files": 4,
+      "manifest": {
+        "apiVersion": 5,
+        "name": "Golden Hour",
+        "author": "Arena Agent",
+        "version": "1.0.1"
+      },
+      "warnings": [],
+      "entrySha256": {
+        "pack.json": "3818679b56764a6479fb82c17f1c81b835ac5cf238c6bf133e9088254d46115b",
+        "shaders/00-common.wgsl": "169dcbb6192595e6cc89e6facd2ac24a8969e3b59905bdaec32679f77531cb8b",
+        "shaders/10-terrain.wgsl": "d114696080b744622f8d471f814272355083940bffa4635591173f81a8b15b1e",
+        "shaders/20-water.wgsl": "a3bdc4c8a0f623c3f36d9d765d457f84079349a4c70ac85480a856c1f8b08411",
+        "shaders/30-vertex.wgsl": "8dea89ff2967f5dad63684878233402dff3b7598e76d77cdc0c4aded922f1ea6"
+      }
+    }
+  ]
+}

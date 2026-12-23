@@ -1,0 +1,7 @@
+# Bloxd-NativeKit — experimental descriptor and conversion fixes
+
+This [separate derivative](src.js) of [GlitchHunterCoder/Bloxd-NativeKit](../../github-repositories/GlitchHunterCoder/Bloxd-NativeKit/) at `39c6986b034218a0bba12b07b5c3b7b887c06435` retains its [Apache-2.0 license](LICENSE); the original is unchanged.
+
+The original `convertNative(Number)` stores descriptor objects as property values, so e.g. `isFinite` is not callable. Its inherited `Object.prototype` methods also prevent its intended default conversions from being installed. This variant forwards built-in methods through the wrapped value, copies static descriptors, installs own `valueOf`/`toString` defaults, and lets primitive conversion honor user-overridden methods. Construction errors propagate rather than broadcasting potentially sensitive stack traces to all players.
+
+Run `node --test scripts/test-native-kit.cjs` for five Node VM tests of Number/String examples, editable overrides, descriptors and receiver checks. **This is not a full JavaScript intrinsic emulation.** Native internal slots, accessor properties, subclasses, cross-realm behavior, custom coercion, Array/object primitives and iterator edge cases are not fully reviewed. `autoBoxLiterals` and the upstream `literal` option are still not implemented; callable construction remains boxed. This code still assigns global `GeneratorFunction` and `Generator`, and its symbols and prototype changes may conflict with other code. No Bloxd runtime testing was performed.

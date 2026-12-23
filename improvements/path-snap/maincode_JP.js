@@ -4,8 +4,14 @@ tick=()=>{S.d[!S.t[S.c]];S.c++;}
 const pathState = new Map(); //playerId => {mode: str, controlPoints: arr, selectedPoints1: arr, selectedPoints2: arr, selectedBlocks: Map};
 const previewTasks = {};
 const PARTICLE_STEP = 1 / 120;
-let startCenterPos = null;
-let endCenterPos = null;
+// Add trusted stable database IDs before enabling this destructive tool.
+const PATH_SNAP_ALLOWED_DB_IDS = [];
+function pathSnapAllowed(playerId) {
+  try {
+    const id = api.getPlayerDbId(playerId);
+    return typeof id === "string" && PATH_SNAP_ALLOWED_DB_IDS.includes(id.toLowerCase());
+  } catch { return false; }
+}
 
 //反応するツールの定義
 //真偽値を返すようにしてください!!!!
@@ -126,6 +132,7 @@ function fillSegment(p0, p1, place) {
     Math.abs(dz)
   ));
 
+  if (steps === 0) { place(...p0); return; }
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     place(
@@ -152,6 +159,11 @@ function rebuildSection(playerId, st) {
   const minY = Math.min(st.selectionPoints1[1], st.selectionPoints2[1]);
   const maxY = Math.max(st.selectionPoints1[1], st.selectionPoints2[1]);
 
+  // Bound synchronous block reads; this is not a bound on later curve writes.
+  if ((Math.floor(maxH - minH) + 1) * (Math.floor(maxY - minY) + 1) > 4096) {
+    api.sendMessage(playerId, "Selection exceeds 4096 blocks.");
+    return;
+  }
   const map = new Map();
 
   for (let h = minH; h <= maxH; h++) {
@@ -179,10 +191,11 @@ function getSnapFromBlock(x, y, z) {
 
 function applySnap(playerId, bx, by, bz, curveData) {
   const st = pathState.get(playerId);
-  if (!st || !curveData?.points) return;
+  if (!st || !Array.isArray(curveData?.points) || curveData.points.length < 2 || curveData.points.length > 128 ||
+      ![bx, by, bz].every(Number.isFinite) ||
+      !curveData.points.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))) return false;
 
   const points = curveData.points;
-  if (points.length < 2) return;
 
   const isEnd = curveData.isEnd === true;
 
@@ -196,13 +209,12 @@ function applySnap(playerId, bx, by, bz, curveData) {
   ];
 
   const len = Math.hypot(...dir) || 1;
+  if (!Number.isFinite(len)) return false;
   const n = dir.map(v => v / len);
 
   const cx = bx + 0.5;
   const cy = by + 0.5;
   const cz = bz + 0.5;
-
-  st.controlPoints.length = 0;
 
   const p0 = [cx, cy, cz];
   const p1 = [
@@ -211,6 +223,8 @@ function applySnap(playerId, bx, by, bz, curveData) {
     cz + n[2] * len,
   ];
 
+  if (![...p0, ...p1].every(Number.isFinite)) return false;
+  st.controlPoints.length = 0;
   st.controlPoints.push(p0, p1);
   st.curve = new BezierCurve(st.controlPoints);
   st.awaitingNextPoint = true;
@@ -219,6 +233,7 @@ function applySnap(playerId, bx, by, bz, curveData) {
     playerId,
     isEnd ? "終点からスナップしました" : "始点からスナップしました"
   );
+  return true;
 }
 
 class BezierCurve {
@@ -274,6 +289,7 @@ class BezierCurve {
 }
 
 onPlayerClick = (playerId, wasAltClick, x, y, z, blockName) => {
+  if (!pathSnapAllowed(playerId)) return;
   let st = pathState.get(playerId);
   if (!st) {
     st = { mode: "selection", controlPoints: [] };
@@ -291,10 +307,16 @@ onPlayerClick = (playerId, wasAltClick, x, y, z, blockName) => {
 
     const pos = [x, y, z];
     if (!st.controlPoints) st.controlPoints = [];
-    if(wasAltClick && pos.some(v => v !== undefined)){
+    if(wasAltClick && pos.every(Number.isFinite)) {
       const snap = getSnapFromBlock(x,y,z);
       if(snap !== null){
-        applySnap(playerId, x, y, z, snap);
+        if (!applySnap(playerId, x, y, z, snap)) {
+          api.sendMessage(playerId, "Invalid snap data.");
+          return;
+        }
+      }else if (st.controlPoints.length >= 128) {
+        api.sendMessage(playerId, "Control point limit reached.");
+        return;
       }else if (st.awaitingNextPoint) {
         api.sendMessage(playerId, "制御点を自動補正しました");
         st.controlPoints.push([x, y, z]);
@@ -303,7 +325,7 @@ onPlayerClick = (playerId, wasAltClick, x, y, z, blockName) => {
         st.controlPoints.push([x, y, z]);
       }
       api.sendMessage(playerId, "制御点を追加しました");
-    }else{
+    }else if (!wasAltClick) {
       st.controlPoints.pop();
       api.sendMessage(playerId, "最後の制御点を削除しました");
     }
@@ -317,13 +339,13 @@ onPlayerClick = (playerId, wasAltClick, x, y, z, blockName) => {
     api.log(st.controlPoints);
   }else if (st.mode === "selection") {
     if (!wasAltClick) {
-      if (x != null && y != null && z != null) {
+      if ([x, y, z].every(Number.isFinite)) {
         st.selectionPoints1 = [x, y, z];
         api.sendMessage(playerId, `Pos1: ${[x, y, z]}`)
         updateUI(playerId, true);
       }
     } else {
-      if (x != null && y != null && z != null) {
+      if ([x, y, z].every(Number.isFinite)) {
         st.selectionPoints2 = [x, y, z];
         api.sendMessage(playerId, `Pos2: ${[x, y, z]}`)
 
@@ -335,6 +357,7 @@ onPlayerClick = (playerId, wasAltClick, x, y, z, blockName) => {
 };
 
 playerCommand = (playerId, cmd) => {
+  if (!pathSnapAllowed(playerId) || typeof cmd !== "string") return;
   let st = pathState.get(playerId);
   if(!st){
     st = { mode: "selection", controlPoints: [] };
@@ -371,14 +394,14 @@ playerCommand = (playerId, cmd) => {
     const placed = new Set();
     const p0 = curve.getPoint(0);
 
-    startCenterPos = [
+    const startCenterPos = [
       (p0[0]),
       (p0[1]),
       (p0[2]),
     ];
 
     const p1 = curve.getPoint(1);
-    endCenterPos = [
+    const endCenterPos = [
       (p1[0]),
       (p1[1]),
       (p1[2]),

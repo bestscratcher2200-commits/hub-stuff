@@ -1,0 +1,913 @@
+{
+  "scope": "Static structure inventory only; unknown implicit groups, coordinate units, transforms, renderer behavior and native compatibility are not validated.",
+  "modelCount": 37,
+  "totalParts": 1888,
+  "modelsWithUnmatchedGroups": 16,
+  "unmatchedGroupReferences": 402,
+  "modelsWithDuplicateLabels": 6,
+  "modelsWithMalformedVectors": 0,
+  "models": [
+    {
+      "file": "BELLBEAST.meshforge.json",
+      "title": "The Bellbeast",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 3,
+      "blockCount": 0,
+      "partCount": 25,
+      "partKinds": {
+        "box": 25
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {
+        "beastLeg0L": 2,
+        "beastLeg0U": 2,
+        "beastLeg1L": 2,
+        "beastLeg1U": 2
+      },
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.08,
+        2.02
+      ],
+      "colorComponentRange": [
+        31,
+        230
+      ]
+    },
+    {
+      "file": "BELLKEEPER.meshforge.json",
+      "title": "The Bellkeeper",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 2,
+      "blockCount": 0,
+      "partCount": 44,
+      "partKinds": {
+        "box": 44
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 35
+      },
+      "duplicateLabels": {
+        "Head": 2
+      },
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.03,
+        1.0
+      ],
+      "colorComponentRange": [
+        22,
+        255
+      ]
+    },
+    {
+      "file": "BOSS_BELLBEAST.meshforge.json",
+      "title": "IV · The Bellbeast",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 1,
+      "blockCount": 0,
+      "partCount": 52,
+      "partKinds": {
+        "box": 52
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 49
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.03,
+        1.92
+      ],
+      "colorComponentRange": [
+        40,
+        232
+      ]
+    },
+    {
+      "file": "BOSS_BURSAR.meshforge.json",
+      "title": "VI · The Ash Bursar",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 3,
+      "blockCount": 0,
+      "partCount": 36,
+      "partKinds": {
+        "box": 36
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 24
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.03,
+        1.54
+      ],
+      "colorComponentRange": [
+        32,
+        255
+      ]
+    },
+    {
+      "file": "BOSS_GLASSWRIGHT.meshforge.json",
+      "title": "III · The Glasswright",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 2,
+      "blockCount": 0,
+      "partCount": 30,
+      "partKinds": {
+        "box": 30
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 22
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.04,
+        1.2
+      ],
+      "colorComponentRange": [
+        54,
+        248
+      ]
+    },
+    {
+      "file": "BOSS_SEAMER.meshforge.json",
+      "title": "I · The Brass Seamer",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 2,
+      "blockCount": 0,
+      "partCount": 43,
+      "partKinds": {
+        "box": 43
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 27
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.04,
+        1.7
+      ],
+      "colorComponentRange": [
+        42,
+        255
+      ]
+    },
+    {
+      "file": "BOSS_UNDERTOW.meshforge.json",
+      "title": "V · The Split Undertow",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 1,
+      "blockCount": 0,
+      "partCount": 27,
+      "partKinds": {
+        "box": 27
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 18
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.04,
+        1.96
+      ],
+      "colorComponentRange": [
+        40,
+        252
+      ]
+    },
+    {
+      "file": "BOSS_VEILMOTHER.meshforge.json",
+      "title": "VII · Veilmother",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 2,
+      "blockCount": 0,
+      "partCount": 34,
+      "partKinds": {
+        "box": 34
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 14
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.02,
+        1.62
+      ],
+      "colorComponentRange": [
+        22,
+        255
+      ]
+    },
+    {
+      "file": "BOSS_WIDOW.meshforge.json",
+      "title": "II · The Tether Widow",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 1,
+      "blockCount": 0,
+      "partCount": 41,
+      "partKinds": {
+        "box": 41
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 34
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.02,
+        1.9
+      ],
+      "colorComponentRange": [
+        34,
+        241
+      ]
+    },
+    {
+      "file": "BRASS_SEAMER.meshforge.json",
+      "title": "The Brass Seamer",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 3,
+      "blockCount": 0,
+      "partCount": 19,
+      "partKinds": {
+        "box": 19
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {
+        "rivet": 2
+      },
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.08,
+        1.82
+      ],
+      "colorComponentRange": [
+        43,
+        247
+      ]
+    },
+    {
+      "file": "GLASSWRIGHT.meshforge.json",
+      "title": "The Glasswright",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 3,
+      "blockCount": 0,
+      "partCount": 18,
+      "partKinds": {
+        "box": 18
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.08,
+        1.7
+      ],
+      "colorComponentRange": [
+        41,
+        236
+      ]
+    },
+    {
+      "file": "HORNET.meshforge.json",
+      "title": "Hornet",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 4,
+      "blockCount": 0,
+      "partCount": 63,
+      "partKinds": {
+        "box": 63
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.03,
+        1.02
+      ],
+      "colorComponentRange": [
+        1,
+        241
+      ]
+    },
+    {
+      "file": "HUB_FORGE.meshforge.json",
+      "title": "The Forge Smith",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 10,
+      "blockCount": 0,
+      "partCount": 105,
+      "partKinds": {
+        "box": 105
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.012,
+        0.66
+      ],
+      "colorComponentRange": [
+        12,
+        255
+      ]
+    },
+    {
+      "file": "HUB_GUIDE.meshforge.json",
+      "title": "SilkFly, the Guide",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 9,
+      "blockCount": 0,
+      "partCount": 114,
+      "partKinds": {
+        "box": 114
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.013,
+        2.1114
+      ],
+      "colorComponentRange": [
+        30,
+        252
+      ]
+    },
+    {
+      "file": "HUB_RANKS.meshforge.json",
+      "title": "The Ranks Herald",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 11,
+      "blockCount": 0,
+      "partCount": 95,
+      "partKinds": {
+        "box": 95
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.012,
+        0.88
+      ],
+      "colorComponentRange": [
+        20,
+        250
+      ]
+    },
+    {
+      "file": "HUB_SHOP.meshforge.json",
+      "title": "The Shopkeeper",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 11,
+      "blockCount": 0,
+      "partCount": 114,
+      "partKinds": {
+        "box": 114
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.012,
+        0.62
+      ],
+      "colorComponentRange": [
+        22,
+        250
+      ]
+    },
+    {
+      "file": "HUB_WARDEN.meshforge.json",
+      "title": "The Chapter Warden",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 9,
+      "blockCount": 0,
+      "partCount": 114,
+      "partKinds": {
+        "box": 114
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.012,
+        1.9478
+      ],
+      "colorComponentRange": [
+        22,
+        236
+      ]
+    },
+    {
+      "file": "IRI.meshforge.json",
+      "title": "Iri, the Namekeeper",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 2,
+      "blockCount": 0,
+      "partCount": 42,
+      "partKinds": {
+        "box": 42
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 33
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.02,
+        0.96
+      ],
+      "colorComponentRange": [
+        22,
+        224
+      ]
+    },
+    {
+      "file": "MOB_CRAWLER.meshforge.json",
+      "title": "Crawler",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 2,
+      "blockCount": 0,
+      "partCount": 24,
+      "partKinds": {
+        "box": 24
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 8
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.03,
+        0.92
+      ],
+      "colorComponentRange": [
+        50,
+        255
+      ]
+    },
+    {
+      "file": "MOB_FLYER.meshforge.json",
+      "title": "Flyer",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 1,
+      "blockCount": 0,
+      "partCount": 19,
+      "partKinds": {
+        "box": 19
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 13
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.02,
+        0.6
+      ],
+      "colorComponentRange": [
+        22,
+        255
+      ]
+    },
+    {
+      "file": "MOB_GUARD.meshforge.json",
+      "title": "Guard",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 2,
+      "blockCount": 0,
+      "partCount": 27,
+      "partKinds": {
+        "box": 27
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 18
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.04,
+        2.1
+      ],
+      "colorComponentRange": [
+        22,
+        209
+      ]
+    },
+    {
+      "file": "MOB_SPITTER.meshforge.json",
+      "title": "Spitter",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 0,
+      "blockCount": 0,
+      "partCount": 25,
+      "partKinds": {
+        "box": 25
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 25
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.03,
+        0.88
+      ],
+      "colorComponentRange": [
+        32,
+        190
+      ]
+    },
+    {
+      "file": "MOSS_GUARD.meshforge.json",
+      "title": "The Moss Guard",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 1,
+      "blockCount": 0,
+      "partCount": 61,
+      "partKinds": {
+        "box": 61
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.035,
+        1.45
+      ],
+      "colorComponentRange": [
+        23,
+        221
+      ]
+    },
+    {
+      "file": "NPC_BELFRY.meshforge.json",
+      "title": "The Belfry Keeper",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 9,
+      "blockCount": 0,
+      "partCount": 66,
+      "partKinds": {
+        "box": 66
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.012,
+        0.86
+      ],
+      "colorComponentRange": [
+        22,
+        236
+      ]
+    },
+    {
+      "file": "NPC_BELLKEEPER.meshforge.json",
+      "title": "The Bellkeeper",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 12,
+      "blockCount": 0,
+      "partCount": 74,
+      "partKinds": {
+        "box": 74
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.012,
+        0.66
+      ],
+      "colorComponentRange": [
+        12,
+        246
+      ]
+    },
+    {
+      "file": "NPC_BEYOND.meshforge.json",
+      "title": "The Beyond Keeper",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 11,
+      "blockCount": 0,
+      "partCount": 75,
+      "partKinds": {
+        "box": 75
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.012,
+        0.6
+      ],
+      "colorComponentRange": [
+        18,
+        246
+      ]
+    },
+    {
+      "file": "NPC_PILGRIM.meshforge.json",
+      "title": "The Pilgrim",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 11,
+      "blockCount": 0,
+      "partCount": 82,
+      "partKinds": {
+        "box": 82
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.012,
+        1.92
+      ],
+      "colorComponentRange": [
+        14,
+        252
+      ]
+    },
+    {
+      "file": "NPC_WORKSHOP.meshforge.json",
+      "title": "The Workshop Keeper",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 8,
+      "blockCount": 0,
+      "partCount": 73,
+      "partKinds": {
+        "box": 73
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.012,
+        1.2608
+      ],
+      "colorComponentRange": [
+        12,
+        255
+      ]
+    },
+    {
+      "file": "PILGRIM.meshforge.json",
+      "title": "The Pilgrim",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 3,
+      "blockCount": 0,
+      "partCount": 46,
+      "partKinds": {
+        "box": 46
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 29
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.03,
+        1.72
+      ],
+      "colorComponentRange": [
+        22,
+        255
+      ]
+    },
+    {
+      "file": "SERA.meshforge.json",
+      "title": "Sera, the Last Weaver",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 3,
+      "blockCount": 0,
+      "partCount": 48,
+      "partKinds": {
+        "box": 48
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 27
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.02,
+        0.64
+      ],
+      "colorComponentRange": [
+        22,
+        241
+      ]
+    },
+    {
+      "file": "TETHER_WIDOW.meshforge.json",
+      "title": "The Tether Widow",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 3,
+      "blockCount": 0,
+      "partCount": 23,
+      "partKinds": {
+        "box": 23
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {
+        "leg0L": 2,
+        "leg0U": 2,
+        "leg1L": 2,
+        "leg1U": 2
+      },
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.08,
+        1.85
+      ],
+      "colorComponentRange": [
+        45,
+        238
+      ]
+    },
+    {
+      "file": "THE_LANTERN_WARDEN.meshforge.json",
+      "title": "The Lantern Warden",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 5,
+      "blockCount": 0,
+      "partCount": 41,
+      "partKinds": {
+        "box": 41
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {
+        "Hand L": 2,
+        "Hand R": 2
+      },
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.03,
+        2.05
+      ],
+      "colorComponentRange": [
+        20,
+        255
+      ]
+    },
+    {
+      "file": "THE_MOSS_KNIGHT.meshforge.json",
+      "title": "The Moss Knight",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 6,
+      "blockCount": 0,
+      "partCount": 47,
+      "partKinds": {
+        "box": 47
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.02,
+        0.82
+      ],
+      "colorComponentRange": [
+        44,
+        238
+      ]
+    },
+    {
+      "file": "THE_WEAVER.meshforge.json",
+      "title": "The Weaver",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 3,
+      "blockCount": 0,
+      "partCount": 39,
+      "partKinds": {
+        "box": 39
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.02,
+        0.6
+      ],
+      "colorComponentRange": [
+        28,
+        250
+      ]
+    },
+    {
+      "file": "VEILMOTHER.meshforge.json",
+      "title": "Veilmother",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 2,
+      "blockCount": 0,
+      "partCount": 16,
+      "partKinds": {
+        "box": 16
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {
+        "eye": 2
+      },
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.09,
+        2.65
+      ],
+      "colorComponentRange": [
+        60,
+        235
+      ]
+    },
+    {
+      "file": "VESPER_THE_MAPKEEPER.meshforge.json",
+      "title": "Vesper the Mapkeeper",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 6,
+      "blockCount": 0,
+      "partCount": 43,
+      "partKinds": {
+        "box": 43
+      },
+      "unmatchedGroupReferences": {},
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.04,
+        0.98
+      ],
+      "colorComponentRange": [
+        36,
+        255
+      ]
+    },
+    {
+      "file": "WEAVER.meshforge.json",
+      "title": "The Weaver",
+      "kind": "mesh",
+      "packed": 1,
+      "groupCount": 3,
+      "blockCount": 0,
+      "partCount": 43,
+      "partKinds": {
+        "box": 43
+      },
+      "unmatchedGroupReferences": {
+        "g_body": 26
+      },
+      "duplicateLabels": {},
+      "malformedVectors": [],
+      "sizeComponentRange": [
+        0.02,
+        1.06
+      ],
+      "colorComponentRange": [
+        22,
+        255
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "test": "Spider City Arachnid Kit DDA vs independent ray-box intersection",
+  "source": "improvements/spider-city/world-code.js",
+  "seed": "0xc0ffee71",
+  "requestedSeconds": 600,
+  "elapsedSeconds": 600.001,
+  "cases": 12671195,
+  "hits": 6690454,
+  "misses": 5980741,
+  "checks": 12671195,
+  "failure": null,
+  "limitations": "Mocked static full-block Air/Stone grid; no Bloxd runtime, partial blocks, moving entities, live chunk loading, networking, or gameplay tested. The ray starts outside the candidate blocks and intentionally ignores the starting voxel."
+}
