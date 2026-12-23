@@ -93,6 +93,10 @@ SFB.spawnBeast = function (zoneId, opts) {
   SFB.beasts.set(mobId, beast);
   SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.odds) + "]", SFB.rarityColor(species.rarity),
     "$" + SFB.fmt$(species.baseIncome) + "/s");
+  // Ore-alert pattern repurposed: announce top-rarity wild spawns worldwide.
+  if (!opts.quietSpawn && ["Mythic", "Secret", "Divine", "Cosmic"].indexOf(species.rarity) >= 0) {
+    SFB.broadcast("A " + species.rarity.toUpperCase() + " " + species.name + " appeared in " + (zone.name || zone.id) + "! (" + SFB.fmtChance(species.odds) + ")", SFB.rarityColor(species.rarity));
+  }
   SFB.fx(start, "mobSpawnOrb");
   SFB.tintEntity(mobId, species.tint || zone.tint);
   if ((species.scale || 1) !== 1) SFB.scaleEntity(mobId, species.scale);
@@ -166,11 +170,13 @@ SFB.sampleBeasts = function () {
 };
 
 SFB.maintainBeasts = function () {
+  const quiet = !SFB._maintainPrimed; // first fill stays silent; refills announce
+  SFB._maintainPrimed = true;
   for (const zone of SFB.cfg.zones) {
     let count = 0;
     for (const b of SFB.beasts.values()) if (b.zoneId === zone.id) count++;
     while (count < SFB.cfg.beastsPerZone) {
-      if (!SFB.spawnBeast(zone.id)) break;
+      if (!SFB.spawnBeast(zone.id, quiet ? { quietSpawn: true } : undefined)) break;
       count++;
     }
   }
@@ -1744,6 +1750,7 @@ SFB._placeChair = function (x, y, z, yaw) {
   if (!SFB.hasApi("attemptCreateMeshEntity") || !SFB._CHAIR_PARTS) return;
   const PIVOT = [0.1549, 0, 0];
   const c = Math.cos(yaw), sn = Math.sin(yaw);
+  const ids = [];
   for (const part of SFB._CHAIR_PARTS) {
     const o = part[1], r = part[2];
     const dx = o[0] - PIVOT[0], dz = o[2] - PIVOT[2];
@@ -1751,10 +1758,16 @@ SFB._placeChair = function (x, y, z, yaw) {
     const wz = z + PIVOT[2] - dx * sn + dz * c;
     const id = SFB.safe("chairPart", () => api.attemptCreateMeshEntity("BloxdBlock", { blockName: part[0].blockName, size: part[0].size }), null);
     if (id === null || id === undefined) continue;
+    ids.push(id);
     SFB.safe("chairPartPos", () => api.setPosition(id, [wx, y + o[1], wz]));
     SFB.safe("chairPartRot", () => { if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(id, r[0], r[1] + yaw, r[2]); });
   }
+  // Click-to-sit registry: any part toggles sitting on the seat (y+0.8).
+  const seat = [x + 0.1549, y + 0.8, z];
+  if (!SFB._chairParts) SFB._chairParts = new Map();
+  for (const id of ids) SFB._chairParts.set(id, { seat: seat, yaw: yaw });
 };
+
 SFB._placeGunDisplays = function () {
   if (!SFB.hasApi("attemptCreateMeshEntity")) return;
   const rows = [
@@ -1838,6 +1851,174 @@ SFB.musicToggle = function (pid) {
   return SFB._music.on;
 };
 
+/* --- Round 2 (BHUB-ANALYSIS.md): player skins, scope zoom, chair
+ * sitting, Creative builder wand (effortless-building pattern). --- */
+SFB._chairParts = SFB._chairParts || new Map();
+SFB._sitting = new Map();
+SFB._standUp = function (pid, stepForward) {
+  const cur = SFB._sitting.get(pid);
+  if (!cur) return;
+  SFB._sitting.delete(pid);
+  SFB.safe("standPose", () => { if (SFB.hasApi("setPlayerPose")) api.setPlayerPose(pid, "standing"); });
+  if (stepForward) {
+    const p = SFB.safe("standPos", () => api.getPosition(pid), null);
+    if (p) SFB.safe("standStep", () => api.setPosition(pid, [p[0] + Math.cos(cur.yaw) * 1.2, p[1], p[2] - Math.sin(cur.yaw) * 1.2]));
+  }
+};
+SFB.sitChair = function (pid, partId) {
+  const info = SFB._chairParts.get(partId);
+  if (!info) return false;
+  const cur = SFB._sitting.get(pid);
+  if (cur && cur.partId === partId) { SFB._standUp(pid, true); return true; }
+  if (cur) SFB._standUp(pid, false);
+  SFB._sitting.set(pid, { partId: partId, seat: info.seat, yaw: info.yaw });
+  SFB.safe("sitTp", () => api.setPosition(pid, info.seat));
+  SFB.safe("sitPose", () => { if (SFB.hasApi("setPlayerPose")) api.setPlayerPose(pid, "sitting"); });
+  SFB.safe("sitRot", () => { if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(pid, 0, info.yaw, 0); });
+  return true;
+};
+SFB.sitTick = function () {
+  if (!SFB._sitting || !SFB._sitting.size) return;
+  for (const [pid, cur] of Array.from(SFB._sitting.entries())) {
+    const p = SFB.safe("sitCheck", () => api.getPosition(pid), null);
+    if (!p) continue;
+    if (Math.hypot(p[0] - cur.seat[0], p[1] - cur.seat[1], p[2] - cur.seat[2]) > 2) SFB._standUp(pid, false);
+  }
+};
+/* Scope zoom (api.setCameraZoom): tiered by gun — first two guns are
+ * iron-sighted, Bushwhacker+ glass in. Alt-click with gun out or !zoom. */
+SFB._scoped = new Map();
+SFB.gunZoom = function (gun) {
+  if (!gun) return 1;
+  const idx = SFB.cfg.guns.findIndex((g) => g.id === gun.id);
+  if (idx < 2) return 1;
+  if (idx < 6) return 1.6;
+  if (idx < 11) return 2.2;
+  if (idx < 16) return 3;
+  return 4;
+};
+SFB.toggleScope = function (pid) {
+  const gun = SFB.gunById(SFB.loadState(pid).gunId);
+  const z = SFB.gunZoom(gun);
+  if (z <= 1) { SFB.send(pid, (gun ? gun.name : "That gun") + " has no scope — Bushwhacker and up glass in.", "#F87171"); return false; }
+  const next = (SFB._scoped.get(pid) || 1) > 1 ? 1 : z;
+  SFB._scoped.set(pid, next);
+  SFB.safe("scopeZoom", () => { if (SFB.hasApi("setCameraZoom")) api.setCameraZoom(pid, next); });
+  SFB.send(pid, next > 1 ? "Scoped x" + next + " — alt-click / !zoom to unscope." : "Unscoped.", "#BFEFFF");
+  return true;
+};
+SFB.toggleScopeHeld = function (pid) {
+  const held = SFB.safe("scopeHeld", () => (SFB.hasApi("getHeldItem") ? api.getHeldItem(pid) : null), null);
+  if (!held) return false;
+  const gun = SFB.gunById(SFB.loadState(pid).gunId);
+  if (!gun || held.name !== gun.item || SFB.gunZoom(gun) <= 1) return false;
+  return SFB.toggleScope(pid);
+};
+SFB.resetScope = function (pid) {
+  if ((SFB._scoped.get(pid) || 1) <= 1) return;
+  SFB._scoped.set(pid, 1);
+  SFB.safe("scopeReset", () => { if (SFB.hasApi("setCameraZoom")) api.setCameraZoom(pid, 1); });
+};
+/* Player skins: following Person mesh + hidden avatar (Free.Skins). */
+SFB._skinMeshes = new Map();
+SFB.ensureSkinMesh = function (pid) {
+  if (SFB._skinMeshes.has(pid)) return SFB._skinMeshes.get(pid);
+  if (!SFB.hasApi("attemptCreateMeshEntity") || !SFB.hasApi("addFollowingEntityToPlayer")) return null;
+  const st = SFB.loadState(pid);
+  const tex = (st.skin && SFB.SKINS[st.skin]) ? SFB.SKINS[st.skin] : {};
+  const id = SFB.safe("skinMesh", () => api.attemptCreateMeshEntity("Person", { size: 1, pose: "standing", textures: tex }, api.getEntityName(pid)), null);
+  if (id === null || id === undefined) return null;
+  SFB.safe("skinFollow", () => api.addFollowingEntityToPlayer(pid, id, [0, 0, 0], true));
+  SFB.safe("skinHide", () => api.setTargetedPlayerSettingForEveryone(pid, "canSee", false, true));
+  SFB._skinMeshes.set(pid, id);
+  return id;
+};
+SFB.setSkin = function (pid, name) {
+  const meshId = SFB.ensureSkinMesh(pid);
+  const st = SFB.loadState(pid);
+  const key = name ? String(name).toLowerCase() : "";
+  if (key === "off" || key === "none" || key === "") {
+    st.skin = null;
+    if (meshId !== null && meshId !== undefined) SFB.safe("skinApplyOff", () => api.updateMeshEntity(meshId, "Person", { size: 1, pose: "standing", textures: {} }));
+    SFB.saveState(pid);
+    SFB.send(pid, "Skin off — default look restored.", "#FFFFFF");
+    return true;
+  }
+  const preset = SFB.SKINS[key];
+  if (!preset) {
+    SFB.send(pid, "Unknown skin '" + name + "'. Skins: " + Object.keys(SFB.SKINS).join(", ") + " (or off).", "#F87171");
+    return false;
+  }
+  st.skin = key;
+  if (meshId !== null && meshId !== undefined) SFB.safe("skinApply", () => api.updateMeshEntity(meshId, "Person", { size: 1, pose: "standing", textures: preset }));
+  SFB.saveState(pid);
+  SFB.send(pid, "Skin applied: " + key + " — looking sharp, hunter.", "#4ADE80");
+  return true;
+};
+SFB.removeSkinMesh = function (pid) {
+  const id = SFB._skinMeshes.get(pid);
+  if (id) {
+    SFB.safe("skinDel", () => { if (SFB.hasApi("deleteMeshEntity")) api.deleteMeshEntity(id); });
+    SFB._skinMeshes.delete(pid);
+  }
+  if (SFB._scoped) SFB._scoped.delete(pid);
+  if (SFB._wandHolders) SFB._wandHolders.delete(pid);
+};
+/* Builder wand (effortless-building pattern, integrated with our queue):
+ * Creative only. Left-click corner A, alt-click corner B, !fill/!clear
+ * through the autobuilder queue, capped at 4000 blocks per operation. */
+SFB._wandSel = new Map();
+SFB._wandHolders = new Set();
+SFB.giveWand = function (pid) {
+  const gm = SFB.safe("wandGamemode", () => (SFB.hasApi("getPlayerGamemode") ? api.getPlayerGamemode(pid) : null), null);
+  if (gm !== "Creative") {
+    SFB.send(pid, "Builder Wand is Creative-mode only (you are: " + (gm || "unknown") + ").", "#F87171");
+    return false;
+  }
+  SFB._wandHolders.add(pid);
+  SFB.safe("wandGive", () => { if (SFB.hasApi("giveItem")) api.giveItem(pid, "Stick", 1, { customDisplayName: "Builder Wand" }); });
+  SFB.send(pid, "Builder Wand: LEFT-click = corner A, RIGHT-click (alt) = corner B, then !fill <block> or !clear (max 4000 blocks).", "#FACC15");
+  return true;
+};
+SFB._wandTarget = function (pid) {
+  const ti = SFB.safe("wandTarget", () => (SFB.hasApi("getPlayerTargetInfo") ? api.getPlayerTargetInfo(pid) : null), null);
+  if (!ti) return null;
+  const t = Array.isArray(ti) ? ti[0] : (ti.position || ti.targetBlock || ti.block || ti);
+  if (!t) return null;
+  const x = t.x !== undefined ? t.x : t[0], y = t.y !== undefined ? t.y : t[1], z = t.z !== undefined ? t.z : t[2];
+  if (x === undefined || y === undefined || z === undefined) return null;
+  return [Math.floor(x), Math.floor(y), Math.floor(z)];
+};
+SFB.wandClick = function (pid, isAlt) {
+  if (!SFB._wandHolders.has(pid)) return false;
+  const held = SFB.safe("wandHeld", () => (SFB.hasApi("getHeldItem") ? api.getHeldItem(pid) : null), null);
+  if (!held || held.name !== "Stick") return false;
+  const t = SFB._wandTarget(pid);
+  if (!t) { SFB.send(pid, "Aim at a block first.", "#F87171"); return true; }
+  const sel = SFB._wandSel.get(pid) || {};
+  if (isAlt) sel.b = t; else sel.a = t;
+  SFB._wandSel.set(pid, sel);
+  SFB.send(pid, "Corner " + (isAlt ? "B" : "A") + " = [" + t.join(", ") + "]" + (sel.a && sel.b ? " — ready: !fill <block> / !clear" : ""), "#FFFFFF");
+  return true;
+};
+SFB._wandRect = function (pid, names, verb) {
+  const sel = SFB._wandSel.get(pid);
+  if (!sel || !sel.a || !sel.b) { SFB.send(pid, "Set both corners first (left-click A, right-click B).", "#F87171"); return false; }
+  const x0 = Math.min(sel.a[0], sel.b[0]), x1 = Math.max(sel.a[0], sel.b[0]);
+  const y0 = Math.min(sel.a[1], sel.b[1]), y1 = Math.max(sel.a[1], sel.b[1]);
+  const z0 = Math.min(sel.a[2], sel.b[2]), z1 = Math.max(sel.a[2], sel.b[2]);
+  const vol = (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1);
+  if (vol > 4000) { SFB.send(pid, "Selection is " + vol + " blocks — cap is 4000.", "#F87171"); return false; }
+  SFB._rect(x0, y0, z0, x1, y1, z1, names);
+  SFB.send(pid, verb + " queued: " + vol + " blocks.", "#4ADE80");
+  return true;
+};
+SFB.wandFill = function (pid, blockName) {
+  if (!blockName) { SFB.send(pid, "Usage: !fill <block name> (e.g. !fill Grass Block)", "#F87171"); return false; }
+  return SFB._wandRect(pid, [blockName], "Fill");
+};
+SFB.wandClear = function (pid) { return SFB._wandRect(pid, ["Air"], "Clear"); };
+
 /* --- global leaderboard boards (Bloxd native Leaderboard mesh entities,
  * mounted on the gold north-wall frames east of the Gun Shop; values fed
  * by SFB.syncLeaderboardValues via the lobbyLeaderboardValues setting).
@@ -1872,6 +2053,7 @@ SFB.ensurePlazaNpcs = function () {
     ["guns", "Gun Shop", "#FACC15", "Open Gun Shop", -28, -11.5, "vendor", 1],
     ["bounty", "Bounty Hunter", "#4ADE80", "Daily Bounties", -25.5, 5.5, "bounty", 1],
     ["frost", "Frost Machine", "#BFEFFF", "Frost Machine", -26, -5, "frost", 1],
+    ["giftbot", "GiftBot", "#F87171", "Daily Gift", -22, 10, "giftbot", 1],
     ["gnome", "Gnome", "#FACC15", "Talk", -31.8, -6, "gnome", 0.65],
     ["guard", "Gate Knight", "#93C5FD", "Talk", 257.5, -2, "guard", 1],
   ];

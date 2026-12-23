@@ -21,6 +21,7 @@ onPlayerJoin = (pid) => {
       return;
     }
     SFB.safe("musicVol", () => { if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "musicVolumeLevel", 0.5); });
+    if (SFB.ensureSkinMesh) SFB.ensureSkinMesh(pid); // following character-skin mesh
     const st = SFB.loadState(pid);
     SFB.rollQuestDay(st);
     // Offline pen income (SFA): 3.34% after 60s away, 24h cap.
@@ -58,6 +59,7 @@ onPlayerLeave = (pid) => {
     const st = SFB.players.get(pid);
     if (st) { st.lastSeenMs = SFB.now(); SFB.saveState(pid); }
     if (SFB.clearClones) SFB.clearClones(pid);
+    if (SFB.removeSkinMesh) SFB.removeSkinMesh(pid);
     SFB.releasePen(pid);
     SFB.forgetPlayer(pid);
   } catch (e) { SFB.lastError = "onPlayerLeave:" + e.message; }
@@ -83,11 +85,23 @@ onPlayerKilledMob = (pid, mobId, damageDealt, withItem) => {
 
 /* PICK UP (SFA): E/right-click a placed pen animal to send it back to the
  * backpack. AltAction repeats every ~50-150ms while held, so debounce. */
+onPlayerClick = (pid) => {
+  try {
+    // Builder Wand corner A (left-click) — everything else is mob damage.
+    if (SFB.wandClick && SFB.wandClick(pid, false)) return;
+  } catch (e) { SFB.lastError = "onPlayerClick: " + e.message; }
+};
+
 onPlayerAltAction = (pid, _x, _y, _z, _block, targetEId) => {
   try {
-    // SFA training tap: AltAction while standing in your dummy circle
-    // doubles auto-fire rate for 1.5s (2.5s cooldown, inside tapTrain).
+    // Builder Wand corner B, then chair sitting, then SFA training tap:
+    // AltAction while standing in your dummy circle doubles auto-fire
+    // rate for 1.5s (2.5s cooldown, inside tapTrain).
+    if (SFB.wandClick && SFB.wandClick(pid, true)) return;
+    if (targetEId && SFB._chairParts && SFB._chairParts.has(targetEId) && SFB.sitChair) { SFB.sitChair(pid, targetEId); return; }
     if (SFB.tapTrain && SFB.tapTrain(pid)) return;
+    // Scope toggle: alt-click with a scoped gun out (no target).
+    if (!targetEId && SFB.toggleScopeHeld && SFB.toggleScopeHeld(pid)) return;
     if (!targetEId) return;
     const last = SFB._pickUpAt.get(pid) || -9999;
     if (SFB.tickCount - last < 10) return;
@@ -118,7 +132,7 @@ onPlayerAltAction = (pid, _x, _y, _z, _block, targetEId) => {
 };
 
 onPlayerBoughtShopItem = (pid, categoryKey, itemKey, item, userInput) => {
-  try { return SFB.handleShopBought(pid, categoryKey, itemKey) ? true : false; }
+  try { return SFB.handleShopBought(pid, categoryKey, itemKey, userInput) ? true : false; }
   catch (e) { SFB.lastError = "onPlayerBoughtShopItem:" + e.message; return false; }
 };
 
@@ -141,6 +155,12 @@ onPlayerChat = (pid, message) => {
     else if (cmd === "frost") SFB.frostAttempt(pid, arg || "1k");
     else if (cmd === "chest") SFB.claimFreeChest(pid);
     else if (cmd === "music") SFB.musicToggle(pid);
+    else if (cmd === "zoom") SFB.toggleScope(pid);
+    else if (cmd === "skin") SFB.setSkin(pid, arg || "off");
+    else if (cmd === "gift") SFB.claimGift(pid);
+    else if (cmd === "wand") SFB.giveWand(pid);
+    else if (cmd === "fill") SFB.wandFill(pid, message.slice(5).trim());
+    else if (cmd === "clear") SFB.wandClear(pid);
     else if (cmd === "egg") SFB.buyScaledEgg(pid);
     else if (cmd === "code") {
       SFB.redeemCode(pid, arg);
@@ -243,6 +263,7 @@ tick = () => {
     if (SFB.ensureLeaderboards) SFB.ensureLeaderboards(); // once (flag-guarded)
     SFB.sampleBeasts();
     if (SFB.warpTick) SFB.warpTick(); // plaza <-> ledge step pads
+    if (SFB.sitTick) SFB.sitTick(); // chair-sit drift check
     if (SFB.musicStep) SFB.musicStep(SFB.nowMs ? SFB.nowMs() : Date.now()); // hub music loop
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).

@@ -5,6 +5,7 @@ SFB.updateHud = function (pid) {
   const eff = SFB.effectiveRange(st);
   const text = "$" + SFB.fmt$(st.coins) + " | Range " + SFB.fmt(eff) +
     " | $" + SFB.fmt$(SFB.penIncome(st)) + "/s" +
+    " | " + SFB.gunById(st.gunId).name + ((SFB._scoped && (SFB._scoped.get(pid) || 1) > 1) ? " [x" + SFB._scoped.get(pid) + "]" : "") +
     (nz ? " | Next: " + nz.name + " " + SFB.fmt(nz.gate) : " | All biomes open") +
     ((st.frostShards || 0) > 0 ? " | " + st.frostShards.toLocaleString() + " shards" : "") +
     ((st.luckySnipes || 0) > 0 ? " | LUCKY x" + st.luckySnipes : "") +
@@ -54,7 +55,8 @@ SFB.sendHelp = function (pid) {
     "Commands: !help !stats !board !equipbest !selldup !sellall !farm !egg !chest !music",
     "!frost 1k|2k|5k (spend shards to freeze your best backpack brainrot)",
     "!buy <sidekick|bandit|thumper|prairie|talon|bushwhacker|ridgeback|longhorn|riptide|glacier|stormcaller|venomfang|hexblade|overdrive|magmacore|sunspear|phoenix|dragonborne|voidreaper|celestial|abductor>",
-    "!dummy (buy next dummy) · !code <code>",
+    "!dummy (buy next dummy) · !code <code> · !skin <name|off> · !gift · !zoom",
+    "!wand + !fill <block> / !clear — Creative builder tool",
   ];
   for (const line of lines) SFB.send(pid, line, "#FFFFFF");
 };

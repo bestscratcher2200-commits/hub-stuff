@@ -6,7 +6,7 @@
 SFB.shopConfigured = false;
 SFB.CAT = {
   guns: "sg_guns", dummies: "sg_dummies", pen: "sg_pen",
-  sell: "sg_sell", index: "sg_index",
+  sell: "sg_sell", index: "sg_index", skins: "sg_skins",
 };
 
 SFB.ensureShopCategories = function () {
@@ -17,6 +17,7 @@ SFB.ensureShopCategories = function () {
     api.configureShopCategory(SFB.CAT.pen, { customTitle: "Plot: Pen & Farm", sortPriority: 80 });
     api.configureShopCategory(SFB.CAT.sell, { customTitle: "Sell Brainrots", sortPriority: 70 });
     api.configureShopCategory(SFB.CAT.index, { customTitle: "Animal Index", sortPriority: 60 });
+    api.configureShopCategory(SFB.CAT.skins, { customTitle: "Character Skins", sortPriority: 55 });
     SFB.shopConfigured = true;
   });
 };
@@ -32,6 +33,12 @@ SFB.renderShopForPlayer = function (pid) {
   const st = SFB.loadState(pid);
   const coins = st.coins;
   const eff = SFB.effectiveRange(st);
+  // Character skins (Free.Skins dropdown pattern; free to apply).
+  SFB.shopTile(pid, SFB.CAT.skins, "skin", {
+    image: "Wood Bow", sortPriority: 100, buyButtonText: "Apply",
+    customTitle: "Skin", description: "Choose a character skin (or off):",
+    userInput: { type: "dropdown", dropdownOptions: Object.keys(SFB.SKINS).concat(["off"]) },
+  });
 
   // --- Guns (21) ---
   SFB.shopTile(pid, SFB.CAT.guns, "guns_info", {
@@ -225,6 +232,7 @@ SFB.renderShopForPlayer = function (pid) {
 
 /* --- purchases (shared by shop handler + chat commands) --- */
 SFB.giveGunAndAmmo = function (pid, gun) {
+  if (SFB.resetScope) SFB.resetScope(pid); // fresh gun = unscope
   SFB.safe("giveGun", () => { if (SFB.hasApi("giveItem")) api.giveItem(pid, gun.item, 1, { customDisplayName: gun.name }); });
   SFB.safe("giveAmmo", () => { if (SFB.hasApi("giveItem") && gun.ammoItem) api.giveItem(pid, gun.ammoItem, gun.ammoCount || 300); });
 };
@@ -435,8 +443,34 @@ SFB.doEquipBest = function (pid) {
 
 /* Plaza NPC interactions (SFA safe-zone stations). Shops open via
  * api.openShop with toggle=false (AltAction repeats while held). */
+SFB.claimGift = function (pid) {
+  const st = SFB.loadState(pid);
+  const today = new Date(SFB.now()).toISOString().slice(0, 10);
+  if (st.giftDay === today) {
+    SFB.sayDialogue(pid, "Ho ho! Today's gift is already unwrapped, hunter. GiftBot naps until tomorrow.", "GiftBot", "#F87171");
+    return false;
+  }
+  st.giftDay = today;
+  let line;
+  if (SFB.rng() < 0.2) {
+    const amt = 25 + Math.floor(SFB.rng() * 76);
+    st.frostShards = (st.frostShards || 0) + amt;
+    line = "GiftBot gifted you " + amt + " Frost Shards!";
+  } else {
+    const amt = Math.round((SFB.effectiveRange(st) * 10 + 1000) * (0.5 + SFB.rng()));
+    SFB.addCoins(st, amt);
+    line = "GiftBot gifted you $" + SFB.fmt$(amt) + "!";
+  }
+  SFB.saveState(pid);
+  SFB.sayDialogue(pid, line + " Merry sniping!", "GiftBot", "#F87171");
+  SFB.send(pid, line, "#F87171");
+  SFB.sound(pid, "cashRegister", 1);
+  if (SFB.updateHud) SFB.updateHud(pid);
+  return true;
+};
 SFB.plazaNpcAction = function (pid, kind) {
   const st = SFB.loadState(pid);
+  if (kind === "giftbot") { SFB.claimGift(pid); return; }
   if (kind === "gnome") {
     SFB.sayDialogue(pid, "FREE chest, shiny one! It refills over time — come back when it says ready. Hands off the gnome hat though.", "Gnome", "#FACC15");
     SFB.sound(pid, "pickUp", 1.2);
@@ -501,8 +535,9 @@ SFB.buyExtraDie = function (pid, kind) {
   return true;
 };
 
-SFB.handleShopBought = function (pid, categoryKey, itemKey) {
+SFB.handleShopBought = function (pid, categoryKey, itemKey, userInput) {
   try {
+    if (categoryKey === SFB.CAT.skins && itemKey === "skin") return SFB.setSkin(pid, userInput) ? true : false;
     if (categoryKey === SFB.CAT.guns && itemKey.indexOf("gun_") === 0) {
       return SFB.buyGun(pid, itemKey.slice(4)) ? true : false;
     }

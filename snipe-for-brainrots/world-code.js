@@ -785,6 +785,8 @@ SFB.defaultState = function () {
     frostShards: 0, // Blizzard moth currency for the Frost Machine
     frostTries: 0, // lifetime Frost Machine attempts (milestone track)
     frostBoostTokens: 0, // banked 2x-chance tokens (next freeze auto-uses one)
+    skin: null, // Bloxdhub character-skin preset key (null = default look)
+    giftDay: null, // GiftBot daily-gift claim day (YYYY-MM-DD)
     luckySnipes: 0, // banked Lucky Snipes: next catch uses the fixed SFA tables
     extraDice: { v: 0, x: 0 }, // shop Void/Glitch dice added to every roll
     redeemedCodes: [], // one-time SFA codes claimed (GUNDRIP/KING...)
@@ -952,7 +954,27 @@ SFB.NPC_SKINS = {
   frost: { skin: "skin_7", hat: "hat_37", head: "head_22", eyebrows: "eyebrows_0", eyes: "eyes_11", back: "back_none", body: "body_48", hands: "hands_0", legs: "legs_32", shoes: "shoes_24" },
   gnome: { skin: "skin_0_16", hat: "hat_14_6", head: "head_13_5", eyebrows: "eyebrows_0", eyes: "eyes_6_0", back: "back_none", body: "body_12_6", hands: "hands_none", legs: "legs_8_6", shoes: "shoes_7_0" },
   guard: { skin: "skin_0_10", hat: "hat_27_1", head: "head_0", eyebrows: "eyebrows_2_0", eyes: "eyes_0_1", back: "back_none", body: "body_27_1", hands: "hands_none", legs: "legs_49", shoes: "shoes_18" },
+  giftbot: { skin: "skin_11", hat: "hat_42", head: "head_0", eyebrows: "eyebrows_0", eyes: "eyes_15", back: "back_none", body: "body_63", hands: "hands_none", legs: "legs_47", shoes: "shoes_39" },
 };
+/* Player skins — Free.Skins (sir_groxYT, Bloxdhub m8141) preset technique:
+ * a following Person mesh per player (addFollowingEntityToPlayer) with the
+ * real avatar hidden (canSee=false), textures swapped live via
+ * updateMeshEntity. Keys mirror the shop dropdown. See BHUB-ANALYSIS.md. */
+SFB.SKINS = {
+  alice: { skin: "skin_0_0", hat: "hat_0_2", head: "head_8_0", eyebrows: "eyebrows_2_0", eyes: "eyes_5_4", back: "back_none", body: "body_7_4", legs: "legs_3_0", shoes: "shoes_3_0" },
+  roy: { skin: "skin_0_14", hat: "hat_1_0", head: "head_10_0", eyebrows: "eyebrows_2_0", eyes: "eyes_0_2", back: "back_none", body: "body_8_0", legs: "legs_4_2", shoes: "shoes_4_5" },
+  ela: { skin: "skin_0_3", hat: "hat_none", head: "head_11_6", eyebrows: "eyebrows_0", eyes: "eyes_0_1", back: "back_none", body: "body_9_0", legs: "legs_5_0", shoes: "shoes_5_0" },
+  tilly: { skin: "skin_0_15", hat: "hat_2_0", head: "head_12_1", eyebrows: "eyebrows_0", eyes: "eyes_0_0", back: "back_none", body: "body_10_3", legs: "legs_6_4", shoes: "shoes_0_0" },
+  harry: { skin: "skin_0_12", hat: "hat_13_3", head: "head_7_2", eyebrows: "eyebrows_2_2", eyes: "eyes_0_1", back: "back_0_3", body: "body_11_3", legs: "legs_7_3", shoes: "shoes_6_3" },
+  gnome: { skin: "skin_0_16", hat: "hat_14_6", head: "head_13_5", eyebrows: "eyebrows_0", eyes: "eyes_6_0", back: "back_none", body: "body_12_6", legs: "legs_8_6", shoes: "shoes_7_0" },
+  poppy: { skin: "skin_0_3", hat: "hat_15_2", head: "head_4_0", eyebrows: "eyebrows_3_0", eyes: "eyes_0_1", back: "back_none", body: "body_13_3", legs: "legs_9_5", shoes: "shoes_8_4" },
+  daisy: { skin: "skin_0_18", hat: "hat_16_0", head: "head_14_4", eyebrows: "eyebrows_3_1", eyes: "eyes_0_0", back: "back_none", body: "body_14_3", legs: "legs_10_2", shoes: "shoes_9_4" },
+  zara: { skin: "skin_1_3", hat: "hat_17_3", head: "head_0", eyebrows: "eyebrows_0", eyes: "eyes_6_3", back: "back_none", body: "body_15_1", legs: "legs_11_1", shoes: "shoes_10_3" },
+  nova: { skin: "skin_0_10", hat: "hat_18_5", head: "head_2_4", eyebrows: "eyebrows_2_4", eyes: "eyes_2_1", back: "back_none", body: "body_16_5", legs: "legs_12_5", shoes: "shoes_11_5" },
+  rex: { skin: "skin_1_4", hat: "hat_19_4", head: "head_15_0", eyebrows: "eyebrows_0", eyes: "eyes_0_0", back: "back_none", body: "body_17_0", legs: "legs_13_0", shoes: "shoes_12_3" },
+  vex: { skin: "skin_0_5", hat: "hat_20_4", head: "head_9_1", eyebrows: "eyebrows_2_1", eyes: "eyes_9_0", back: "back_1_4", body: "body_18_4", legs: "legs_12_4", shoes: "shoes_13_4" },
+};
+
 SFB.syncLeaderboardValues = function (pid) {
   const st = SFB.loadState(pid);
   const vals = {
@@ -1313,6 +1335,10 @@ SFB.spawnBeast = function (zoneId, opts) {
   SFB.beasts.set(mobId, beast);
   SFB.setBeastNameTag(mobId, species.name + " [" + SFB.fmtChance(species.odds) + "]", SFB.rarityColor(species.rarity),
     "$" + SFB.fmt$(species.baseIncome) + "/s");
+  // Ore-alert pattern repurposed: announce top-rarity wild spawns worldwide.
+  if (!opts.quietSpawn && ["Mythic", "Secret", "Divine", "Cosmic"].indexOf(species.rarity) >= 0) {
+    SFB.broadcast("A " + species.rarity.toUpperCase() + " " + species.name + " appeared in " + (zone.name || zone.id) + "! (" + SFB.fmtChance(species.odds) + ")", SFB.rarityColor(species.rarity));
+  }
   SFB.fx(start, "mobSpawnOrb");
   SFB.tintEntity(mobId, species.tint || zone.tint);
   if ((species.scale || 1) !== 1) SFB.scaleEntity(mobId, species.scale);
@@ -1386,11 +1412,13 @@ SFB.sampleBeasts = function () {
 };
 
 SFB.maintainBeasts = function () {
+  const quiet = !SFB._maintainPrimed; // first fill stays silent; refills announce
+  SFB._maintainPrimed = true;
   for (const zone of SFB.cfg.zones) {
     let count = 0;
     for (const b of SFB.beasts.values()) if (b.zoneId === zone.id) count++;
     while (count < SFB.cfg.beastsPerZone) {
-      if (!SFB.spawnBeast(zone.id)) break;
+      if (!SFB.spawnBeast(zone.id, quiet ? { quietSpawn: true } : undefined)) break;
       count++;
     }
   }
@@ -2964,6 +2992,7 @@ SFB._placeChair = function (x, y, z, yaw) {
   if (!SFB.hasApi("attemptCreateMeshEntity") || !SFB._CHAIR_PARTS) return;
   const PIVOT = [0.1549, 0, 0];
   const c = Math.cos(yaw), sn = Math.sin(yaw);
+  const ids = [];
   for (const part of SFB._CHAIR_PARTS) {
     const o = part[1], r = part[2];
     const dx = o[0] - PIVOT[0], dz = o[2] - PIVOT[2];
@@ -2971,10 +3000,16 @@ SFB._placeChair = function (x, y, z, yaw) {
     const wz = z + PIVOT[2] - dx * sn + dz * c;
     const id = SFB.safe("chairPart", () => api.attemptCreateMeshEntity("BloxdBlock", { blockName: part[0].blockName, size: part[0].size }), null);
     if (id === null || id === undefined) continue;
+    ids.push(id);
     SFB.safe("chairPartPos", () => api.setPosition(id, [wx, y + o[1], wz]));
     SFB.safe("chairPartRot", () => { if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(id, r[0], r[1] + yaw, r[2]); });
   }
+  // Click-to-sit registry: any part toggles sitting on the seat (y+0.8).
+  const seat = [x + 0.1549, y + 0.8, z];
+  if (!SFB._chairParts) SFB._chairParts = new Map();
+  for (const id of ids) SFB._chairParts.set(id, { seat: seat, yaw: yaw });
 };
+
 SFB._placeGunDisplays = function () {
   if (!SFB.hasApi("attemptCreateMeshEntity")) return;
   const rows = [
@@ -3058,6 +3093,174 @@ SFB.musicToggle = function (pid) {
   return SFB._music.on;
 };
 
+/* --- Round 2 (BHUB-ANALYSIS.md): player skins, scope zoom, chair
+ * sitting, Creative builder wand (effortless-building pattern). --- */
+SFB._chairParts = SFB._chairParts || new Map();
+SFB._sitting = new Map();
+SFB._standUp = function (pid, stepForward) {
+  const cur = SFB._sitting.get(pid);
+  if (!cur) return;
+  SFB._sitting.delete(pid);
+  SFB.safe("standPose", () => { if (SFB.hasApi("setPlayerPose")) api.setPlayerPose(pid, "standing"); });
+  if (stepForward) {
+    const p = SFB.safe("standPos", () => api.getPosition(pid), null);
+    if (p) SFB.safe("standStep", () => api.setPosition(pid, [p[0] + Math.cos(cur.yaw) * 1.2, p[1], p[2] - Math.sin(cur.yaw) * 1.2]));
+  }
+};
+SFB.sitChair = function (pid, partId) {
+  const info = SFB._chairParts.get(partId);
+  if (!info) return false;
+  const cur = SFB._sitting.get(pid);
+  if (cur && cur.partId === partId) { SFB._standUp(pid, true); return true; }
+  if (cur) SFB._standUp(pid, false);
+  SFB._sitting.set(pid, { partId: partId, seat: info.seat, yaw: info.yaw });
+  SFB.safe("sitTp", () => api.setPosition(pid, info.seat));
+  SFB.safe("sitPose", () => { if (SFB.hasApi("setPlayerPose")) api.setPlayerPose(pid, "sitting"); });
+  SFB.safe("sitRot", () => { if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(pid, 0, info.yaw, 0); });
+  return true;
+};
+SFB.sitTick = function () {
+  if (!SFB._sitting || !SFB._sitting.size) return;
+  for (const [pid, cur] of Array.from(SFB._sitting.entries())) {
+    const p = SFB.safe("sitCheck", () => api.getPosition(pid), null);
+    if (!p) continue;
+    if (Math.hypot(p[0] - cur.seat[0], p[1] - cur.seat[1], p[2] - cur.seat[2]) > 2) SFB._standUp(pid, false);
+  }
+};
+/* Scope zoom (api.setCameraZoom): tiered by gun — first two guns are
+ * iron-sighted, Bushwhacker+ glass in. Alt-click with gun out or !zoom. */
+SFB._scoped = new Map();
+SFB.gunZoom = function (gun) {
+  if (!gun) return 1;
+  const idx = SFB.cfg.guns.findIndex((g) => g.id === gun.id);
+  if (idx < 2) return 1;
+  if (idx < 6) return 1.6;
+  if (idx < 11) return 2.2;
+  if (idx < 16) return 3;
+  return 4;
+};
+SFB.toggleScope = function (pid) {
+  const gun = SFB.gunById(SFB.loadState(pid).gunId);
+  const z = SFB.gunZoom(gun);
+  if (z <= 1) { SFB.send(pid, (gun ? gun.name : "That gun") + " has no scope — Bushwhacker and up glass in.", "#F87171"); return false; }
+  const next = (SFB._scoped.get(pid) || 1) > 1 ? 1 : z;
+  SFB._scoped.set(pid, next);
+  SFB.safe("scopeZoom", () => { if (SFB.hasApi("setCameraZoom")) api.setCameraZoom(pid, next); });
+  SFB.send(pid, next > 1 ? "Scoped x" + next + " — alt-click / !zoom to unscope." : "Unscoped.", "#BFEFFF");
+  return true;
+};
+SFB.toggleScopeHeld = function (pid) {
+  const held = SFB.safe("scopeHeld", () => (SFB.hasApi("getHeldItem") ? api.getHeldItem(pid) : null), null);
+  if (!held) return false;
+  const gun = SFB.gunById(SFB.loadState(pid).gunId);
+  if (!gun || held.name !== gun.item || SFB.gunZoom(gun) <= 1) return false;
+  return SFB.toggleScope(pid);
+};
+SFB.resetScope = function (pid) {
+  if ((SFB._scoped.get(pid) || 1) <= 1) return;
+  SFB._scoped.set(pid, 1);
+  SFB.safe("scopeReset", () => { if (SFB.hasApi("setCameraZoom")) api.setCameraZoom(pid, 1); });
+};
+/* Player skins: following Person mesh + hidden avatar (Free.Skins). */
+SFB._skinMeshes = new Map();
+SFB.ensureSkinMesh = function (pid) {
+  if (SFB._skinMeshes.has(pid)) return SFB._skinMeshes.get(pid);
+  if (!SFB.hasApi("attemptCreateMeshEntity") || !SFB.hasApi("addFollowingEntityToPlayer")) return null;
+  const st = SFB.loadState(pid);
+  const tex = (st.skin && SFB.SKINS[st.skin]) ? SFB.SKINS[st.skin] : {};
+  const id = SFB.safe("skinMesh", () => api.attemptCreateMeshEntity("Person", { size: 1, pose: "standing", textures: tex }, api.getEntityName(pid)), null);
+  if (id === null || id === undefined) return null;
+  SFB.safe("skinFollow", () => api.addFollowingEntityToPlayer(pid, id, [0, 0, 0], true));
+  SFB.safe("skinHide", () => api.setTargetedPlayerSettingForEveryone(pid, "canSee", false, true));
+  SFB._skinMeshes.set(pid, id);
+  return id;
+};
+SFB.setSkin = function (pid, name) {
+  const meshId = SFB.ensureSkinMesh(pid);
+  const st = SFB.loadState(pid);
+  const key = name ? String(name).toLowerCase() : "";
+  if (key === "off" || key === "none" || key === "") {
+    st.skin = null;
+    if (meshId !== null && meshId !== undefined) SFB.safe("skinApplyOff", () => api.updateMeshEntity(meshId, "Person", { size: 1, pose: "standing", textures: {} }));
+    SFB.saveState(pid);
+    SFB.send(pid, "Skin off — default look restored.", "#FFFFFF");
+    return true;
+  }
+  const preset = SFB.SKINS[key];
+  if (!preset) {
+    SFB.send(pid, "Unknown skin '" + name + "'. Skins: " + Object.keys(SFB.SKINS).join(", ") + " (or off).", "#F87171");
+    return false;
+  }
+  st.skin = key;
+  if (meshId !== null && meshId !== undefined) SFB.safe("skinApply", () => api.updateMeshEntity(meshId, "Person", { size: 1, pose: "standing", textures: preset }));
+  SFB.saveState(pid);
+  SFB.send(pid, "Skin applied: " + key + " — looking sharp, hunter.", "#4ADE80");
+  return true;
+};
+SFB.removeSkinMesh = function (pid) {
+  const id = SFB._skinMeshes.get(pid);
+  if (id) {
+    SFB.safe("skinDel", () => { if (SFB.hasApi("deleteMeshEntity")) api.deleteMeshEntity(id); });
+    SFB._skinMeshes.delete(pid);
+  }
+  if (SFB._scoped) SFB._scoped.delete(pid);
+  if (SFB._wandHolders) SFB._wandHolders.delete(pid);
+};
+/* Builder wand (effortless-building pattern, integrated with our queue):
+ * Creative only. Left-click corner A, alt-click corner B, !fill/!clear
+ * through the autobuilder queue, capped at 4000 blocks per operation. */
+SFB._wandSel = new Map();
+SFB._wandHolders = new Set();
+SFB.giveWand = function (pid) {
+  const gm = SFB.safe("wandGamemode", () => (SFB.hasApi("getPlayerGamemode") ? api.getPlayerGamemode(pid) : null), null);
+  if (gm !== "Creative") {
+    SFB.send(pid, "Builder Wand is Creative-mode only (you are: " + (gm || "unknown") + ").", "#F87171");
+    return false;
+  }
+  SFB._wandHolders.add(pid);
+  SFB.safe("wandGive", () => { if (SFB.hasApi("giveItem")) api.giveItem(pid, "Stick", 1, { customDisplayName: "Builder Wand" }); });
+  SFB.send(pid, "Builder Wand: LEFT-click = corner A, RIGHT-click (alt) = corner B, then !fill <block> or !clear (max 4000 blocks).", "#FACC15");
+  return true;
+};
+SFB._wandTarget = function (pid) {
+  const ti = SFB.safe("wandTarget", () => (SFB.hasApi("getPlayerTargetInfo") ? api.getPlayerTargetInfo(pid) : null), null);
+  if (!ti) return null;
+  const t = Array.isArray(ti) ? ti[0] : (ti.position || ti.targetBlock || ti.block || ti);
+  if (!t) return null;
+  const x = t.x !== undefined ? t.x : t[0], y = t.y !== undefined ? t.y : t[1], z = t.z !== undefined ? t.z : t[2];
+  if (x === undefined || y === undefined || z === undefined) return null;
+  return [Math.floor(x), Math.floor(y), Math.floor(z)];
+};
+SFB.wandClick = function (pid, isAlt) {
+  if (!SFB._wandHolders.has(pid)) return false;
+  const held = SFB.safe("wandHeld", () => (SFB.hasApi("getHeldItem") ? api.getHeldItem(pid) : null), null);
+  if (!held || held.name !== "Stick") return false;
+  const t = SFB._wandTarget(pid);
+  if (!t) { SFB.send(pid, "Aim at a block first.", "#F87171"); return true; }
+  const sel = SFB._wandSel.get(pid) || {};
+  if (isAlt) sel.b = t; else sel.a = t;
+  SFB._wandSel.set(pid, sel);
+  SFB.send(pid, "Corner " + (isAlt ? "B" : "A") + " = [" + t.join(", ") + "]" + (sel.a && sel.b ? " — ready: !fill <block> / !clear" : ""), "#FFFFFF");
+  return true;
+};
+SFB._wandRect = function (pid, names, verb) {
+  const sel = SFB._wandSel.get(pid);
+  if (!sel || !sel.a || !sel.b) { SFB.send(pid, "Set both corners first (left-click A, right-click B).", "#F87171"); return false; }
+  const x0 = Math.min(sel.a[0], sel.b[0]), x1 = Math.max(sel.a[0], sel.b[0]);
+  const y0 = Math.min(sel.a[1], sel.b[1]), y1 = Math.max(sel.a[1], sel.b[1]);
+  const z0 = Math.min(sel.a[2], sel.b[2]), z1 = Math.max(sel.a[2], sel.b[2]);
+  const vol = (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1);
+  if (vol > 4000) { SFB.send(pid, "Selection is " + vol + " blocks — cap is 4000.", "#F87171"); return false; }
+  SFB._rect(x0, y0, z0, x1, y1, z1, names);
+  SFB.send(pid, verb + " queued: " + vol + " blocks.", "#4ADE80");
+  return true;
+};
+SFB.wandFill = function (pid, blockName) {
+  if (!blockName) { SFB.send(pid, "Usage: !fill <block name> (e.g. !fill Grass Block)", "#F87171"); return false; }
+  return SFB._wandRect(pid, [blockName], "Fill");
+};
+SFB.wandClear = function (pid) { return SFB._wandRect(pid, ["Air"], "Clear"); };
+
 /* --- global leaderboard boards (Bloxd native Leaderboard mesh entities,
  * mounted on the gold north-wall frames east of the Gun Shop; values fed
  * by SFB.syncLeaderboardValues via the lobbyLeaderboardValues setting).
@@ -3092,6 +3295,7 @@ SFB.ensurePlazaNpcs = function () {
     ["guns", "Gun Shop", "#FACC15", "Open Gun Shop", -28, -11.5, "vendor", 1],
     ["bounty", "Bounty Hunter", "#4ADE80", "Daily Bounties", -25.5, 5.5, "bounty", 1],
     ["frost", "Frost Machine", "#BFEFFF", "Frost Machine", -26, -5, "frost", 1],
+    ["giftbot", "GiftBot", "#F87171", "Daily Gift", -22, 10, "giftbot", 1],
     ["gnome", "Gnome", "#FACC15", "Talk", -31.8, -6, "gnome", 0.65],
     ["guard", "Gate Knight", "#93C5FD", "Talk", 257.5, -2, "guard", 1],
   ];
@@ -3469,7 +3673,7 @@ SFB.handleKilledMob = function (pid, mobId) {
 SFB.shopConfigured = false;
 SFB.CAT = {
   guns: "sg_guns", dummies: "sg_dummies", pen: "sg_pen",
-  sell: "sg_sell", index: "sg_index",
+  sell: "sg_sell", index: "sg_index", skins: "sg_skins",
 };
 
 SFB.ensureShopCategories = function () {
@@ -3480,6 +3684,7 @@ SFB.ensureShopCategories = function () {
     api.configureShopCategory(SFB.CAT.pen, { customTitle: "Plot: Pen & Farm", sortPriority: 80 });
     api.configureShopCategory(SFB.CAT.sell, { customTitle: "Sell Brainrots", sortPriority: 70 });
     api.configureShopCategory(SFB.CAT.index, { customTitle: "Animal Index", sortPriority: 60 });
+    api.configureShopCategory(SFB.CAT.skins, { customTitle: "Character Skins", sortPriority: 55 });
     SFB.shopConfigured = true;
   });
 };
@@ -3495,6 +3700,12 @@ SFB.renderShopForPlayer = function (pid) {
   const st = SFB.loadState(pid);
   const coins = st.coins;
   const eff = SFB.effectiveRange(st);
+  // Character skins (Free.Skins dropdown pattern; free to apply).
+  SFB.shopTile(pid, SFB.CAT.skins, "skin", {
+    image: "Wood Bow", sortPriority: 100, buyButtonText: "Apply",
+    customTitle: "Skin", description: "Choose a character skin (or off):",
+    userInput: { type: "dropdown", dropdownOptions: Object.keys(SFB.SKINS).concat(["off"]) },
+  });
 
   // --- Guns (21) ---
   SFB.shopTile(pid, SFB.CAT.guns, "guns_info", {
@@ -3688,6 +3899,7 @@ SFB.renderShopForPlayer = function (pid) {
 
 /* --- purchases (shared by shop handler + chat commands) --- */
 SFB.giveGunAndAmmo = function (pid, gun) {
+  if (SFB.resetScope) SFB.resetScope(pid); // fresh gun = unscope
   SFB.safe("giveGun", () => { if (SFB.hasApi("giveItem")) api.giveItem(pid, gun.item, 1, { customDisplayName: gun.name }); });
   SFB.safe("giveAmmo", () => { if (SFB.hasApi("giveItem") && gun.ammoItem) api.giveItem(pid, gun.ammoItem, gun.ammoCount || 300); });
 };
@@ -3898,8 +4110,34 @@ SFB.doEquipBest = function (pid) {
 
 /* Plaza NPC interactions (SFA safe-zone stations). Shops open via
  * api.openShop with toggle=false (AltAction repeats while held). */
+SFB.claimGift = function (pid) {
+  const st = SFB.loadState(pid);
+  const today = new Date(SFB.now()).toISOString().slice(0, 10);
+  if (st.giftDay === today) {
+    SFB.sayDialogue(pid, "Ho ho! Today's gift is already unwrapped, hunter. GiftBot naps until tomorrow.", "GiftBot", "#F87171");
+    return false;
+  }
+  st.giftDay = today;
+  let line;
+  if (SFB.rng() < 0.2) {
+    const amt = 25 + Math.floor(SFB.rng() * 76);
+    st.frostShards = (st.frostShards || 0) + amt;
+    line = "GiftBot gifted you " + amt + " Frost Shards!";
+  } else {
+    const amt = Math.round((SFB.effectiveRange(st) * 10 + 1000) * (0.5 + SFB.rng()));
+    SFB.addCoins(st, amt);
+    line = "GiftBot gifted you $" + SFB.fmt$(amt) + "!";
+  }
+  SFB.saveState(pid);
+  SFB.sayDialogue(pid, line + " Merry sniping!", "GiftBot", "#F87171");
+  SFB.send(pid, line, "#F87171");
+  SFB.sound(pid, "cashRegister", 1);
+  if (SFB.updateHud) SFB.updateHud(pid);
+  return true;
+};
 SFB.plazaNpcAction = function (pid, kind) {
   const st = SFB.loadState(pid);
+  if (kind === "giftbot") { SFB.claimGift(pid); return; }
   if (kind === "gnome") {
     SFB.sayDialogue(pid, "FREE chest, shiny one! It refills over time — come back when it says ready. Hands off the gnome hat though.", "Gnome", "#FACC15");
     SFB.sound(pid, "pickUp", 1.2);
@@ -3964,8 +4202,9 @@ SFB.buyExtraDie = function (pid, kind) {
   return true;
 };
 
-SFB.handleShopBought = function (pid, categoryKey, itemKey) {
+SFB.handleShopBought = function (pid, categoryKey, itemKey, userInput) {
   try {
+    if (categoryKey === SFB.CAT.skins && itemKey === "skin") return SFB.setSkin(pid, userInput) ? true : false;
     if (categoryKey === SFB.CAT.guns && itemKey.indexOf("gun_") === 0) {
       return SFB.buyGun(pid, itemKey.slice(4)) ? true : false;
     }
@@ -3995,6 +4234,7 @@ SFB.updateHud = function (pid) {
   const eff = SFB.effectiveRange(st);
   const text = "$" + SFB.fmt$(st.coins) + " | Range " + SFB.fmt(eff) +
     " | $" + SFB.fmt$(SFB.penIncome(st)) + "/s" +
+    " | " + SFB.gunById(st.gunId).name + ((SFB._scoped && (SFB._scoped.get(pid) || 1) > 1) ? " [x" + SFB._scoped.get(pid) + "]" : "") +
     (nz ? " | Next: " + nz.name + " " + SFB.fmt(nz.gate) : " | All biomes open") +
     ((st.frostShards || 0) > 0 ? " | " + st.frostShards.toLocaleString() + " shards" : "") +
     ((st.luckySnipes || 0) > 0 ? " | LUCKY x" + st.luckySnipes : "") +
@@ -4044,7 +4284,8 @@ SFB.sendHelp = function (pid) {
     "Commands: !help !stats !board !equipbest !selldup !sellall !farm !egg !chest !music",
     "!frost 1k|2k|5k (spend shards to freeze your best backpack brainrot)",
     "!buy <sidekick|bandit|thumper|prairie|talon|bushwhacker|ridgeback|longhorn|riptide|glacier|stormcaller|venomfang|hexblade|overdrive|magmacore|sunspear|phoenix|dragonborne|voidreaper|celestial|abductor>",
-    "!dummy (buy next dummy) · !code <code>",
+    "!dummy (buy next dummy) · !code <code> · !skin <name|off> · !gift · !zoom",
+    "!wand + !fill <block> / !clear — Creative builder tool",
   ];
   for (const line of lines) SFB.send(pid, line, "#FFFFFF");
 };
@@ -4104,6 +4345,7 @@ onPlayerJoin = (pid) => {
       return;
     }
     SFB.safe("musicVol", () => { if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "musicVolumeLevel", 0.5); });
+    if (SFB.ensureSkinMesh) SFB.ensureSkinMesh(pid); // following character-skin mesh
     const st = SFB.loadState(pid);
     SFB.rollQuestDay(st);
     // Offline pen income (SFA): 3.34% after 60s away, 24h cap.
@@ -4141,6 +4383,7 @@ onPlayerLeave = (pid) => {
     const st = SFB.players.get(pid);
     if (st) { st.lastSeenMs = SFB.now(); SFB.saveState(pid); }
     if (SFB.clearClones) SFB.clearClones(pid);
+    if (SFB.removeSkinMesh) SFB.removeSkinMesh(pid);
     SFB.releasePen(pid);
     SFB.forgetPlayer(pid);
   } catch (e) { SFB.lastError = "onPlayerLeave:" + e.message; }
@@ -4166,11 +4409,23 @@ onPlayerKilledMob = (pid, mobId, damageDealt, withItem) => {
 
 /* PICK UP (SFA): E/right-click a placed pen animal to send it back to the
  * backpack. AltAction repeats every ~50-150ms while held, so debounce. */
+onPlayerClick = (pid) => {
+  try {
+    // Builder Wand corner A (left-click) — everything else is mob damage.
+    if (SFB.wandClick && SFB.wandClick(pid, false)) return;
+  } catch (e) { SFB.lastError = "onPlayerClick: " + e.message; }
+};
+
 onPlayerAltAction = (pid, _x, _y, _z, _block, targetEId) => {
   try {
-    // SFA training tap: AltAction while standing in your dummy circle
-    // doubles auto-fire rate for 1.5s (2.5s cooldown, inside tapTrain).
+    // Builder Wand corner B, then chair sitting, then SFA training tap:
+    // AltAction while standing in your dummy circle doubles auto-fire
+    // rate for 1.5s (2.5s cooldown, inside tapTrain).
+    if (SFB.wandClick && SFB.wandClick(pid, true)) return;
+    if (targetEId && SFB._chairParts && SFB._chairParts.has(targetEId) && SFB.sitChair) { SFB.sitChair(pid, targetEId); return; }
     if (SFB.tapTrain && SFB.tapTrain(pid)) return;
+    // Scope toggle: alt-click with a scoped gun out (no target).
+    if (!targetEId && SFB.toggleScopeHeld && SFB.toggleScopeHeld(pid)) return;
     if (!targetEId) return;
     const last = SFB._pickUpAt.get(pid) || -9999;
     if (SFB.tickCount - last < 10) return;
@@ -4201,7 +4456,7 @@ onPlayerAltAction = (pid, _x, _y, _z, _block, targetEId) => {
 };
 
 onPlayerBoughtShopItem = (pid, categoryKey, itemKey, item, userInput) => {
-  try { return SFB.handleShopBought(pid, categoryKey, itemKey) ? true : false; }
+  try { return SFB.handleShopBought(pid, categoryKey, itemKey, userInput) ? true : false; }
   catch (e) { SFB.lastError = "onPlayerBoughtShopItem:" + e.message; return false; }
 };
 
@@ -4224,6 +4479,12 @@ onPlayerChat = (pid, message) => {
     else if (cmd === "frost") SFB.frostAttempt(pid, arg || "1k");
     else if (cmd === "chest") SFB.claimFreeChest(pid);
     else if (cmd === "music") SFB.musicToggle(pid);
+    else if (cmd === "zoom") SFB.toggleScope(pid);
+    else if (cmd === "skin") SFB.setSkin(pid, arg || "off");
+    else if (cmd === "gift") SFB.claimGift(pid);
+    else if (cmd === "wand") SFB.giveWand(pid);
+    else if (cmd === "fill") SFB.wandFill(pid, message.slice(5).trim());
+    else if (cmd === "clear") SFB.wandClear(pid);
     else if (cmd === "egg") SFB.buyScaledEgg(pid);
     else if (cmd === "code") {
       SFB.redeemCode(pid, arg);
@@ -4326,6 +4587,7 @@ tick = () => {
     if (SFB.ensureLeaderboards) SFB.ensureLeaderboards(); // once (flag-guarded)
     SFB.sampleBeasts();
     if (SFB.warpTick) SFB.warpTick(); // plaza <-> ledge step pads
+    if (SFB.sitTick) SFB.sitTick(); // chair-sit drift check
     if (SFB.musicStep) SFB.musicStep(SFB.nowMs ? SFB.nowMs() : Date.now()); // hub music loop
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).

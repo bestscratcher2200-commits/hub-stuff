@@ -51,3 +51,38 @@ production-proven techniques we now use.
 2. BloxdBlock gun-display orientation/size on the pegboard — may need a rotation/size tweak per weapon class (bows vs rifles).
 3. `animateEntity` HeadMesh timelines on non-cat mobs (beast breathing while asleep) — probe with `!animtest` style commands per species mob type.
 4. Warp pads: QoL addition not present in SFA frames — remove `SFB.WARP_PADS` block + `warpTick` hook if strict 1:1 placement is wanted.
+
+## Round 2 (same day, "literally use anything")
+
+Adopted from the rest of the library plus the API docs:
+
+- **Player skins** (Free.Skins, sir_groxYT): following Person mesh per
+  player (`addFollowingEntityToPlayer`), avatar hidden via
+  `canSee=false`, textures swapped with `updateMeshEntity`. 12 presets in
+  `SFB.SKINS`; `!skin <name|off>`, shop dropdown category "Character Skins",
+  persisted on the player, mesh cleaned up on leave. Mesh cost: 1/player.
+- **Scope zoom** (`api.setCameraZoom` from the official API reference):
+  tiered by gun — Sidekick/Bandit iron sights, Bushwhacker+ scoped
+  (1.6x–4x by tier). Alt-click with the gun out or `!zoom`; auto-unscope on
+  gun switch; HUD shows `Gun [x4]`.
+- **Chair sitting** (Chairs! parts): click any of the 36 chair-part meshes
+  to sit (`setPlayerPose "sitting"` + seat snap); click again to stand;
+  walking away auto-stands via `sitTick` drift check.
+- **Builder Wand** (Effortless Building pattern, clean-room): Creative-only
+  `!wand`; left-click corner A / alt-click corner B (`getPlayerTargetInfo`
+  → `{position, normal, adjacent}`), `!fill <block>` / `!clear` through our
+  autobuilder queue with the same 4,000-block cap. New `onPlayerClick`
+  handler (the game previously had none — firing is `onPlayerDamagingMob`).
+- **Rare-spawn announcements** (Ore Alert pattern repurposed): Mythic /
+  Secret / Divine / Cosmic wild spawns broadcast zone + odds worldwide;
+  the first world fill stays silent.
+- **GiftBot + daily gift** (cosmetics DB GiftBot skin): Person NPC on the
+  corridor grass, click or `!gift` for one daily gift (coins scaled to
+  Range, or Frost Shards), persisted per player per UTC day.
+
+Still skipped deliberately: Not Enough Animations wholesale (13 KB of
+per-limb `animateEntity` timelines on players — unverified node names;
+chair sitting covers the visible win), Armor HUD (effect-icon armour
+display; SFA has no armour), hunger/durability/PvP mods (no such systems
+in SFA). Live-verify list additions: skin mesh first-person behaviour,
+`setCameraZoom` feel per tier, wand target-info position offset.

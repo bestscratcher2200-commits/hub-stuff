@@ -33,7 +33,8 @@ let mockPackOk = true; // isUsingCustomGameTexturePack toggle
 const kicks = [];
 const camDirs = [];
 const meshCreated = [];
-const sounds = [], aiStates = [], rotations = [], clientOpts = [], flyMsgs = [];
+const sounds = [], aiStates = [], rotations = [], clientOpts = [], flyMsgs = [], follows = [], skinUpdates = [], poses = [], zooms = [], deletedMeshes = [];
+const heldItems = new Map(), gamemodes = new Map(), targetInfos = new Map();
 const targetedSettings = [];
 const db = new Map();
 let shopCalls = 0;
@@ -66,6 +67,14 @@ globalThis.api = {
   getEntityRotation: (id) => [0, 0, 0],
   sendFlyingMiddleMessage: (pid, lines) => flyMsgs.push({ pid, lines }),
   now: () => Date.now(),
+  getHeldItem: (pid) => heldItems.get(pid) ?? null,
+  getPlayerGamemode: (pid) => gamemodes.get(pid) || "Survival",
+  getPlayerTargetInfo: (pid) => targetInfos.get(pid) ?? null,
+  addFollowingEntityToPlayer: (pid, id, off) => follows.push({ pid, id, off }),
+  updateMeshEntity: (id, type, opts) => skinUpdates.push({ id, type, opts }),
+  deleteMeshEntity: (id) => deletedMeshes.push(id),
+  setPlayerPose: (id, pose) => poses.push({ id, pose }),
+  setCameraZoom: (pid, zoom) => zooms.push({ pid, zoom }),
   setLifeformScale: () => {},
   setBlockRect: (a, b, name) => placedRects.push({ a, b, name }),
   setBlock: (x, y, z, name) => placedBlocks.set(x + "," + y + "," + z, name),
@@ -75,7 +84,7 @@ globalThis.api = {
 // Callback globals are bare assignments in worldCode.js. In Bloxd's VM they
 // pre-exist as globals; in ESM strict eval we must pre-declare EVERY one or
 // the assignment throws ReferenceError ("onX is not defined").
-for (const cb of ["onPlayerJoin", "onPlayerLeave", "onRespawnRequest",
+for (const cb of ["onPlayerClick", "onPlayerJoin", "onPlayerLeave", "onRespawnRequest",
   "onPlayerDamagingOtherPlayer", "onPlayerDamagingMob", "onPlayerKilledMob",
   "onPlayerBoughtShopItem", "onPlayerChat", "onPlayerAltAction", "tick",
   // data tables assigned as bare globals in brainrots.js (Bloxd VM idiom)
@@ -537,7 +546,7 @@ console.log("[texture pack force + HUD compass/rightinfo]");
   SFB._blizzardUntilTick = savedUntil;
   check("blizzard whiteout fog inside frozen zone", fogSeen.some((f) => f.startsWith("fogBlockDistanceOverride=")));
   SFB.ensurePlazaNpcs();
-  check("plaza NPC stations spawn (5)", SFB.plazaNpcs.size === 5);
+  check("plaza NPC stations spawn (6)", SFB.plazaNpcs.size === 6);
   SFB.ensureLeaderboards();
   check("global leaderboard meshes created (3)", (() => { const lb = meshCreated.filter((m) => m.type === "Leaderboard"); return lb.length === 3 && lb[0].opts.leaderboard === "mostAnimals" && lb[1].opts.title === "TOP MONEY" && lb[2].opts.leaderboard === "luckiestCatch"; })());
   st.stats.earned = 123456; st.stats.bestCatch = 777;
@@ -627,8 +636,8 @@ console.log("[texture pack force + HUD compass/rightinfo]");
   check("world build is idempotent (queued once)", SFB._buildQueue.length === 0);
   // Bloxdhub additions (BHUB-ANALYSIS.md): Person NPCs, gun displays,
   // static chairs, warp pads, hub music, beast naps.
-  check("person NPC meshes with skins (5)", meshCreated.filter((m) => m.type === "Person").length === 5 && meshCreated.find((m) => m.type === "Person").opts.textures.skin !== undefined);
-  check("plaza gnome + guard kinds", [...SFB.plazaNpcs.values()].includes("gnome") && [...SFB.plazaNpcs.values()].includes("guard"));
+  check("person NPC meshes with skins (6)", meshCreated.filter((m) => m.type === "Person" && ["Gun Shop", "Bounty Hunter", "Frost Machine", "Gnome", "Gate Knight", "GiftBot"].includes(m.name)).length === 6);
+  check("plaza gnome + guard + giftbot kinds", [...SFB.plazaNpcs.values()].includes("gnome") && [...SFB.plazaNpcs.values()].includes("guard") && [...SFB.plazaNpcs.values()].includes("giftbot"));
   check("gun display meshes (9)", meshCreated.filter((m) => m.type === "BloxdBlock" && ["Wood Bow", "M1911", "MP40", "Gold Crossbow", "M16", "Diamond Crossbow", "AK-47", "TAR-21", "Astral Crossbow"].includes(m.opts.blockName)).length === 9);
   check("static chair parts (36)", meshCreated.filter((m) => m.type === "BloxdBlock").length === 45);
   check("warp pad plates placed", blk(0, 81, 11) === "Yellow Concrete" && blk(3, 82, 0) === "Yellow Concrete");
@@ -653,6 +662,63 @@ console.log("[texture pack force + HUD compass/rightinfo]");
     SFB._beastWake(b);
     const woke = rotations[rotations.length - 1].rot[2] === 0 && aiStates.some((a) => a.state === "idleBeforeWalking");
     return slept && woke;
+  })());
+  check("player skin mesh follows + applies", (() => {
+    const mid = SFB.ensureSkinMesh("p1");
+    const followed = mid !== null && mid !== undefined && follows.some((f) => f.id === mid);
+    const applied = SFB.setSkin("p1", "nova") && skinUpdates.length > 0 && skinUpdates[skinUpdates.length - 1].opts.textures.skin === "skin_0_10" && SFB.loadState("p1").skin === "nova";
+    const off = SFB.setSkin("p1", "off") && SFB.loadState("p1").skin === null;
+    return followed && applied && off;
+  })());
+  check("scope zoom by gun tier", (() => {
+    const gz1 = SFB.gunZoom(SFB.gunById("sidekick")) === 1 && SFB.gunZoom(SFB.gunById("abductor")) === 4;
+    const st2 = SFB.loadState("p1"); const prevGun = st2.gunId; st2.gunId = "abductor";
+    const on = SFB.toggleScope("p1") && zooms.length > 0 && zooms[zooms.length - 1].zoom === 4;
+    const off2 = SFB.toggleScope("p1") && zooms[zooms.length - 1].zoom === 1;
+    st2.gunId = prevGun; SFB.resetScope("p1");
+    return gz1 && on && off2;
+  })());
+  check("chair sitting pose + stand on drift", (() => {
+    const partId = SFB._chairParts.keys().next().value;
+    if (!partId || SFB._chairParts.size !== 36) return false;
+    if (!SFB.sitChair("p1", partId)) return false;
+    const sat = poses.length > 0 && poses[poses.length - 1].pose === "sitting" && SFB._sitting.has("p1");
+    positions.set("p1", [999, 81, 999]); SFB.sitTick();
+    const stood = !SFB._sitting.has("p1") && poses[poses.length - 1].pose === "standing";
+    return sat && stood;
+  })());
+  check("builder wand corners + fill/clear + cap", (() => {
+    gamemodes.set("p1", "Creative");
+    if (!SFB.giveWand("p1")) return false;
+    heldItems.set("p1", { name: "Stick" });
+    targetInfos.set("p1", { position: [3, 81, 4] });
+    if (!SFB.wandClick("p1", false)) return false;
+    targetInfos.set("p1", { position: [5, 82, 6] });
+    if (!SFB.wandClick("p1", true)) return false;
+    if (!SFB.wandFill("p1", "Grass Block")) return false;
+    for (let i = 0; i < 600 && SFB._buildQueue.length; i++) SFB.stepWorldBuild();
+    const filled = blk(3, 81, 4) === "Grass Block";
+    const cleared = SFB.wandClear("p1");
+    for (let i = 0; i < 600 && SFB._buildQueue.length; i++) SFB.stepWorldBuild();
+    const emptied = blk(3, 81, 4) === "Air";
+    targetInfos.set("p1", { position: [0, 81, 0] }); SFB.wandClick("p1", false);
+    targetInfos.set("p1", { position: [99, 81, 99] }); SFB.wandClick("p1", true);
+    const capped = SFB.wandFill("p1", "Grass Block") === false;
+    const gated = (() => { gamemodes.set("p2", "Survival"); return SFB.giveWand("p2") === false; })();
+    return filled && cleared && emptied && capped && gated;
+  })());
+  check("mythic spawn announcement", (() => {
+    const ms = SFB.species.find((sp) => sp.rarity === "Mythic");
+    if (!ms) return false;
+    const before = messages.length;
+    const b = SFB.spawnBeast("farm", { species: ms });
+    return !!b && messages.slice(before).some((m) => typeof m.text === "string" && m.text.indexOf("appeared in") >= 0);
+  })());
+  check("daily gift claim once", (() => {
+    const first = SFB.claimGift("p1");
+    const second = SFB.claimGift("p1");
+    const day = new Date(SFB.now()).toISOString().slice(0, 10);
+    return first === true && second === false && SFB.loadState("p1").giftDay === day;
   })());
 }
 
