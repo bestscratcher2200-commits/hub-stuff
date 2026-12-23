@@ -66,7 +66,7 @@ const X0 = -42, X1 = 282, Z0 = -76, Z1 = 76, BASE_Y = 79;
 const cellBlocks = []; // [x, y, z, name]
 for (const [key, name] of placedBlocks) {
   const [x, y, z] = key.split(",").map(Number);
-  if (x < X0 || x > X1 || z < Z0 || z > Z1 || y < 80 || y > 96) continue;
+  if (x < X0 || x > X1 || z < Z0 || z > Z1 || y < 80 || y > 140) continue; // top raised for exact tall pieces (bridge gateway)
   cellBlocks.push([x, y, z, name]);
 }
 
