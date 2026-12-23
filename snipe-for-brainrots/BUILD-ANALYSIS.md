@@ -143,21 +143,30 @@ portal blocks ×16 colours (#2028–2044).
 - **11 colour palettes** — Flat physical swatch sampler. Use for palette
   picking (zone floor/accent pairs); never build it.
 
-## Do we need .bloxdschem?
+## .bloxdschem — resolved
 
-- **For style/massing/palette adaptation: no.** Grids + registry already
-  gave silhouettes, layers and palettes for every pass above.
-- **For faithful placement: yes.** Current grids lose per-cell metadata
-  (5,421 claimed records; embedded maps are empty) — slab top/bot/side,
-  stair rotation + corners (SC), fence connection states, door/trapdoor
-  open states and door top/bottom halves, bookshelf book counts, sign
-  text, block data. `.bloxdschem` is the native format: importable
-  in-game as-is and parseable for exact states. Without it, orientations
-  are educated guesses (default root placement).
-- Priority exports if available (fitting, placeable): **28, 30, 07, 08,
-  20, 29, 31, 26, 04, 13**. With those, exact set pieces (fountain,
-  statue, twee, bridge bay, tavern frontage) can be placed 1:1 in a
-  backed-up test world and diffed against the adaptation.
+The attached viewer is the newer build with a Download button; its
+encoder (`Jx`) writes native `.bloxdschem` (version-5 header, 32³-chunk
+RLE of Bloxd internal block IDs). `wip/scripts/export-bloxdschems.py`
+replicates it byte-for-byte — verified identical to the viewer's own JS
+(Node run on 08/09/20/29/31) and round-trip-decoded cell-for-cell for
+all 32. The repo's stored viewer copy was updated to this attached
+version (SHA-256 `75f53a5c…`). **All 32 schems are in
+`schems/`** (3.9 MB total), ready to import in-game.
+
+- Grid values are Bloxd internal IDs and every meta variant is its own
+  ID, so rotations, slab halves/sides, stair corners, open states, door
+  halves, fence connections and bookshelf book counts all survive.
+- The only loss vs the originals: block-entity contents. Manifests
+  claim ~5.4k metadata records (Code Block code, chest contents, sign
+  text) but the extracted `.meta.json` maps are empty, so schems carry
+  empty Code Blocks/chests. Geometry is exact; functionality would need
+  re-adding. (The viewer's own notice says "not yet verified 1:1" —
+  treat an in-game import as the final check.)
+- Next quality step available: embed exact set pieces (28 hub ring,
+  30 tavern frontage, 08 bridge bay, 20 fountain, 29 statue, 31 twee)
+  into the SFA autobuilder, or import the schems in a test world and
+  diff against the procedural adaptation.
 
 ## Status vs SFA map
 
