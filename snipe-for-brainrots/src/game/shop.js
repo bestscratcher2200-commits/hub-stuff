@@ -437,7 +437,19 @@ SFB.doEquipBest = function (pid) {
  * api.openShop with toggle=false (AltAction repeats while held). */
 SFB.plazaNpcAction = function (pid, kind) {
   const st = SFB.loadState(pid);
+  if (kind === "gnome") {
+    SFB.sayDialogue(pid, "FREE chest, shiny one! It refills over time — come back when it says ready. Hands off the gnome hat though.", "Gnome", "#FACC15");
+    SFB.sound(pid, "pickUp", 1.2);
+    return;
+  }
+  if (kind === "guard") {
+    const sz = SFB.zoneById("subzero");
+    SFB.sayDialogue(pid, "Halt! The Glacier King's court lies ahead. " + SFB.fmt$(sz.gate) + " Range to pass — and " + SFB.fmt$(sz.stageCash) + " waits for the brave.", "Gate Knight", "#93C5FD");
+    SFB.sound(pid, "snow1", 1);
+    return;
+  }
   if (kind === "guns") {
+    SFB.sayDialogue(pid, "Fresh iron! The Sidekick's free, friend. Mind the first scoped shot — every catch grows your Luck dice.", "Gun Shop", "#FACC15");
     SFB.safe("openShop", () => { if (SFB.hasApi("openShop")) api.openShop(pid, false, SFB.CAT.guns, false); });
     SFB.sound(pid, "pickUp", 1.1);
   } else if (kind === "frost") {

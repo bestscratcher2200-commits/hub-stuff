@@ -51,7 +51,7 @@ SFB.sendHelp = function (pid) {
     "Catches go to the BACKPACK. EQUIP BEST (Shop) fills the pen; E/right-click a pen animal to PICK UP.",
     "Stand on your dummy circle to auto-train Range every 0.5s. Sell price = 60s of pen income.",
     "Blizzards freeze 3 zones - Frost Moths drop Frost Shards for the Frost Machine (Snow biome).",
-    "Commands: !help !stats !board !equipbest !selldup !sellall !farm !egg !chest",
+    "Commands: !help !stats !board !equipbest !selldup !sellall !farm !egg !chest !music",
     "!frost 1k|2k|5k (spend shards to freeze your best backpack brainrot)",
     "!buy <sidekick|bandit|thumper|prairie|talon|bushwhacker|ridgeback|longhorn|riptide|glacier|stormcaller|venomfang|hexblade|overdrive|magmacore|sunspear|phoenix|dragonborne|voidreaper|celestial|abductor>",
     "!dummy (buy next dummy) · !code <code>",

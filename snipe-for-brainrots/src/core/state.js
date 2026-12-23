@@ -181,6 +181,16 @@ SFB.LB_BOARDS = [
   { key: "topMoney", title: "TOP MONEY", label: "$ earned", cx: -15 },
   { key: "luckiestCatch", title: "LUCKIEST CATCH", label: "Best catch", cx: -11 },
 ];
+/* Plaza NPC skins — texture sets from the Bloxdhub "All Cosmetics and
+ * Characters" database (Aztec), applied to Person mesh entities. See
+ * BHUB-ANALYSIS.md. Keys: vendor/bounty/frost/gnome/guard. */
+SFB.NPC_SKINS = {
+  vendor: { skin: "skin_0_18", hat: "hat_26_0", head: "head_20_0", eyebrows: "eyebrows_2_0", eyes: "eyes_0_0", back: "back_none", body: "body_26_0", hands: "hands_none", legs: "legs_22_0", shoes: "shoes_17_0" },
+  bounty: { skin: "skin_0_4", hat: "hat_44", head: "head_0", eyebrows: "eyebrows_2_0", eyes: "eyes_0_0", back: "back_none", body: "body_58", hands: "hands_none", legs: "legs_42", shoes: "shoes_34" },
+  frost: { skin: "skin_7", hat: "hat_37", head: "head_22", eyebrows: "eyebrows_0", eyes: "eyes_11", back: "back_none", body: "body_48", hands: "hands_0", legs: "legs_32", shoes: "shoes_24" },
+  gnome: { skin: "skin_0_16", hat: "hat_14_6", head: "head_13_5", eyebrows: "eyebrows_0", eyes: "eyes_6_0", back: "back_none", body: "body_12_6", hands: "hands_none", legs: "legs_8_6", shoes: "shoes_7_0" },
+  guard: { skin: "skin_0_10", hat: "hat_27_1", head: "head_0", eyebrows: "eyebrows_2_0", eyes: "eyes_0_1", back: "back_none", body: "body_27_1", hands: "hands_none", legs: "legs_49", shoes: "shoes_18" },
+};
 SFB.syncLeaderboardValues = function (pid) {
   const st = SFB.loadState(pid);
   const vals = {

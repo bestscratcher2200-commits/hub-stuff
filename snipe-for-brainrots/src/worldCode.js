@@ -20,6 +20,7 @@ onPlayerJoin = (pid) => {
       SFB.safe("kickNoPack", () => api.kickPlayer(pid, "Snipe for Brainrots needs its texture pack! Tap APPLY on the pack prompt, then rejoin."));
       return;
     }
+    SFB.safe("musicVol", () => { if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "musicVolumeLevel", 0.5); });
     const st = SFB.loadState(pid);
     SFB.rollQuestDay(st);
     // Offline pen income (SFA): 3.34% after 60s away, 24h cap.
@@ -139,6 +140,7 @@ onPlayerChat = (pid, message) => {
     else if (cmd === "farm" || cmd === "buyslot") SFB.buyFarmLevel(pid);
     else if (cmd === "frost") SFB.frostAttempt(pid, arg || "1k");
     else if (cmd === "chest") SFB.claimFreeChest(pid);
+    else if (cmd === "music") SFB.musicToggle(pid);
     else if (cmd === "egg") SFB.buyScaledEgg(pid);
     else if (cmd === "code") {
       SFB.redeemCode(pid, arg);
@@ -240,6 +242,8 @@ tick = () => {
     if (SFB.ensurePlazaNpcs) SFB.ensurePlazaNpcs(); // once (flag-guarded)
     if (SFB.ensureLeaderboards) SFB.ensureLeaderboards(); // once (flag-guarded)
     SFB.sampleBeasts();
+    if (SFB.warpTick) SFB.warpTick(); // plaza <-> ledge step pads
+    if (SFB.musicStep) SFB.musicStep(SFB.nowMs ? SFB.nowMs() : Date.now()); // hub music loop
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).
     if (SFB.tickCount % 5 === 0) { // step every 5 ticks; cadence gate inside (tap = 5, base = 10)

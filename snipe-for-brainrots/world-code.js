@@ -943,6 +943,16 @@ SFB.LB_BOARDS = [
   { key: "topMoney", title: "TOP MONEY", label: "$ earned", cx: -15 },
   { key: "luckiestCatch", title: "LUCKIEST CATCH", label: "Best catch", cx: -11 },
 ];
+/* Plaza NPC skins — texture sets from the Bloxdhub "All Cosmetics and
+ * Characters" database (Aztec), applied to Person mesh entities. See
+ * BHUB-ANALYSIS.md. Keys: vendor/bounty/frost/gnome/guard. */
+SFB.NPC_SKINS = {
+  vendor: { skin: "skin_0_18", hat: "hat_26_0", head: "head_20_0", eyebrows: "eyebrows_2_0", eyes: "eyes_0_0", back: "back_none", body: "body_26_0", hands: "hands_none", legs: "legs_22_0", shoes: "shoes_17_0" },
+  bounty: { skin: "skin_0_4", hat: "hat_44", head: "head_0", eyebrows: "eyebrows_2_0", eyes: "eyes_0_0", back: "back_none", body: "body_58", hands: "hands_none", legs: "legs_42", shoes: "shoes_34" },
+  frost: { skin: "skin_7", hat: "hat_37", head: "head_22", eyebrows: "eyebrows_0", eyes: "eyes_11", back: "back_none", body: "body_48", hands: "hands_0", legs: "legs_32", shoes: "shoes_24" },
+  gnome: { skin: "skin_0_16", hat: "hat_14_6", head: "head_13_5", eyebrows: "eyebrows_0", eyes: "eyes_6_0", back: "back_none", body: "body_12_6", hands: "hands_none", legs: "legs_8_6", shoes: "shoes_7_0" },
+  guard: { skin: "skin_0_10", hat: "hat_27_1", head: "head_0", eyebrows: "eyebrows_2_0", eyes: "eyes_0_1", back: "back_none", body: "body_27_1", hands: "hands_none", legs: "legs_49", shoes: "shoes_18" },
+};
 SFB.syncLeaderboardValues = function (pid) {
   const st = SFB.loadState(pid);
   const vals = {
@@ -1316,12 +1326,46 @@ SFB.despawnBeast = function (mobId) {
   SFB.safe("deleteEntity", () => { if (SFB.hasApi("deleteEntity")) api.deleteEntity(mobId); });
 };
 
+/* --- beast idle behaviours (Bloxdhub Updated Cats! patterns): between
+ * walks a beast may nap — AI disabled, whole-body roll, head locked to
+ * body — then wakes, unrolls and walks on. HeadMesh breathing timelines
+ * via animateEntity are a later live probe (node names vary per mob). --- */
+SFB.nowMs = function () {
+  const t = SFB.safe("nowMs", () => (SFB.hasApi("now") ? api.now() : Date.now()), null);
+  return (t === null || t === undefined) ? Date.now() : t;
+};
+SFB._beastSleep = function (beast) {
+  if (!beast || beast.sleeping) return false;
+  const rot = SFB.safe("beastRot", () => (SFB.hasApi("getEntityRotation") ? api.getEntityRotation(beast.mobId) : null), null);
+  beast.sleepYaw = rot && rot[1] !== undefined ? rot[1] : 0;
+  beast.sleeping = true;
+  beast.sleepUntil = SFB.nowMs() + 18000 + SFB.rng() * 22000;
+  SFB.safe("beastSleepAi", () => api.setMobAiState(beast.mobId, "disabled", null, { hold: true }));
+  SFB.safe("beastSleepLock", () => api.setTargetedPlayerSettingForEveryone(beast.mobId, "lockHeadToBody", true, true));
+  SFB.safe("beastSleepRoll", () => { if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(beast.mobId, 0, beast.sleepYaw, Math.PI / 2); });
+  return true;
+};
+SFB._beastWake = function (beast) {
+  if (!beast || !beast.sleeping) return;
+  beast.sleeping = false;
+  SFB.safe("beastWakeLock", () => api.setTargetedPlayerSettingForEveryone(beast.mobId, "lockHeadToBody", false, true));
+  SFB.safe("beastWakeRot", () => { if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(beast.mobId, 0, beast.sleepYaw || 0, 0); });
+  SFB.safe("beastWakeAi", () => api.setMobAiState(beast.mobId, "idleBeforeWalking", null));
+  const zone = SFB.zoneById(beast.zoneId);
+  beast.target = SFB.bandTarget(zone, beast.laneZ);
+  SFB.safe("beastWakeWalk", () => api.setMobAiState(beast.mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
+};
+
 /* Striped sampling: each beast checked every 4th tick (rotation by index). */
 SFB.sampleBeasts = function () {
   let i = 0;
   for (const beast of Array.from(SFB.beasts.values())) {
     const slot = i++;
     if (beast.captured) continue;
+    if (beast.sleeping) {
+      if (SFB.nowMs() >= (beast.sleepUntil || 0)) SFB._beastWake(beast);
+      continue;
+    }
     if ((SFB.tickCount + slot) % 4 !== 0) continue;
     if (SFB.tickCount - beast.bornTick > SFB.cfg.beastMaxAgeTicks) {
       SFB.despawnBeast(beast.mobId);
@@ -1336,6 +1380,7 @@ SFB.sampleBeasts = function () {
       }
       beast.target = SFB.bandTarget(zone, beast.laneZ);
       SFB.safe("beastWalkNext", () => api.setMobAiState(beast.mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
+      if (SFB.rng() < 0.06) SFB._beastSleep(beast); // occasional nap instead of the next walk
     }
   }
 };
@@ -2754,6 +2799,13 @@ SFB._buildFeatures = function () {
   for (let wx = -29; wx <= -25; wx += 2) col(wx, -8, Y + 1, Y + 1, ["White Concrete"]); // back dashes (z=-9 row is the stall platform)
   col(-30, -7, Y + 1, Y + 1, ["White Concrete"]); col(-25, -7, Y + 1, Y + 1, ["White Concrete"]); // sides
   col(-30, -6, Y + 1, Y + 1, ["White Concrete"]); col(-25, -6, Y + 1, Y + 1, ["White Concrete"]); // front corners (machine fills mid-front)
+  // Warp pads (teleporter technique, see BHUB-ANALYSIS.md): plaza <-> ledge.
+  R(-1, Y + 1, 10, 1, Y + 1, 12, ["Yellow Concrete"]);
+  col(-1, 10, Y + 2, Y + 3, ["Maple Log"]); col(-1, 10, Y + 4, Y + 4, ["Glow Lamp"]);
+  col(1, 12, Y + 2, Y + 3, ["Maple Log"]); col(1, 12, Y + 4, Y + 4, ["Glow Lamp"]);
+  R(2, Y + 2, -1, 4, Y + 2, 1, ["Yellow Concrete"]);
+  col(2, -1, Y + 3, Y + 4, ["Maple Log"]); col(2, -1, Y + 5, Y + 5, ["Glow Lamp"]);
+  col(4, 1, Y + 3, Y + 4, ["Maple Log"]); col(4, 1, Y + 5, Y + 5, ["Glow Lamp"]);
   // Terraced dirt cliffs behind the hub (SFA hub screenshots: stepped voxel
   // dirt walls with grass caps enclose the plaza/plots area).
   for (const s of [-1, 1]) {
@@ -2795,11 +2847,11 @@ SFB._buildFeatures = function () {
   slab(-32, -11, -24, -9, Y + 4, stallBack); // counter top
   slab(-31, -12, -25, -12, Y + 5, stallWood); // shelf 1 (guns on Y+6)
   slab(-31, -12, -25, -12, Y + 7, stallWood); // shelf 2 (guns on Y+8)
-  const gunCols = ["Purple Wool", "Black Concrete", "Blue Wool", "Cyan Wool", "Black Concrete"];
-  for (let gx = -30; gx <= -26; gx++) {
-    col(gx, -12, Y + 6, Y + 6, [gunCols[gx + 30]]);
-    col(gx, -12, Y + 8, Y + 8, [gunCols[(gx + 32) % 5]]);
-  }
+  // Real gun items on the pegboard shelves (Bloxdhub Item Frames technique)
+  // plus two static swivel chairs (Bloxdhub Chairs! parts) by the stations.
+  SFB._placeGunDisplays();
+  SFB._placeChair(-23.4, SFB.cfg.entY - 0.5, 5.5, Math.PI); // bounty waiting chair
+  SFB._placeChair(-24.4, SFB.cfg.entY - 0.5, -5, Math.PI); // frost machine chair
   box(-29, Y + 5, -13, -29, Y + 6, -13, ["Jungle Trapdoor"]); // trapdoor shutters in back wall
   box(-26, Y + 5, -13, -26, Y + 6, -13, ["Jungle Trapdoor"]);
   col(-32, -10, Y + 2, Y + 4, ["Jungle Leaves"]); col(-24, -10, Y + 2, Y + 4, ["Jungle Leaves"]); // ivy corners
@@ -2902,6 +2954,110 @@ SFB.endBlizzard = function () {
  * Bounty board + Frost Machine on the plaza east edge; Spawn Block sits
  * at x=-34 per MAP-BUILD so these are 14+ blocks clear).
  * Interaction arrives via onPlayerAltAction -> SFB.plazaNpcAction. */
+/* --- Bloxdhub-adopted hub systems (see BHUB-ANALYSIS.md) ---
+ * Static Chairs! parts (RedTurtle), Item Frames BloxdBlock item displays
+ * (zachy), teleporter step pads (Crownix patterns), Custom Music
+ * scheduler shape (RedTurtle; the loop below is an original melody).
+ * All mesh decor is created once during the build — no per-tick cost. */
+SFB._CHAIR_PARTS = [[{blockName:"Spawn Block (Black)",size:[.2,.2,.2]},[.5549,0,-.4],[-3.1416,0,0],"BloxdBlock"],[{blockName:"Spawn Block (Black)",size:[.2,.2,.2]},[-.2451,0,-.4],[-3.1416,0,0],"BloxdBlock"],[{blockName:"Spawn Block (Black)",size:[.2,.2,.2]},[-.2451,0,.4],[-3.1416,0,0],"BloxdBlock"],[{blockName:"Spawn Block (Black)",size:[.2,.2,.2]},[.5549,0,.4],[-3.1416,0,0],"BloxdBlock"],[{blockName:"Black Planks",size:[.13,.13,.6]},[.4049,.285,-.25],[.7854,-.7854,0],"BloxdBlock"],[{blockName:"Black Planks",size:[.13,.13,.6]},[-.0951,.285,-.25],[.7854,.7854,0],"BloxdBlock"],[{blockName:"Black Planks",size:[.13,.13,.6]},[-.0951,.285,.25],[-.7854,-.7854,0],"BloxdBlock"],[{blockName:"Black Planks",size:[.13,.13,.6]},[.4049,.285,.25],[-.7854,.7854,0],"BloxdBlock"],[{blockName:"Black Planks",size:[.2,.3,.2]},[.1549,.45,0],[0,0,0],"BloxdBlock"],[{blockName:"Black Concrete",size:[1,.15,1]},[.1549,.725,0],[0,0,0],"BloxdBlock"],[{blockName:"Black Concrete",size:[.11,1.5,1]},[-.4451,.8,0],[0,0,-.2094],"BloxdBlock"],[{blockName:"Cyan Wool",size:[.1,1.4,.9]},[-.3951,.83,0],[0,0,-.2094],"BloxdBlock"],[{blockName:"Cyan Wool",size:[.9,.1,.9]},[.1549,.8,0],[0,0,0],"BloxdBlock"],[{blockName:"Black Planks",size:[1,.12,.12]},[.0549,1.24,-.45],[0,0,0],"BloxdBlock"],[{blockName:"Black Planks",size:[1,.12,.12]},[.0549,1.24,.45],[0,0,0],"BloxdBlock"],[{blockName:"Black Planks",size:[.7,.1,.1]},[.1549,1,-.45],[0,0,-.7854],"BloxdBlock"],[{blockName:"Black Planks",size:[.7,.1,.1]},[.1549,1,.45],[0,0,-.7854],"BloxdBlock"],[{blockName:"Black Wool",size:[.15,.3,.5]},[-.4451,1.8,0],[0,0,-.1396],"BloxdBlock"]];
+SFB._placeChair = function (x, y, z, yaw) {
+  if (!SFB.hasApi("attemptCreateMeshEntity") || !SFB._CHAIR_PARTS) return;
+  const PIVOT = [0.1549, 0, 0];
+  const c = Math.cos(yaw), sn = Math.sin(yaw);
+  for (const part of SFB._CHAIR_PARTS) {
+    const o = part[1], r = part[2];
+    const dx = o[0] - PIVOT[0], dz = o[2] - PIVOT[2];
+    const wx = x + PIVOT[0] + dx * c + dz * sn;
+    const wz = z + PIVOT[2] - dx * sn + dz * c;
+    const id = SFB.safe("chairPart", () => api.attemptCreateMeshEntity("BloxdBlock", { blockName: part[0].blockName, size: part[0].size }), null);
+    if (id === null || id === undefined) continue;
+    SFB.safe("chairPartPos", () => api.setPosition(id, [wx, y + o[1], wz]));
+    SFB.safe("chairPartRot", () => { if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(id, r[0], r[1] + yaw, r[2]); });
+  }
+};
+SFB._placeGunDisplays = function () {
+  if (!SFB.hasApi("attemptCreateMeshEntity")) return;
+  const rows = [
+    { y: SFB.cfg.entY + 5, items: ["Wood Bow", "M1911", "MP40", "Gold Crossbow", "M16"] },
+    { y: SFB.cfg.entY + 7, items: ["Diamond Crossbow", "AK-47", "TAR-21", "Astral Crossbow"] },
+  ];
+  for (const row of rows) {
+    row.items.forEach((item, i) => {
+      const gx = -30 + i;
+      const id = SFB.safe("gunDisplay", () => api.attemptCreateMeshEntity("BloxdBlock", { blockName: item, size: [1.15, 0.55, 0.2], autoRotate: false }), null);
+      if (id === null || id === undefined) return;
+      SFB.safe("gunDisplayPos", () => api.setPosition(id, [gx + 0.5, row.y, -11.35]));
+    });
+  }
+};
+/* Step-on warp pads: hub plaza <-> snipe ledge (QoL; not in SFA frames).
+ * Destinations land BESIDE the far plate so pads never chain-teleport. */
+SFB.WARP_PADS = [
+  { x0: -1, x1: 1, y: 81, z0: 10, z1: 12, dest: [5.5, 82, 0.5], label: "Snipe ledge" },
+  { x0: 2, x1: 4, y: 82, z0: -1, z1: 1, dest: [0.5, 81, 8.5], label: "Hub plaza" },
+];
+SFB._warpCd = new Map();
+SFB.warpTick = function () {
+  const ids = SFB.safe("warpIds", () => api.getPlayerIds(), []) || [];
+  for (const pid of ids) {
+    if (SFB.tickCount - (SFB._warpCd.get(pid) || -9999) < 30) continue;
+    const pos = SFB.safe("warpPos", () => api.getPosition(pid), null);
+    if (!pos) continue;
+    const fx = Math.floor(pos[0]), fz = Math.floor(pos[2]), gy = Math.floor(pos[1]) - 1;
+    for (const pad of SFB.WARP_PADS) {
+      if (fx < pad.x0 || fx > pad.x1 || fz < pad.z0 || fz > pad.z1 || gy !== pad.y) continue;
+      SFB._warpCd.set(pid, SFB.tickCount);
+      SFB.safe("warpTp", () => api.setPosition(pid, pad.dest));
+      SFB.safe("warpMsg", () => { if (SFB.hasApi("sendFlyingMiddleMessage")) api.sendFlyingMiddleMessage(pid, [pad.label + "!"], 0); });
+      SFB.sound(pid, "teleport", 1);
+      break;
+    }
+  }
+};
+/* Hub music loop: broadcastSound scheduler (original melody, !music). */
+SFB._music = { on: true, started: false, start: 0, last: -1 };
+SFB._musicEvents = null;
+SFB._buildMusicEvents = function () {
+  const P = { C3: 0.50, D3: 0.56, E3: 0.63, F3: 0.67, G3: 0.75, A3: 0.84, B3: 0.94, C4: 1.00, D4: 1.12, E4: 1.26, F4: 1.33, G4: 1.50, A4: 1.68, B4: 1.89, C5: 2.00, D5: 2.24, E5: 2.52, F5: 2.66, G5: 3.00, A5: 3.36, B5: 3.78, C6: 4.00, D6: 4.49, E6: 5.04, F6: 5.33, G6: 6.00 };
+  const BEAT = 60000 / 112;
+  const ev = [];
+  const add = (beat, sound, pitch, vol) => ev.push({ time: beat * BEAT, sound: sound, pitch: pitch, vol: vol });
+  const mel = [[0, "C5"], [0.5, "E5"], [1, "G5"], [1.5, "E5"], [2, "A5"], [2.5, "G5"], [3, "E5"], [3.5, "D5"], [4, "E5"], [4.5, "F5"], [5, "A5"], [5.5, "G5"], [6, "F5"], [6.5, "E5"], [7, "D5"], [7.5, "B4"], [8, "C5"], [8.5, "E5"], [9, "G5"], [9.5, "C6"], [10, "B5"], [10.5, "A5"], [11, "G5"], [11.5, "E5"], [12, "F5"], [12.5, "A5"], [13, "G5"], [13.5, "E5"], [14, "D5"], [14.5, "E5"], [15, "G5"], [15.5, "E5"]];
+  for (const [b, n] of mel) add(b, "harp_pling", P[n], 0.5);
+  const mel2 = [[16, "G5"], [18, "E5"], [20, "C5"], [22, "A4"], [24, "F4"], [26, "G5"], [28, "E5"], [30, "C5"]];
+  for (const [b, n] of mel2) add(b, "harp", P[n], 0.32);
+  const roots = ["C3", "C3", "G3", "C3", "F3", "F3", "C3", "F3", "C3", "C3", "G3", "C3", "G3", "G3", "D3", "G3"];
+  for (let i = 0; i < 32; i++) add(i, "bass", P[roots[i % 16]], 0.4);
+  for (let i = 0; i < 32; i += 4) add(i, "bassattack", P[roots[i % 16]], 0.34);
+  for (let i = 0; i < 32; i += 2) add(i, "bd", 1, 0.4);
+  for (let i = 1; i < 32; i += 2) add(i, "snare", 1, 0.3);
+  for (let i = 0; i < 64; i++) add(i * 0.5, "hat", i % 4 === 0 ? 1.05 : 0.95, i % 2 === 0 ? 0.16 : 0.12);
+  ev.sort((a, b) => a.time - b.time);
+  return ev;
+};
+SFB.musicStep = function (nowMs) {
+  const m = SFB._music;
+  if (!m || !m.on || !SFB.hasApi("broadcastSound")) return;
+  if (!SFB._musicEvents) SFB._musicEvents = SFB._buildMusicEvents();
+  const LEN = 32 * (60000 / 112);
+  if (!m.started) { m.started = true; m.start = nowMs; m.last = -1; }
+  let elapsed = nowMs - m.start;
+  if (elapsed >= LEN) { m.start = nowMs; elapsed = 0; m.last = -1; }
+  if (elapsed < 0) return;
+  for (const e of SFB._musicEvents) {
+    if (e.time > m.last && e.time <= elapsed) {
+      SFB.safe("musicNote", () => api.broadcastSound(e.sound, e.vol, e.pitch));
+    }
+  }
+  m.last = elapsed;
+};
+SFB.musicToggle = function (pid) {
+  SFB._music.on = !SFB._music.on;
+  if (SFB._music.on) SFB._music.started = false;
+  if (pid) SFB.send(pid, "Music " + (SFB._music.on ? "ON (hub loop)" : "OFF") + " — !music toggles.", SFB._music.on ? "#4ADE80" : "#F87171");
+  return SFB._music.on;
+};
+
 /* --- global leaderboard boards (Bloxd native Leaderboard mesh entities,
  * mounted on the gold north-wall frames east of the Gun Shop; values fed
  * by SFB.syncLeaderboardValues via the lobbyLeaderboardValues setting).
@@ -2924,34 +3080,51 @@ SFB.ensureLeaderboards = function () {
   }
 };
 
-SFB.plazaNpcs = new Map(); // mobId -> "guns" | "bounty" | "frost"
+SFB.plazaNpcs = new Map(); // entityId -> "guns" | "bounty" | "frost" | "gnome" | "guard"
 SFB._plazaSpawned = false;
 SFB.ensurePlazaNpcs = function () {
   if (SFB._plazaSpawned) return;
   SFB._plazaSpawned = true;
-  if (!SFB.hasApi("attemptSpawnMob")) return;
+  // Bloxdhub technique (character texture DB + best-NPC pattern): textured
+  // Person meshes with name tags + interact prompts; NPC-mob fallback if
+  // mesh creation is unavailable. See BHUB-ANALYSIS.md.
   const spots = [
-    ["guns", "Gun Shop", "#FACC15", "Open Gun Shop", -28, -11.5],
-    ["bounty", "Bounty Hunter", "#4ADE80", "Daily Bounties", -25.5, 5.5],
-    ["frost", "Frost Machine", "#BFEFFF", "Frost Machine", -26, -5],
+    ["guns", "Gun Shop", "#FACC15", "Open Gun Shop", -28, -11.5, "vendor", 1],
+    ["bounty", "Bounty Hunter", "#4ADE80", "Daily Bounties", -25.5, 5.5, "bounty", 1],
+    ["frost", "Frost Machine", "#BFEFFF", "Frost Machine", -26, -5, "frost", 1],
+    ["gnome", "Gnome", "#FACC15", "Talk", -31.8, -6, "gnome", 0.65],
+    ["guard", "Gate Knight", "#93C5FD", "Talk", 257.5, -2, "guard", 1],
   ];
-  for (const [kind, name, color, prompt, x, z] of spots) {
-    const mobId = SFB.safe("plazaNpc", () => api.attemptSpawnMob("NPC", x, SFB.cfg.entY, z, {
-      playSoundOnSpawn: false,
-      physicsOpts: { width: 1, height: 2, collidesEntities: false },
-    }), null);
-    if (mobId === null || mobId === undefined) continue;
-    SFB.plazaNpcs.set(mobId, kind);
-    SFB.safe("plazaAi", () => api.setMobAiState(mobId, "disabled", null, { hold: true }));
-    SFB.setBeastNameTag(mobId, name, color, prompt);
+  for (const [kind, name, color, prompt, x, z, skinKey, size] of spots) {
+    const skin = SFB.NPC_SKINS && SFB.NPC_SKINS[skinKey];
+    let id = null;
+    if (skin && SFB.hasApi("attemptCreateMeshEntity")) {
+      id = SFB.safe("plazaPerson", () => api.attemptCreateMeshEntity("Person", { size: size || 1, pose: "standing", textures: skin }, name), null);
+      if (id !== null && id !== undefined) {
+        SFB.safe("personPos", () => api.setPosition(id, [x, SFB.cfg.entY - 0.5, z]));
+      }
+    }
+    if ((id === null || id === undefined) && SFB.hasApi("attemptSpawnMob")) {
+      id = SFB.safe("plazaNpc", () => api.attemptSpawnMob("NPC", x, SFB.cfg.entY, z, {
+        playSoundOnSpawn: false,
+        physicsOpts: { width: 1, height: 2, collidesEntities: false },
+      }), null);
+      if (id !== null && id !== undefined) {
+        SFB.safe("plazaAi", () => api.setMobAiState(id, "disabled", null, { hold: true }));
+      }
+    }
+    if (id === null || id === undefined) continue;
+    SFB.plazaNpcs.set(id, kind);
+    SFB.setBeastNameTag(id, name, color, prompt);
     SFB.safe("plazaInteract", () => {
       if (SFB.hasApi("setTargetedPlayerSettingForEveryone")) {
-        api.setTargetedPlayerSettingForEveryone(mobId, "interactable", true, true);
-        api.setTargetedPlayerSettingForEveryone(mobId, "interactionPrompt", prompt, true);
+        api.setTargetedPlayerSettingForEveryone(id, "interactable", true, true);
+        api.setTargetedPlayerSettingForEveryone(id, "interactionPrompt", prompt, true);
       }
     });
   }
 };
+
 
 /* --- atmosphere: per-player fog (docs client options) ---
  * Inside a Blizzard-frozen zone: dense icy whiteout. Golden Sun: warm sky
@@ -3727,7 +3900,19 @@ SFB.doEquipBest = function (pid) {
  * api.openShop with toggle=false (AltAction repeats while held). */
 SFB.plazaNpcAction = function (pid, kind) {
   const st = SFB.loadState(pid);
+  if (kind === "gnome") {
+    SFB.sayDialogue(pid, "FREE chest, shiny one! It refills over time — come back when it says ready. Hands off the gnome hat though.", "Gnome", "#FACC15");
+    SFB.sound(pid, "pickUp", 1.2);
+    return;
+  }
+  if (kind === "guard") {
+    const sz = SFB.zoneById("subzero");
+    SFB.sayDialogue(pid, "Halt! The Glacier King's court lies ahead. " + SFB.fmt$(sz.gate) + " Range to pass — and " + SFB.fmt$(sz.stageCash) + " waits for the brave.", "Gate Knight", "#93C5FD");
+    SFB.sound(pid, "snow1", 1);
+    return;
+  }
   if (kind === "guns") {
+    SFB.sayDialogue(pid, "Fresh iron! The Sidekick's free, friend. Mind the first scoped shot — every catch grows your Luck dice.", "Gun Shop", "#FACC15");
     SFB.safe("openShop", () => { if (SFB.hasApi("openShop")) api.openShop(pid, false, SFB.CAT.guns, false); });
     SFB.sound(pid, "pickUp", 1.1);
   } else if (kind === "frost") {
@@ -3856,7 +4041,7 @@ SFB.sendHelp = function (pid) {
     "Catches go to the BACKPACK. EQUIP BEST (Shop) fills the pen; E/right-click a pen animal to PICK UP.",
     "Stand on your dummy circle to auto-train Range every 0.5s. Sell price = 60s of pen income.",
     "Blizzards freeze 3 zones - Frost Moths drop Frost Shards for the Frost Machine (Snow biome).",
-    "Commands: !help !stats !board !equipbest !selldup !sellall !farm !egg !chest",
+    "Commands: !help !stats !board !equipbest !selldup !sellall !farm !egg !chest !music",
     "!frost 1k|2k|5k (spend shards to freeze your best backpack brainrot)",
     "!buy <sidekick|bandit|thumper|prairie|talon|bushwhacker|ridgeback|longhorn|riptide|glacier|stormcaller|venomfang|hexblade|overdrive|magmacore|sunspear|phoenix|dragonborne|voidreaper|celestial|abductor>",
     "!dummy (buy next dummy) · !code <code>",
@@ -3918,6 +4103,7 @@ onPlayerJoin = (pid) => {
       SFB.safe("kickNoPack", () => api.kickPlayer(pid, "Snipe for Brainrots needs its texture pack! Tap APPLY on the pack prompt, then rejoin."));
       return;
     }
+    SFB.safe("musicVol", () => { if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "musicVolumeLevel", 0.5); });
     const st = SFB.loadState(pid);
     SFB.rollQuestDay(st);
     // Offline pen income (SFA): 3.34% after 60s away, 24h cap.
@@ -4037,6 +4223,7 @@ onPlayerChat = (pid, message) => {
     else if (cmd === "farm" || cmd === "buyslot") SFB.buyFarmLevel(pid);
     else if (cmd === "frost") SFB.frostAttempt(pid, arg || "1k");
     else if (cmd === "chest") SFB.claimFreeChest(pid);
+    else if (cmd === "music") SFB.musicToggle(pid);
     else if (cmd === "egg") SFB.buyScaledEgg(pid);
     else if (cmd === "code") {
       SFB.redeemCode(pid, arg);
@@ -4138,6 +4325,8 @@ tick = () => {
     if (SFB.ensurePlazaNpcs) SFB.ensurePlazaNpcs(); // once (flag-guarded)
     if (SFB.ensureLeaderboards) SFB.ensureLeaderboards(); // once (flag-guarded)
     SFB.sampleBeasts();
+    if (SFB.warpTick) SFB.warpTick(); // plaza <-> ledge step pads
+    if (SFB.musicStep) SFB.musicStep(SFB.nowMs ? SFB.nowMs() : Date.now()); // hub music loop
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).
     if (SFB.tickCount % 5 === 0) { // step every 5 ticks; cadence gate inside (tap = 5, base = 10)

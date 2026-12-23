@@ -33,6 +33,7 @@ let mockPackOk = true; // isUsingCustomGameTexturePack toggle
 const kicks = [];
 const camDirs = [];
 const meshCreated = [];
+const sounds = [], aiStates = [], rotations = [], clientOpts = [], flyMsgs = [];
 const targetedSettings = [];
 const db = new Map();
 let shopCalls = 0;
@@ -46,22 +47,25 @@ globalThis.api = {
   getPlayerDbValue: (pid, key) => db.get(pid + ":" + key) ?? null,
   setPlayerDbValue: (pid, key, val) => db.set(pid + ":" + key, val),
   getPosition: (id) => positions.get(id) ?? null,
-  setPosition: (pid, x, y, z) => positions.set(pid, [x, y, z]),
+  setPosition: (pid, x, y, z) => positions.set(pid, Array.isArray(x) ? x.slice(0, 3) : [x, y, z]),
   getEntityName: (id) => names.get(id) ?? String(id),
   getPlayerIds: () => [...positions.keys()].filter((k) => typeof k === "string" && k.startsWith("p")),
   sendMessage: (pid, text) => messages.push({ pid, text }),
   broadcastMessage: (text) => messages.push({ pid: "*", text }),
-  broadcastSound: () => {},
+  broadcastSound: (sound, vol, pitch) => sounds.push({ sound, vol, pitch }),
   giveItem: () => {},
   setItemSlot: () => {},
-  setClientOption: () => {},
+  setClientOption: (pid, key, val) => clientOpts.push({ pid, key, val }),
   configureShopCategory: () => {},
   createShopItemForPlayer: () => { shopCalls++; },
   attemptSpawnMob: (type, x, y, z, opts) => { const id = "mob" + (++nextEid); positions.set(id, [x, y, z]); spawned.push({ id, type, x, y, z, opts }); return id; },
-  setMobAiState: () => {},
+  setMobAiState: (id, state) => aiStates.push({ id, state }),
   setTargetedPlayerSettingForEveryone: (id, setting, val) => targetedSettings.push({ id, setting, val }),
   attemptCreateMeshEntity: (type, opts, name) => { const id = "mesh" + (++nextEid); meshCreated.push({ id, type, opts, name }); return id; },
-  setEntityRotation: () => {},
+  setEntityRotation: (id, x, y, z) => rotations.push({ id, rot: [x, y, z] }),
+  getEntityRotation: (id) => [0, 0, 0],
+  sendFlyingMiddleMessage: (pid, lines) => flyMsgs.push({ pid, lines }),
+  now: () => Date.now(),
   setLifeformScale: () => {},
   setBlockRect: (a, b, name) => placedRects.push({ a, b, name }),
   setBlock: (x, y, z, name) => placedBlocks.set(x + "," + y + "," + z, name),
@@ -533,9 +537,9 @@ console.log("[texture pack force + HUD compass/rightinfo]");
   SFB._blizzardUntilTick = savedUntil;
   check("blizzard whiteout fog inside frozen zone", fogSeen.some((f) => f.startsWith("fogBlockDistanceOverride=")));
   SFB.ensurePlazaNpcs();
-  check("plaza NPC stations spawn (3)", SFB.plazaNpcs.size === 3);
+  check("plaza NPC stations spawn (5)", SFB.plazaNpcs.size === 5);
   SFB.ensureLeaderboards();
-  check("global leaderboard meshes created (3)", meshCreated.length === 3 && meshCreated[0].type === "Leaderboard" && meshCreated[0].opts.leaderboard === "mostAnimals" && meshCreated[1].opts.title === "TOP MONEY" && meshCreated[2].opts.leaderboard === "luckiestCatch");
+  check("global leaderboard meshes created (3)", (() => { const lb = meshCreated.filter((m) => m.type === "Leaderboard"); return lb.length === 3 && lb[0].opts.leaderboard === "mostAnimals" && lb[1].opts.title === "TOP MONEY" && lb[2].opts.leaderboard === "luckiestCatch"; })());
   st.stats.earned = 123456; st.stats.bestCatch = 777;
   SFB.syncLeaderboardValues("p1");
   check("lobbyLeaderboardValues synced", targetedSettings.some((t) => t.id === "p1" && t.setting === "lobbyLeaderboardValues" && t.val.topMoney === 123456 && t.val.luckiestCatch === 777 && typeof t.val.mostAnimals === "number"));
@@ -621,6 +625,35 @@ console.log("[texture pack force + HUD compass/rightinfo]");
   check("backdrop hill mound", blk(17, 83, 52) === "Stone" && blk(7, 83, -51) === "Grass Block");
   SFB.ensureWorldBuilt();
   check("world build is idempotent (queued once)", SFB._buildQueue.length === 0);
+  // Bloxdhub additions (BHUB-ANALYSIS.md): Person NPCs, gun displays,
+  // static chairs, warp pads, hub music, beast naps.
+  check("person NPC meshes with skins (5)", meshCreated.filter((m) => m.type === "Person").length === 5 && meshCreated.find((m) => m.type === "Person").opts.textures.skin !== undefined);
+  check("plaza gnome + guard kinds", [...SFB.plazaNpcs.values()].includes("gnome") && [...SFB.plazaNpcs.values()].includes("guard"));
+  check("gun display meshes (9)", meshCreated.filter((m) => m.type === "BloxdBlock" && ["Wood Bow", "M1911", "MP40", "Gold Crossbow", "M16", "Diamond Crossbow", "AK-47", "TAR-21", "Astral Crossbow"].includes(m.opts.blockName)).length === 9);
+  check("static chair parts (36)", meshCreated.filter((m) => m.type === "BloxdBlock").length === 45);
+  check("warp pad plates placed", blk(0, 81, 11) === "Yellow Concrete" && blk(3, 82, 0) === "Yellow Concrete");
+  check("warp pad teleports plaza->ledge", (() => { positions.set("p1", [0.5, 82, 11.5]); SFB.warpTick(); const pp = positions.get("p1"); return pp && pp[0] === 5.5 && pp[2] === 0.5; })());
+  check("hub music scheduler fires + toggles", (() => {
+    SFB._music.on = true; SFB._music.started = false; SFB._music.last = -1;
+    const before = sounds.length;
+    SFB.musicStep(1000000); SFB.musicStep(1000640);
+    const fired = sounds.length > before;
+    const off = SFB.musicToggle(null);
+    const mid = sounds.length;
+    SFB._music.started = false; SFB.musicStep(2000000); SFB.musicStep(2000640);
+    const silent = sounds.length === mid;
+    SFB.musicToggle(null);
+    return fired && off === false && silent;
+  })());
+  check("beast sleep roll + wake restores", (() => {
+    const b = SFB.spawnBeast("farm");
+    if (!b) return false;
+    if (!SFB._beastSleep(b)) return false;
+    const slept = rotations.length > 0 && rotations[rotations.length - 1].rot[2] === Math.PI / 2 && aiStates.some((a) => a.state === "disabled");
+    SFB._beastWake(b);
+    const woke = rotations[rotations.length - 1].rot[2] === 0 && aiStates.some((a) => a.state === "idleBeforeWalking");
+    return slept && woke;
+  })());
 }
 
 console.log("[SFA audit: subzero/mystery/codes/caps/dice]");
