@@ -117,9 +117,20 @@ function decodeB64(b64) {
   return out;
 }
 
+const atlasPromise = new Promise((resolve) => {
+  new THREE.TextureLoader().load('vendor/texture-atlas.png', (t) => {
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestFilter;
+    t.generateMipmaps = false;
+    t.colorSpace = THREE.SRGBColorSpace;
+    resolve(t);
+  }, undefined, () => resolve(null));
+});
+
 fetch('./mapdata.json')
   .then((r) => r.json())
-  .then((data) => {
+  .then(async (data) => {
+    const tex = await atlasPromise;
     const { x0, z0 } = data.bounds;
     const count = data.count;
     const xs = new Uint16Array(decodeB64(data.xs).buffer, 0, count);
@@ -148,27 +159,59 @@ fetch('./mapdata.json')
       else if (sh === 10) inst.push([bx + 0.5, by + 0.3, bz + 0.5, 0.45, 0.6, 0.45, ci]);
       else inst.push([bx + 0.5, by + 0.5, bz + 0.5, 1, 1, 1, ci]);
     }
-    const geo = new THREE.BoxGeometry(1, 1, 1);
-    const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-    const mesh = new THREE.InstancedMesh(geo, mat, inst.length);
+    // Group instances by block type. Textured types render with the real
+    // Bloxd atlas tiles (same registry data + convention as the 32-build
+    // viewer: tiles[axis*2 + (positive?0:1)] = [+x,-x,+y,-y,+z,-z] pixel
+    // rects in the 1152x216 atlas); the rest keep flat colours.
+    const table = data.tiles || null;
+    const groups = new Map();
+    for (const t of inst) {
+      if (!groups.has(t[6])) groups.set(t[6], []);
+      groups.get(t[6]).push(t);
+    }
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+    const texturedGeo = (tiles) => {
+      const g = unitBox.clone();
+      const uv = g.attributes.uv;
+      for (let i = 0; i < uv.count; i++) {
+        const tile = tiles[Math.floor(i / 4)] || tiles[0] || [0, 0];
+        const u = uv.getX(i), v = uv.getY(i);
+        uv.setXY(i, (tile[0] + u * 16) / 1152, 1 - (tile[1] + (1 - v) * 16) / 216);
+      }
+      uv.needsUpdate = true;
+      return g;
+    };
     const m4 = new THREE.Matrix4();
     const q = new THREE.Quaternion();
-    const col = new THREE.Color();
     const v = new THREE.Vector3();
     const sc2 = new THREE.Vector3();
-    for (let n = 0; n < inst.length; n++) {
-      const t = inst[n];
-      v.set(t[0], t[1], t[2]);
-      sc2.set(t[3], t[4], t[5]);
-      m4.compose(v, q, sc2);
-      mesh.setMatrixAt(n, m4);
-      const c = palette[t[6]];
-      col.setRGB(c[0] / 255, c[1] / 255, c[2] / 255);
-      mesh.setColorAt(n, col);
+    for (const [ci, list] of groups) {
+      const info = table ? table[ci] : null;
+      let geo, mat;
+      if (info && info.t && tex) {
+        geo = texturedGeo(info.t);
+        mat = new THREE.MeshLambertMaterial({
+          map: tex,
+          transparent: !!info.tr,
+          alphaTest: info.tr ? 0.35 : 0,
+          opacity: info.n === 'Water' ? 0.8 : 1,
+        });
+      } else {
+        geo = unitBox;
+        const c = info ? info.c : (palette[ci] || [255, 0, 255]);
+        mat = new THREE.MeshLambertMaterial({ color: new THREE.Color(c[0] / 255, c[1] / 255, c[2] / 255) });
+      }
+      const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+      for (let n = 0; n < list.length; n++) {
+        const t = list[n];
+        v.set(t[0], t[1], t[2]);
+        sc2.set(t[3], t[4], t[5]);
+        m4.compose(v, q, sc2);
+        mesh.setMatrixAt(n, m4);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      scene.add(mesh);
     }
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    scene.add(mesh);
     statusEl.textContent = count.toLocaleString() + ' blocks rendered · drag to orbit, wheel to zoom';
     setView('hub');
   })

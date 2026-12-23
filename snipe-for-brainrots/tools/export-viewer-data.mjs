@@ -70,6 +70,32 @@ for (const [key, name] of placedBlocks) {
   cellBlocks.push([x, y, z, name]);
 }
 
+// --- real Bloxd textures: tile rects from the Build Explorer registry ---
+// (wip/workshop/schematics/build-explorer/data/registry.json; same data the
+// 32-build viewer renders with. Atlas image: viewer/vendor/texture-atlas.png.)
+const REG = {};
+try {
+  const reg = JSON.parse(readFileSync(join(root, "..", "wip", "workshop", "schematics", "build-explorer", "data", "registry.json"), "utf8"));
+  for (const e of Object.values(reg.entries || {})) {
+    if (!e || !e.tiles) continue;
+    const base = String(e.name || "").split("|meta|")[0];
+    if (base && !(base in REG)) REG[base] = e;
+  }
+} catch (err) { console.log("registry unavailable, flat colours only:", err.message); }
+const TILE_ALIAS = { "Placed Water": "Water", "Glow Lamp": "Lantern" };
+function tileEntryFor(name) {
+  const base = String(name || "").split("|meta|")[0];
+  if (REG[base]) return REG[base];
+  if (TILE_ALIAS[base] && REG[TILE_ALIAS[base]]) return REG[TILE_ALIAS[base]];
+  // Registry subset only carries some wood variants: borrow a sibling's
+  // tiles (e.g. Plum Fence -> Pine Fence, Maple Fence Gate -> Pine Fence Gate).
+  const suffix = base.replace(/^(Maple|Pine|Plum|Cedar|Aspen|Jungle|Palm|Pear|Cherry|Spectral|Mango)\s+/, "");
+  if (suffix !== base) {
+    for (const k of Object.keys(REG)) if (k === suffix || k.endsWith(" " + suffix)) return REG[k];
+  }
+  return null;
+}
+
 function colorOf(n) {
   n = n || "";
   const base = n.replace(/ (Slab|Stairs|Fence Gate|Fence|Trapdoor|Door|Carpet|Ladder)$/, "");
@@ -137,6 +163,8 @@ function shapeOf(n) {
 }
 const palette = [];
 const paletteIdx = new Map();
+const blockTable = []; // { n, t:[tiles]|null, tr, c:[rgb] } — cs[] indexes this
+const blockIdx = new Map();
 const xs = new Uint16Array(cellBlocks.length);
 const ys = new Uint8Array(cellBlocks.length);
 const zs = new Uint8Array(cellBlocks.length);
@@ -152,7 +180,13 @@ cellBlocks.forEach(([x, y, z, name], i) => {
     paletteIdx.set(c, palette.length);
     palette.push(rgb);
   }
-  cs[i] = paletteIdx.get(c);
+  const base = String(name || "").split("|meta|")[0];
+  if (!blockIdx.has(base)) {
+    const ent = tileEntryFor(name);
+    blockIdx.set(base, blockTable.length);
+    blockTable.push({ n: base, t: ent ? ent.tiles : null, tr: !!(ent && ent.transparent), c: rgb });
+  }
+  cs[i] = blockIdx.get(base);
   ss[i] = shapeOf(name);
 });
 const xsBytes = Buffer.from(xs.buffer);
@@ -162,6 +196,7 @@ const out = {
   bounds: { x0: X0, x1: X1, z0: Z0, z1: Z1, baseY: BASE_Y },
   count: cellBlocks.length,
   palette,
+  tiles: blockTable,
   xs: xsPadded.toString("base64"),
   ys: Buffer.from(ys).toString("base64"),
   zs: Buffer.from(zs).toString("base64"),
@@ -171,5 +206,7 @@ const out = {
 const filled = cellBlocks.length;
 const dest = join(root, "viewer", "mapdata.json");
 writeFileSync(dest, JSON.stringify(out));
-console.log("blocks:", filled, "palette:", palette.length, "->", dest,
+const textured = blockTable.filter((b) => b.t).length;
+console.log("blocks:", filled, "palette:", palette.length, "block types:", blockTable.length, "textured:", textured, "flat:", blockTable.length - textured, "->", dest,
   "(" + (JSON.stringify(out).length / 1024).toFixed(0) + " KB)");
+console.log("flat-colour types:", blockTable.filter((b) => !b.t).map((b) => b.n).join(", ") || "none");
