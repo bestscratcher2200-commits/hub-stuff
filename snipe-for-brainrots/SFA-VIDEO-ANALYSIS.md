@@ -365,3 +365,24 @@ only), fullscreen letterboxed voxel-dice/card overlays (text slot
 only), voxel animal models (Bloxd mobs + tint/scale), Roblox
 Shop/Index/paw buttons and stud texture. Everything the engine *can*
 express from these frames is now in.
+
+## Starting area + plots build (2026-12-22)
+
+Built the spawn/hub foreground from frames 01/02 (the corridor was
+already done): STARTING PADDOCK at the west plaza around the Spawn
+Block spot (~(-30,0)) — cream double-rail fence on chunky tan posts,
+east gate gap onto the orange path; fringed dirt cliff backdrop on
+the mesa west edge (dirt face, grass cap, hanging fringe teeth) with
+December stockings hung on the face and cone trees over the top;
+flat yellow guide triangles at the spawn point trailing east along
+the grass to the ledge (frames 01/02); a big BUY-A-DUMMY sign board
+(plank frame, yellow panel, red price button — Bloxd has no
+sign-text API, so colour-blocked like the stall boards) at the plot
+entrance; plot gate sign panels behind the existing paw-sign posts.
+The south decorative dummy moved from (-29,6) to (-29,9) to clear
+the paddock rail; the Frost Machine forms the paddock NE corner.
+Everything else (pens, pedestals, training rings, shrine posts,
+planters, benches, stall, boards, stations) unchanged.
+
+Viewer export: 74,232 blocks. Hub top-down render:
+`references/hub-startingarea-topdown.png`. Tests: 237 asserts.

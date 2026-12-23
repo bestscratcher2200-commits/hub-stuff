@@ -1113,7 +1113,7 @@ SFB.ensureWorldBuilt = function () {
   // borders or medallion; orange path + shop pad do the marking) ---
   R(-34, Y, -14, -24, Y, 14, ["Grass Block"]);
   // (plaza lamp/notice pillars removed: SFA hub is open grass)
-  SFB._buildFeatures(); // pads, zone landmarks, dressing (second pass)
+  SFB._buildFeatures(); // pads, terraces, hub/plot dressing (second pass)
 };
 
 /* --- build features (SIMPLE MAP pass) --------------------------------------
@@ -1301,6 +1301,7 @@ SFB._buildFeatures = function () {
     slab(-8, zc - 7, -8, zc - 2, Y + 2, fence);
     slab(-8, zc + 2, -8, zc + 7, Y + 2, fence);
     col(-8, zc, Y + 2, Y + 2, [fence[0].replace("Fence", "Fence Gate")]); // species-matched gate in the east gap (all 11 wood gates exist)
+    box(-7, Y + 2, zc - 3, -7, Y + 4, zc - 1, ["Jungle Wood Planks"]); // gate sign board
     col(-7, zc - 2, Y + 2, Y + 3, ["Maple Log", "Jungle Log"]); col(-7, zc - 2, Y + 4, Y + 4, ["Blue Wool"]); // paw-print capacity sign by the gate (SFA plot sign)
     for (const [px, pz] of [[-20, zc - 3], [-14, zc - 3], [-20, zc + 3], [-14, zc + 3]]) {
       col(px, pz, Y + 2, Y + 3, ["Maple Log", "Jungle Log"]); // training shrine posts
@@ -1336,7 +1337,7 @@ SFB._buildFeatures = function () {
     col(dx - 1, dz, Y + 6, Y + 6, ["Black Wool"]); col(dx + 1, dz, Y + 6, Y + 6, ["Black Wool"]); // dark eyes
     col(dx, dz, Y + 7, Y + 7, ["Pumpkin"]); // cap
   };
-  dummyFigure(-26, -2); dummyFigure(-20, 2); dummyFigure(-29, 6);
+  dummyFigure(-26, -2); dummyFigure(-20, 2); dummyFigure(-29, 9); // south dummy clear of the starting paddock rail
   for (let wx = -29; wx <= -25; wx += 2) col(wx, -8, Y + 1, Y + 1, ["White Concrete"]); // back dashes (z=-9 row is the stall platform)
   col(-30, -7, Y + 1, Y + 1, ["White Concrete"]); col(-25, -7, Y + 1, Y + 1, ["White Concrete"]); // sides
   col(-30, -6, Y + 1, Y + 1, ["White Concrete"]); col(-25, -6, Y + 1, Y + 1, ["White Concrete"]); // front corners (machine fills mid-front)
@@ -1347,6 +1348,54 @@ SFB._buildFeatures = function () {
   R(2, Y + 2, -1, 4, Y + 2, 1, ["Yellow Concrete"]);
   col(2, -1, Y + 3, Y + 4, ["Maple Log"]); col(2, -1, Y + 5, Y + 5, ["Glow Lamp"]);
   col(4, 1, Y + 3, Y + 4, ["Maple Log"]); col(4, 1, Y + 5, Y + 5, ["Glow Lamp"]);
+  // STARTING PADDOCK (frames 01/02): fenced grass spawn yard on the west
+  // plaza around the Spawn Block spot (~(-30,0)) — cream double rails on
+  // chunky tan posts, gate gap east onto the orange path, and a fringed
+  // dirt cliff backdrop with hanging stockings + cone trees over the top
+  // (December seasonal dressing from the frames). The Frost Machine sits
+  // on the NE corner, so the north rail stops short of it.
+  const padPost = ["Maple Log", "Jungle Log"];
+  const padRail = ["White Wool"];
+  for (const [x1, z1, x2, z2] of [[-33, -5, -30, -5], [-33, 5, -28, 5], [-33, -5, -33, 5], [-28, -5, -28, -2], [-28, 2, -28, 5]]) {
+    box(x1, Y + 1, z1, x2, Y + 1, z2, padRail);
+    box(x1, Y + 2, z1, x2, Y + 2, z2, padRail);
+  }
+  for (let px = -33; px <= -30; px += 2) col(px, -5, Y + 1, Y + 3, padPost);
+  for (let px = -33; px <= -28; px += 2) col(px, 5, Y + 1, Y + 3, padPost);
+  for (let pz = -3; pz <= 5; pz += 2) col(-33, pz, Y + 1, Y + 3, padPost);
+  for (const pz of [-5, -2, 2, 5]) col(-28, pz, Y + 1, Y + 3, padPost);
+  box(-34, Y + 1, -8, -34, Y + 6, 8, ["Dirt", "Rocky Dirt"]); // cliff face on the mesa west edge
+  box(-34, Y + 7, -8, -34, Y + 7, 8, ["Grass Block"]); // cap
+  for (let cz = -8; cz <= 8; cz++) {
+    const hsh = (((cz * 73856093) ^ 0x51ab) >>> 0);
+    const depth = 2 + (hsh % 3); // hanging fringe teeth on the east face
+    box(-33, Y + 8 - depth, cz, -33, Y + 6, cz, ["Grass Block"]);
+  }
+  for (const [sz, sc] of [[-6, "Red Wool"], [-3, "Green Wool"], [0, "Blue Wool"], [3, "Red Wool"], [6, "Green Wool"]]) {
+    col(-33, sz, Y + 3, Y + 4, [sc]); // stocking body
+    col(-33, sz, Y + 5, Y + 5, ["White Wool"]); // cuff
+  }
+  for (const cz of [-6, 6]) { // small cone trees over the cliff top
+    col(-34, cz, Y + 8, Y + 9, padPost);
+    blob(-34, Y + 10, cz, 1, ["Jungle Leaves"]);
+    col(-34, cz, Y + 11, Y + 11, ["Jungle Leaves"]);
+    col(-34, cz, Y + 12, Y + 12, ["Glow Lamp"]);
+  }
+  // BUY-A-DUMMY sign (frame 02): big board at the plot entrance east of
+  // the paddock — plank frame, yellow panel, red price button. (Bloxd
+  // has no sign-text API, so the board is colour-blocked like the stall.)
+  col(-24, -6, Y + 1, Y + 2, padPost); col(-24, -1, Y + 1, Y + 2, padPost);
+  box(-24, Y + 3, -6, -24, Y + 6, -1, ["Jungle Wood Planks"]);
+  box(-25, Y + 3, -5, -25, Y + 5, -2, ["Yellow Concrete"]);
+  box(-26, Y + 3, -4, -26, Y + 4, -3, ["Red Concrete"]);
+  box(-24, Y + 7, -6, -24, Y + 7, -1, ["Jungle Log"]);
+  // Flat yellow guide triangles (frames 01/02): at the spawn point and
+  // trailing east along the grass toward the plots/ledge.
+  const guideTri = (gx, gz) => {
+    box(gx, Y, gz - 1, gx, Y, gz + 1, ["Yellow Concrete"]);
+    col(gx + 1, gz, Y, Y, ["Yellow Concrete"]);
+  };
+  guideTri(-30, 0); guideTri(-25, 3); guideTri(-19, 3); guideTri(-13, 3); guideTri(-7, 3);
   // Terraced dirt cliffs behind the hub (SFA hub screenshots: stepped voxel
   // dirt walls with grass caps enclose the plaza/plots area).
   for (const s of [-1, 1]) {
