@@ -477,6 +477,7 @@ SFB.ensureWorldBuilt = function () {
   const stone = ["Stone Bricks"];
   const brick = ["Bricks", "Stone Bricks"];
   const pumpk = ["Pumpkin", "Stone Bricks"];
+  const laneGreen = ["Green Concrete"]; // SFA shooting lane + hub floor: vivid green
   // --- sealed foundation: solid mesa over superflat terrain ---
   R(-34, 1, -70, 268, 1, 70, ["Bedrock"]);
   R(-34, Y - 1, -70, 268, Y - 1, 70, ["Stone"]);
@@ -505,7 +506,7 @@ SFB.ensureWorldBuilt = function () {
     R(z.x0, Y, -24, z.x1 - 1, Y, 24, fl);
     R(z.x0, Y, -24, z.x1 - 1, Y, -14, ac); // accent aprons beside the rails
     R(z.x0, Y, 14, z.x1 - 1, Y, 24, ac);
-    for (const lz of SFB.cfg.lanes) R(z.x0, Y, lz - 1, z.x1 - 1, Y, lz + 1, stone);
+    for (const lz of SFB.cfg.lanes) R(z.x0, Y, lz - 1, z.x1 - 1, Y, lz + 1, laneGreen); // green shooting lane (SFA map guide)
     R(z.x0, Y, -24, z.x0, Y, 24, ac); // divider accent strip
     // 2-high rails with accent caps; walking gap at each arch (x0..x0+1)
     const xEnd = i + 1 < SFB.cfg.zones.length ? SFB.cfg.zones[i + 1].x0 - 2 : z.x1 - 1;
@@ -516,6 +517,12 @@ SFB.ensureWorldBuilt = function () {
   }
   // Corridor plots->lane + far-east cap floor.
   R(-8, Y, -24, 5, Y, 24, stone);
+  // Orange path (SFA): glowing orange strip from the hub to the shooting
+  // ledge along the z=0 corridor, widening east of the pens. Glow Lamp
+  // cells every 6 blocks sell the glow in the real game screenshots.
+  R(-24, Y, 0, 5, Y, 0, ["Orange Concrete"]);
+  R(-8, Y, 1, 5, Y, 1, ["Orange Concrete"]);
+  for (let gx = -21; gx <= 5; gx += 6) R(gx, Y, 0, gx, Y, 0, ["Glow Lamp"]);
   R(258, Y, -24, 268, Y, 24, ["Obsidian"]);
   // --- background colonnades behind both rails (depth + zone rhythm) ---
   let colStep = 0;
@@ -548,7 +555,7 @@ SFB.ensureWorldBuilt = function () {
   for (const pen of SFB.cfg.pens) {
     const zc = pen.z;
     R(-24, Y, zc - 7, -8, Y, zc + 7, ["Grass Block"]);
-    R(-24, Y + 1, zc - 7, -8, Y + 1, zc + 7, plank);
+    R(-24, Y + 1, zc - 7, -8, Y + 1, zc + 7, ["Grass Block"]); // pen floor: grass (SFA plots are on vivid grass)
     // stone border on the plate edge
     R(-24, Y + 1, zc - 7, -8, Y + 1, zc - 7, stone);
     R(-24, Y + 1, zc + 7, -8, Y + 1, zc + 7, stone);
@@ -573,7 +580,7 @@ SFB.ensureWorldBuilt = function () {
     }
   }
   // --- spawn plaza: bordered floor, medallion, lamps, notice pillars ---
-  R(-34, Y, -14, -24, Y, 14, stone);
+  R(-34, Y, -14, -24, Y, 14, laneGreen); // hub floor: vivid green (SFA screenshots)
   R(-34, Y, -14, -24, Y, -14, brick);
   R(-34, Y, 14, -24, Y, 14, brick);
   R(-34, Y, -14, -34, Y, 14, brick);
@@ -931,6 +938,12 @@ SFB._buildFeatures = function () {
       col(-23, pz2, Y + 2, Y + 2, ["Dirt"]);
       col(-23, pz2, Y + 3, Y + 3, fl);
     }
+    // SFA training circle: white dashed ring on the grass around the dummy
+    // (r~3 = autoTrainRadius; alternating cells for the dashed look).
+    for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+      const d2 = dx * dx + dz * dz;
+      if (d2 >= 7 && d2 <= 11 && ((dx + dz) % 2 === 0)) col(-17 + dx, zc + dz, Y + 1, Y + 1, ["White Concrete"]);
+    }
     slab(-22, zc - 5, -19, zc - 5, Y + 2, ["Maple Wood Planks", "Jungle Wood Planks"]); // bench back
   });
   // Plaza fountain (basin + water + pillar + lantern) and benches.
@@ -943,6 +956,65 @@ SFB._buildFeatures = function () {
     col(-28, bz, Y + 1, Y + 1, ["Stone Bricks"]);
     col(-26, bz, Y + 1, Y + 1, ["Stone Bricks"]);
   }
+  // Terraced dirt cliffs behind the hub (SFA hub screenshots: stepped voxel
+  // dirt walls with grass caps enclose the plaza/plots area).
+  for (const s of [-1, 1]) {
+    const steps = [[15, 2], [17, 3], [19, 4], [21, 5]];
+    for (const [zo, h] of steps) {
+      for (let tx = -34; tx <= -24; tx++) {
+        col(tx, s * zo, Y + 1, Y + h - 1, ["Dirt", "Rocky Dirt"]);
+        col(tx, s * zo, Y + h, Y + h, ["Grass Block"]);
+      }
+    }
+  }
+  // Gun Shop stall (SFA hub screenshot): wooden stall on a platform at the
+  // plaza north end — pegboard back wall, two gun shelves, striped
+  // green/white awning, counter, yellow arrow marker. NPC stands inside.
+  const stallWood = ["Jungle Wood Planks", "Maple Wood Planks", "Stone Bricks"];
+  const stallBack = ["Maple Wood Planks", "Jungle Wood Planks", "Stone Bricks"];
+  slab(-32, -13, -24, -9, Y + 1, stallWood); // platform
+  box(-32, Y + 2, -13, -24, Y + 9, -13, stallBack); // pegboard back wall
+  box(-32, Y + 2, -13, -32, Y + 9, -10, stallWood); // side posts
+  box(-24, Y + 2, -13, -24, Y + 9, -10, stallWood);
+  box(-31, Y + 2, -10, -25, Y + 3, -10, stallWood); // counter body
+  slab(-32, -11, -24, -9, Y + 4, stallBack); // counter top
+  slab(-31, -12, -25, -12, Y + 5, stallWood); // shelf 1 (guns on Y+6)
+  slab(-31, -12, -25, -12, Y + 7, stallWood); // shelf 2 (guns on Y+8)
+  for (let gx = -30; gx <= -26; gx++) {
+    col(gx, -12, Y + 6, Y + 6, [gx % 2 ? "Black Concrete" : "Stone"]);
+    col(gx, -12, Y + 8, Y + 8, [gx % 2 ? "Stone" : "Black Concrete"]);
+  }
+  col(-31, -12, Y + 6, Y + 6, ["Blue Wool"]); col(-25, -12, Y + 6, Y + 6, ["Purple Wool"]);
+  col(-31, -12, Y + 8, Y + 8, ["Purple Wool"]); col(-25, -12, Y + 8, Y + 8, ["Blue Wool"]);
+  for (let ax = -33; ax <= -23; ax++) // striped awning (green/white, SFA icon)
+    slab(ax, -14, ax, -8, Y + 10, [ax % 2 === 0 ? "Green Wool" : "White Wool"]);
+  box(-29, Y + 9, -9, -27, Y + 9, -9, ["Yellow Concrete"]); // arrow marker (▼)
+  col(-28, -9, Y + 8, Y + 8, ["Yellow Concrete"]);
+  // FREE chest beside the stall (SFA: big golden chest, dark mouth).
+  box(-33, Y + 1, -8, -31, Y + 2, -7, ["Yellow Concrete"]);
+  box(-32, Y + 2, -7, -32, Y + 2, -7, ["Black Wool"]); // mouth inset facing plaza
+  box(-33, Y + 3, -8, -31, Y + 3, -7, ["Yellow Concrete"]); // lid
+  col(-32, -7, Y + 3, Y + 3, ["Glow Lamp"]); // golden glow trim
+  // Leaderboards (SFA hub: 3 gold-framed boards — LUCKIEST CATCH purple,
+  // TOP MONEY green, MOST ANIMALS blue — along the plaza south edge.
+  // Viewer facing south sees purple/green/blue left-to-right, as in game.)
+  const boards = [[-32, "Purple Wool"], [-28, "Green Wool"], [-24, "Blue Wool"]];
+  for (const [bcx, header] of boards) {
+    box(bcx - 1, Y + 2, 13, bcx + 1, Y + 7, 13, ["Yellow Concrete"]); // gold frame
+    box(bcx - 1, Y + 3, 13, bcx + 1, Y + 6, 13, ["Black Wool"]); // board face
+    box(bcx - 1, Y + 6, 13, bcx + 1, Y + 6, 13, [header]); // header stripe
+    slab(bcx - 1, 13, bcx + 1, 13, Y + 5, ["Light Gray Wool"]); // list rows
+    slab(bcx - 1, 13, bcx + 1, 13, Y + 3, ["Light Gray Wool"]);
+  }
+  // Bounty board (east plaza south): posts + plank board with green header.
+  col(-27, 4, Y + 1, Y + 3, stallWood); col(-27, 7, Y + 1, Y + 3, stallWood);
+  box(-27, Y + 3, 4, -27, Y + 4, 7, stallBack);
+  box(-27, Y + 5, 4, -27, Y + 5, 7, ["Green Wool"]);
+  // Frost Machine (east plaza north): ice-brick machine with glowing core.
+  box(-29, Y + 1, -6, -27, Y + 2, -4, ["Ice Bricks"]);
+  slab(-29, -6, -27, -4, Y + 3, ["Ice"]);
+  col(-28, -5, Y + 3, Y + 3, ["Glow Lamp"]);
+  col(-29, -6, Y + 3, Y + 3, ["Snow"]); col(-27, -4, Y + 3, Y + 3, ["Snow"]);
   // Corner watchtowers with beacons (skyline anchors).
   for (const [tx, tz] of [[-33, -69], [266, -69], [-33, 69], [266, 69]]) {
     box(tx - 1, Y, tz - 1, tx + 1, Y + 10, tz + 1, ["Smooth Stone", "Stone"]);
@@ -964,8 +1036,9 @@ SFB.endBlizzard = function () {
 };
 
 /* --- plaza NPCs (SFA safe-zone stations: Gun Shop, Bounty Hunter, Yeti) ---
- * Interactable NPCs in the alley between plots (x -20..-14, z=0; Spawn
- * Block sits at x=-34 per MAP-BUILD so these are 14+ blocks clear).
+ * Interactable NPCs at their hub stations (Gun Shop stall north plaza,
+ * Bounty board + Frost Machine on the plaza east edge; Spawn Block sits
+ * at x=-34 per MAP-BUILD so these are 14+ blocks clear).
  * Interaction arrives via onPlayerAltAction -> SFB.plazaNpcAction. */
 SFB.plazaNpcs = new Map(); // mobId -> "guns" | "bounty" | "frost"
 SFB._plazaSpawned = false;
@@ -974,12 +1047,12 @@ SFB.ensurePlazaNpcs = function () {
   SFB._plazaSpawned = true;
   if (!SFB.hasApi("attemptSpawnMob")) return;
   const spots = [
-    ["guns", "Gun Shop", "#FACC15", "Open Gun Shop", -14],
-    ["bounty", "Bounty Hunter", "#4ADE80", "Daily Bounties", -17],
-    ["frost", "Frost Machine", "#BFEFFF", "Frost Machine", -20],
+    ["guns", "Gun Shop", "#FACC15", "Open Gun Shop", -28, -11.5],
+    ["bounty", "Bounty Hunter", "#4ADE80", "Daily Bounties", -25.5, 5.5],
+    ["frost", "Frost Machine", "#BFEFFF", "Frost Machine", -26, -5],
   ];
-  for (const [kind, name, color, prompt, x] of spots) {
-    const mobId = SFB.safe("plazaNpc", () => api.attemptSpawnMob("NPC", x, SFB.cfg.entY, 0, {
+  for (const [kind, name, color, prompt, x, z] of spots) {
+    const mobId = SFB.safe("plazaNpc", () => api.attemptSpawnMob("NPC", x, SFB.cfg.entY, z, {
       playSoundOnSpawn: false,
       physicsOpts: { width: 1, height: 2, collidesEntities: false },
     }), null);

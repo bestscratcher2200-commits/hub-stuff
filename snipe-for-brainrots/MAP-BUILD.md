@@ -111,11 +111,22 @@ plots — deliberate headroom so a full lobby always finds a free plot.
   750M / 3B / 15B / 75B / 300B / 2T. (The code-spawned zone NPCs show the
   same gates as floating nameplates — signs are the backup/readable layer.)
 
-## 7. Spawn plaza (the lobby read)
+## 7. Spawn plaza (the lobby read) — recreated from real SFA screenshots
+Studied from in-game stills (`references/sfa-hub-gameplay.webp`,
+`sfa-gun-shop.webp`): vivid GREEN floor (Green Concrete, not stone),
+Gun Shop stall at the north end (wood platform, pegboard back wall, two
+gun shelves, green/white striped awning, yellow ▼ arrow, NPC inside),
+golden FREE chest beside it, 3 gold-framed leaderboards on the south
+edge (purple/green/blue headers = LUCKIEST CATCH / TOP MONEY /
+MOST ANIMALS), Bounty board + Frost Machine on the east edge, terraced
+dirt cliffs with grass caps behind the plaza, and the glowing ORANGE
+PATH running east from the hub to the lane ledge. Lane strips are green
+(the "green shooting lane"); pen floors are grass with the white dashed
+training ring around each dummy.
 Players teleport straight to their plot on join, so the plaza is mostly
-seen on respawn paths and when walking back west. Keep it simple and
-on-theme: Stone Bricks floor x −34…−24, z −14…14 at y=80, two Jungle Wood
-Planks notice pillars flanking the Spawn Block with these signs:
+seen on respawn paths and when walking back west. Layout: floor
+x −34…−24, z −14…14 at y=80, two Jungle Wood Planks notice pillars
+flanking the Spawn Block with these signs:
 - "SNIPE FOR BRAINROTS — shoot beasts in the lane, fill your pen!"
 - "Open the Shop: Guns / Dummies / Plot / Sell / Index"
 - "Blizzards freeze 3 zones — Frost Moths drop Frost Shards!"
