@@ -23,6 +23,17 @@
   #views button:hover { background:#2a4330; }
   #views label { font-size:12px; color:#b9cdbd; align-self:center; }
   #status { position:fixed; bottom:10px; left:10px; z-index:10; color:#9fb8a6; font-size:12px; }
+  #scope { position:fixed; inset:0; z-index:5; display:none; pointer-events:none; }
+  #scope .mask { position:absolute; inset:0; background:radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 59vmin, rgba(0,0,0,.98) 60.5vmin); }
+  #scope .ch-v { position:absolute; left:50%; top:0; bottom:0; width:2px; margin-left:-1px; background:rgba(0,0,0,.75); }
+  #scope .ch-h { position:absolute; top:50%; left:0; right:0; height:2px; margin-top:-1px; background:rgba(0,0,0,.75); }
+  #scope .ch-dot { position:absolute; left:50%; top:50%; width:5px; height:5px; margin:-2px; border-radius:50%; background:rgba(0,0,0,.8); }
+  #scope .slider { position:absolute; left:22px; top:16%; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  #scope .key { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; color:#111; }
+  #scope .key.w { background:#ffd83d; } #scope .key.s { background:#f2f2f2; }
+  #scope .track { position:relative; width:7px; height:190px; border-radius:4px; background:rgba(30,30,30,.85); }
+  #scope .handle { position:absolute; left:50%; top:74%; width:24px; height:24px; margin-left:-12px; margin-top:-12px; border-radius:50%; background:#e33; border:2px solid #7d1212; }
+  #scopeRange { position:absolute; left:20px; bottom:16px; color:#ff5a3c; font-weight:800; font-size:17px; text-shadow:1px 1px 0 #000; letter-spacing:.4px; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -34,18 +45,26 @@
 <body>
 <div id="app"></div>
 <div id="hud">
-  <h1>Snipe for Brainrots — 3D map</h1>
-  <p>Live render of the autobuilder's actual placements (every placed block; slabs/stairs/fences render at partial height). Opens on the hub close-up; Full map is a high plan view. Drag to orbit · wheel to zoom · right-drag to pan.</p>
+  <h1>Snipe for Brainrots — 1:1 map viewer</h1>
+  <p>Simple-map build: checkerboard zones, fringed den walls, starting paddock + plots, critters in the lanes. Opens on the shooter angle down the lane. Drag to orbit · wheel to zoom · right-drag to pan.</p>
   <div id="views">
-    <button data-view="overview">Full map</button>
+    <button data-view="shooter">Shooter view</button>
+    <button data-view="scope">Scope view</button>
+    <button data-view="starting">Starting area</button>
     <button data-view="hub">Hub + Gun Shop</button>
     <button data-view="plots">Plots &amp; pens</button>
-    <button data-view="lane">Lane level (shooter)</button>
+    <button data-view="overview">Full map</button>
     <button data-view="subzero">Subzero end</button>
     <label><input type="checkbox" id="spin"> auto-rotate</label>
   </div>
 </div>
 <div id="status">loading map data…</div>
+<div id="scope">
+  <div class="mask"></div>
+  <div class="ch-v"></div><div class="ch-h"></div><div class="ch-dot"></div>
+  <div class="slider"><div class="key w">W</div><div class="track"><div class="handle"></div></div><div class="key s">S</div></div>
+  <div id="scopeRange">SCOPE (x3.7)</div>
+</div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -57,26 +76,26 @@ renderer.setSize(innerWidth, innerHeight);
 document.getElementById('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87b7e8);
-scene.fog = new THREE.Fog(0x87b7e8, 900, 2600);
+scene.background = new THREE.Color(0x4db2ff);
+scene.fog = new THREE.Fog(0x4db2ff, 700, 2200);
 
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 4000);
-camera.position.set(-64, 118, 42);
+camera.position.set(-13, 86, 3);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(-14, 90, -2);
+controls.target.set(80, 82.5, 0);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
-controls.maxPolarAngle = 1.53;
+controls.maxPolarAngle = 1.57;
 controls.minDistance = 2;
 controls.maxDistance = 1600;
 controls.autoRotateSpeed = 0.9;
 
-scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x4a6b3a, 1.15));
-const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+scene.add(new THREE.HemisphereLight(0xd8ecff, 0x55773c, 1.5));
+const sun = new THREE.DirectionalLight(0xfff2d8, 2.4);
 sun.position.set(140, 320, 120);
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xbfd4ff, 0.5);
+const fill = new THREE.DirectionalLight(0xbfd4ff, 0.7);
 fill.position.set(-160, 140, -180);
 scene.add(fill);
 
@@ -87,12 +106,31 @@ const ground = new THREE.Mesh(
 ground.position.set(120, 79.48, 0); // finite stone base slab just under the placed blocks
 scene.add(ground);
 
+// Blocky white clouds (frames: chunky cumulus in a saturated blue sky).
+const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x666666 });
+let cloudSeed = 987654;
+const cloudRand = () => { cloudSeed = (cloudSeed * 1103515245 + 12345) % 2147483648; return cloudSeed / 2147483648; };
+for (let i = 0; i < 14; i++) {
+  const cl = new THREE.Group();
+  const n = 3 + Math.floor(cloudRand() * 3);
+  for (let j = 0; j < n; j++) {
+    const w = 6 + cloudRand() * 14;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, 5 + cloudRand() * 5), cloudMat);
+    m.position.set(j * 7 - n * 3.5 + cloudRand() * 3, cloudRand() * 1.6, cloudRand() * 4 - 2);
+    cl.add(m);
+  }
+  cl.position.set(-40 + cloudRand() * 320, 128 + cloudRand() * 26, cloudRand() * 220 - 110);
+  scene.add(cl);
+}
+
 function setView(name) {
   const V = {
-    overview: [[120, 560, 335], [120, 80, 0], 55],
-    hub:      [[-64, 118, 42], [-14, 90, -2], 62], // frames fountain + full bridge gateway arch
+    shooter:  [[-13, 86, 3], [80, 82.5, 0], 58], // SFA angle: low over the ledge, down the trench
+    scope:    [[-20, 84.5, 0], [130, 82, 0], 16], // telephoto + scope overlay (mask/W-S slider)
+    starting: [[-42, 90, 14], [-30, 82, 0], 55], // paddock + cliff backdrop
+    hub:      [[-56, 104, 34], [-18, 83, -4], 58],
     plots:    [[-36, 104, -64], [-15, 82, -35], 55],
-    lane:     [[-25, 90, 10], [70, 84, 0], 60],
+    overview: [[120, 460, 330], [120, 80, 0], 55],
     subzero:  [[232, 118, 52], [262, 88, 0], 58], // statue + cages + portal
   }[name];
   if (!V) return;
@@ -101,6 +139,7 @@ function setView(name) {
   camera.fov = V[2] || 55;
   camera.updateProjectionMatrix();
   controls.update();
+  document.getElementById('scope').style.display = name === 'scope' ? 'block' : 'none';
 }
 document.getElementById('views').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-view]');
@@ -118,7 +157,7 @@ function decodeB64(b64) {
 }
 
 const atlasPromise = new Promise((resolve) => {
-  new THREE.TextureLoader().load('vendor/texture-atlas.png', (t) => {
+  new THREE.TextureLoader().load('vendor/texture-atlas.png?v=simplemap2', (t) => {
     t.magFilter = THREE.NearestFilter;
     t.minFilter = THREE.NearestFilter;
     t.generateMipmaps = false;
@@ -127,7 +166,88 @@ const atlasPromise = new Promise((resolve) => {
   }, undefined, () => resolve(null));
 });
 
-fetch('./mapdata.json')
+
+// Voxel critters wandering the lanes/pens + the blocky hunter on the
+// ledge (frames: the lanes are full of animals; the player aims east).
+const critters = [];
+const critterMats = new Map();
+function critterMat(hex, dark) {
+  const key = hex + (dark ? 'd' : '');
+  if (!critterMats.has(key)) {
+    const c = new THREE.Color(hex);
+    if (dark) c.multiplyScalar(0.62);
+    critterMats.set(key, new THREE.MeshLambertMaterial({ color: c }));
+  }
+  return critterMats.get(key);
+}
+function cbox(parent, mat, sx, sy, sz, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
+  m.scale.set(sx, sy, sz); m.position.set(x, y, z); parent.add(m); return m;
+}
+function makeCritter(hex, s) {
+  const g = new THREE.Group();
+  const m = critterMat(hex), md = critterMat(hex, true);
+  cbox(g, m, 1.3 * s, 0.72 * s, 0.8 * s, 0, 0.58 * s, 0);
+  cbox(g, m, 0.55 * s, 0.55 * s, 0.55 * s, 0.88 * s, 0.82 * s, 0);
+  cbox(g, md, 0.16 * s, 0.3 * s, 0.16 * s, 0.8 * s, 1.18 * s, 0.18 * s);
+  cbox(g, md, 0.16 * s, 0.3 * s, 0.16 * s, 0.8 * s, 1.18 * s, -0.18 * s);
+  cbox(g, md, 0.34 * s, 0.14 * s, 0.14 * s, -0.78 * s, 0.85 * s, 0);
+  for (const [lx, lz] of [[0.42, 0.24], [0.42, -0.24], [-0.42, 0.24], [-0.42, -0.24]])
+    cbox(g, md, 0.18 * s, 0.42 * s, 0.18 * s, lx * s, 0.21 * s, lz * s);
+  return g;
+}
+let critterSeed = 1234567;
+function critterRand() { critterSeed = (critterSeed * 1103515245 + 12345) % 2147483648; return critterSeed / 2147483648; }
+function buildCrittersAndAvatar() {
+  const palette = [0xe07b2a, 0xf2a7bb, 0x8a5a33, 0xf0ead8, 0x9aa0a6, 0xffd83d, 0x7fb069, 0xb08968];
+  for (let zi = 0; zi < 19; zi++) {
+    const x0 = 6 + zi * 14;
+    for (let k = 0; k < 5; k++) {
+      const s = 0.65 + critterRand() * 0.9;
+      const g = makeCritter(palette[Math.floor(critterRand() * palette.length)], s);
+      const laneZ = [-8, 0, 8][Math.floor(critterRand() * 3)];
+      const c = { g: g, x0: x0 + 1.5, x1: x0 + 12.5, z: laneZ + (critterRand() * 2 - 1), dir: critterRand() < 0.5 ? -1 : 1, sp: 0.6 + critterRand() * 1.1, ph: critterRand() * 6.28 };
+      c.g.position.set(x0 + 1.5 + critterRand() * 11, 81, c.z);
+      scene.add(g); critters.push(c);
+    }
+  }
+  for (let pi = 0; pi < 8; pi++) {
+    const zc = -56 + pi * 16;
+    for (let k = 0; k < 2; k++) {
+      const g = makeCritter(palette[(pi + k * 3) % palette.length], 0.8);
+      const c = { g: g, x0: -22, x1: -11, z: zc + (k ? 2.5 : -2.5), dir: k ? -1 : 1, sp: 0.4, ph: pi + k };
+      c.g.position.set(-20 + k * 5, 82, c.z);
+      scene.add(g); critters.push(c);
+    }
+  }
+  const av = new THREE.Group();
+  const blkM = new THREE.MeshLambertMaterial({ color: 0x181818 });
+  const skinM = new THREE.MeshLambertMaterial({ color: 0xf5f0e8 });
+  const hairM = new THREE.MeshLambertMaterial({ color: 0x8a5a22 });
+  const blueM = new THREE.MeshLambertMaterial({ color: 0x2266cc });
+  cbox(av, blkM, 0.34, 0.85, 0.24, 0, 0.42, 0.16); cbox(av, blkM, 0.34, 0.85, 0.24, 0, 0.42, -0.16);
+  cbox(av, blkM, 0.55, 0.75, 0.72, 0, 1.2, 0);
+  cbox(av, blueM, 0.58, 0.6, 0.3, 0.02, 1.18, 0);
+  cbox(av, skinM, 0.52, 0.52, 0.52, 0, 1.85, 0);
+  cbox(av, hairM, 0.56, 0.2, 0.56, -0.04, 2.14, 0);
+  cbox(av, skinM, 0.9, 0.24, 0.24, 0.5, 1.35, 0.22); cbox(av, skinM, 0.9, 0.24, 0.24, 0.5, 1.35, -0.22);
+  cbox(av, blkM, 1.5, 0.22, 0.22, 1.05, 1.42, 0);
+  av.position.set(-4, 82, 0);
+  scene.add(av);
+}
+function updateCritters(t) {
+  for (const c of critters) {
+    c.g.position.x += c.dir * c.sp * 0.016;
+    if (c.g.position.x > c.x1) c.dir = -1;
+    if (c.g.position.x < c.x0) c.dir = 1;
+    c.g.position.z = c.z + Math.sin(t * 0.001 + c.ph) * 0.6;
+    const base = c.g.position.y > 81.5 ? 82 : 81;
+    c.g.position.y = base + Math.abs(Math.sin(t * 0.008 + c.ph)) * 0.07;
+    c.g.rotation.y = c.dir > 0 ? 0 : Math.PI;
+  }
+}
+
+fetch('./mapdata.json?v=simplemap2')
   .then((r) => r.json())
   .then(async (data) => {
     const tex = await atlasPromise;
@@ -192,6 +312,7 @@ fetch('./mapdata.json')
         geo = texturedGeo(info.t);
         mat = new THREE.MeshLambertMaterial({
           map: tex,
+          color: new THREE.Color(1.25, 1.15, 1.05), // saturation pop toward the frames
           transparent: !!info.tr,
           alphaTest: info.tr ? 0.35 : 0,
           opacity: info.n === 'Water' ? 0.8 : 1,
@@ -199,7 +320,7 @@ fetch('./mapdata.json')
       } else {
         geo = unitBox;
         const c = info ? info.c : (palette[ci] || [255, 0, 255]);
-        mat = new THREE.MeshLambertMaterial({ color: new THREE.Color(c[0] / 255, c[1] / 255, c[2] / 255) });
+        mat = new THREE.MeshLambertMaterial({ color: new THREE.Color(c[0] / 255, c[1] / 255, c[2] / 255).multiplyScalar(1.3) });
       }
       const mesh = new THREE.InstancedMesh(geo, mat, list.length);
       for (let n = 0; n < list.length; n++) {
@@ -212,8 +333,9 @@ fetch('./mapdata.json')
       mesh.instanceMatrix.needsUpdate = true;
       scene.add(mesh);
     }
-    statusEl.textContent = count.toLocaleString() + ' blocks rendered · drag to orbit, wheel to zoom';
-    setView('hub');
+    buildCrittersAndAvatar();
+    statusEl.textContent = count.toLocaleString() + ' blocks · simple-map build (1:1 pass) · drag to orbit, wheel to zoom';
+    setView('shooter');
   })
   .catch((e) => { statusEl.textContent = 'failed to load mapdata.json: ' + e; });
 
@@ -225,6 +347,7 @@ addEventListener('resize', () => {
 
 renderer.setAnimationLoop(() => {
   controls.update();
+  updateCritters(performance.now());
   renderer.render(scene, camera);
 });
 </script>

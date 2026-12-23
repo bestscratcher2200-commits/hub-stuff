@@ -386,3 +386,23 @@ planters, benches, stall, boards, stations) unchanged.
 
 Viewer export: 74,232 blocks. Hub top-down render:
 `references/hub-startingarea-topdown.png`. Tests: 237 asserts.
+
+## 3D viewer rebuild (2026-12-22, "hasnt changed / isnt 1:1")
+
+Diagnosis: mapdata on the server was current (hash-identical, no-store
+headers) — the viewer *code* had never changed since before the
+simple-map rebuild, and any already-open tab keeps the old scene in
+memory until reload. Viewer rebuilt to match the frames:
+
+- Default camera is now the SFA shooter angle (low over the ledge,
+  down the trench), not the old elevated hub overview.
+- New **Scope view**: telephoto camera + CSS scope overlay with the
+  circular mask, crosshair lines, W/S zoom slider graphic and range
+  readout (frames 09/07/08).
+- Saturated sky/lighting (azure sky, stronger sun/hemi, material
+  colour boost) and blocky white clouds, matching the frames' look.
+- Animated voxel critters wandering every lane band and pen, plus a
+  blocky hunter avatar aiming east from the ledge.
+- Cache-busted `mapdata.json?v=simplemap2` + atlas, HUD restamped
+  "simple-map build (1:1 pass)" with the block count, new Starting
+  Area preset over the paddock/cliff.
