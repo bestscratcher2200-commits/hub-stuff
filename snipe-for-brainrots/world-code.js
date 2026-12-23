@@ -1750,7 +1750,7 @@ SFB.ensureWorldBuilt = function () {
         R(px, Y + 1, pz, px, top, pz, ac);
         R(px, top + 1, pz, px, top + 1, pz, cap);
       }
-      R(x, top + 1, pz, x + 4, top + 1, pz, cap); // bay lintel joining the pair
+      R(x, top + 1, pz, x + 4, top + 1, pz, ["Stone Bricks Slab"]); // bay lintel slab joining the pair
       if (bayStep % 2 === 0) R(x + 2, top, pz, x + 2, top, pz, ["Glow Lamp", "Pumpkin"]); // lantern hung in the bay
     }
   }
@@ -1768,7 +1768,7 @@ SFB.ensureWorldBuilt = function () {
     R(z.x0, Y + 9, -14, z.x0 + 1, Y + 9, -14, pumpk); // pier capstones
     R(z.x0, Y + 9, 14, z.x0 + 1, Y + 9, 14, pumpk);
     for (const lz of [-8, 0, 8]) { // stepped arch haunches + parapet caps over each lane
-      R(z.x0, Y + 9, lz - 1, z.x0 + 1, Y + 9, lz + 1, ac);
+      R(z.x0, Y + 9, lz - 1, z.x0 + 1, Y + 9, lz + 1, ["Stone Bricks Slab"]); // parapet slab caps
       for (const e of [-1, 1]) {
         R(z.x0, Y + 7, lz + e * 2, z.x0 + 1, Y + 7, lz + e * 2, ac);
         R(z.x0, Y + 6, lz + e * 3, z.x0 + 1, Y + 6, lz + e * 3, ac);
@@ -2038,13 +2038,13 @@ SFB._buildFeatures = function () {
     switch (z.id) {
       case "farm": { // windmill + silo + hay + pumpkin patch
         box(xc - 1, Y + 1, zb - 1, xc, Y + 10, zb, ["Stone Bricks"]);
-        slab(xc - 1, zb - 1, xc, zb, Y + 11, mp);
+        slab(xc - 1, zb - 1, xc, zb, Y + 11, ["Maple Slab"]); // windmill cap slabs
         col(xc - 1, zb, Y + 12, Y + 12, mp);
         box(xc + 1, Y + 3, zb - 1, xc + 1, Y + 13, zb - 1, mp); // blade upright
         box(xc + 1, Y + 8, zb - 4, xc + 1, Y + 8, zb + 2, mp); // blade cross
         col(xc + 1, zb - 1, Y + 8, Y + 8, ["Pumpkin"]); // hub
         box(xs - 1, Y + 1, zs - 1, xs + 1, Y + 8, zs + 1, ["Sandstone"]);
-        slab(xs - 1, zs - 1, xs + 1, zs + 1, Y + 9, ["Sandstone Bricks"]);
+        slab(xs - 1, zs - 1, xs + 1, zs + 1, Y + 9, ["Sandstone Slab"]); // silo cap slab
         col(xs + 3, zs, Y + 1, Y + 3, ["Hay Bale"]);
         slab(z.x1 - 4, zs - 1, z.x1 - 1, zs + 1, Y + 1, ["Pumpkin"]);
         break;
@@ -2208,9 +2208,9 @@ SFB._buildFeatures = function () {
       }
       case "kingdom": { // twin sandstone towers + banner span
         box(xc - 4, Y + 1, zb - 1, xc - 2, Y + 11, zb + 1, ["Sandstone"]);
-        slab(xc - 5, zb - 2, xc - 1, zb + 2, Y + 12, ["Sandstone Bricks"]);
+        slab(xc - 5, zb - 2, xc - 1, zb + 2, Y + 12, ["Sandstone Slab"]); // tower cap slabs
         box(xc + 2, Y + 1, zb - 1, xc + 4, Y + 11, zb + 1, ["Sandstone"]);
-        slab(xc + 1, zb - 2, xc + 5, zb + 2, Y + 12, ["Sandstone Bricks"]);
+        slab(xc + 1, zb - 2, xc + 5, zb + 2, Y + 12, ["Sandstone Slab"]);
         box(xc - 1, Y + 9, zb, xc + 1, Y + 9, zb, ["Yellow Wool"]);
         box(xc - 1, Y + 6, zb, xc + 1, Y + 8, zb, ["Yellow Wool"]);
         col(xs, zs, Y + 1, Y + 7, ["Sandstone Bricks"]);
@@ -2282,15 +2282,17 @@ SFB._buildFeatures = function () {
   // flower planters, back bench.
   const pedestalCycle = ["Pine", "Jungle", "Cedar", "Aspen", "Plum", "Palm", "Pear", "Cherry"];
   const flowerCycle = ["Poppy", "Dandelion", "Pink Tulip", "Daisy", "Bluebell", "Orange Tulip", "White Tulip", "Allium"];
-  const fence = ["Maple Fence", "Jungle Fence"];
+  const fenceCycle = ["Maple Fence", "Jungle Fence", "Pine Fence", "Cedar Fence"];
   SFB.cfg.pens.forEach((pen, pi) => {
     const zc = pen.z;
+    const fence = [fenceCycle[pi % 4]]; // uniform fence species per pen
     slab(-23, zc, -9, zc, Y + 1, ["Bricks", "Stone Bricks"]); // path: spawn -> dummy -> gate
     slab(-24, zc - 7, -8, zc - 7, Y + 2, fence);
     slab(-24, zc + 7, -8, zc + 7, Y + 2, fence);
     slab(-24, zc - 7, -24, zc + 7, Y + 2, fence);
     slab(-8, zc - 7, -8, zc - 2, Y + 2, fence);
     slab(-8, zc + 2, -8, zc + 7, Y + 2, fence);
+    col(-8, zc, Y + 2, Y + 2, ["Pine Fence Gate"]); // gate in the east gap
     for (const [px, pz] of [[-20, zc - 3], [-14, zc - 3], [-20, zc + 3], [-14, zc + 3]]) {
       col(px, pz, Y + 2, Y + 3, ["Maple Log", "Jungle Log"]); // training shrine posts
       col(px, pz, Y + 4, Y + 4, ["Lantern", "Jack o'Lantern", "Pumpkin"]);
@@ -2331,6 +2333,14 @@ SFB._buildFeatures = function () {
   slab(-28, -1, -26, 1, Y + 3, ["Stone Bricks"]);
   col(-27, 0, Y + 1, Y + 3, ["Stone Bricks"]);
   col(-27, 0, Y + 4, Y + 4, ["Lantern", "Jack o'Lantern", "Pumpkin"]);
+  // Slab rim on the basin edge + stair entries north/south (partial blocks).
+  for (let fx = -30; fx <= -24; fx++) for (let fz = -3; fz <= 3; fz++) {
+    if (Math.abs(fx + 27) === 3 || Math.abs(fz) === 3) col(fx, fz, Y + 2, Y + 2, ["Stone Bricks Slab"]);
+  }
+  col(-27, 4, Y, Y, ["Stone Bricks Stairs"]); col(-27, -4, Y, Y, ["Stone Bricks Stairs"]);
+  // Carpet runners on the spokes (thin partial blocks over the plank paths).
+  for (let rz = 5; rz <= 12; rz++) col(-27, rz, Y + 1, Y + 1, ["Red Carpet"]);
+  for (let rz = -8; rz <= -5; rz++) col(-27, rz, Y + 1, Y + 1, ["Brown Carpet"]);
   for (const bz of [-7, 7]) {
     slab(-28, bz, -26, bz, Y + 2, ["Maple Wood Planks", "Jungle Wood Planks"]);
     col(-28, bz, Y + 1, Y + 1, ["Stone Bricks"]);
@@ -2345,6 +2355,7 @@ SFB._buildFeatures = function () {
         const jz = s * (zo + ((((tx * 73856093) ^ (s * 19349663) ^ (zo * 83492791)) >>> 0) % 3) - 1);
         col(tx, jz, Y + 1, Y + h - 1, ["Dirt", "Rocky Dirt"]);
         col(tx, jz, Y + h, Y + h, ["Grass Block"]);
+        col(tx, jz, Y + h + 1, Y + h + 1, ["Grass Slab"]); // soft half-block terrace lip
       }
     }
   }
@@ -2369,8 +2380,8 @@ SFB._buildFeatures = function () {
     col(gx, -12, Y + 6, Y + 6, [gx % 2 ? "Black Concrete" : "Stone"]);
     col(gx, -12, Y + 8, Y + 8, [gx % 2 ? "Stone" : "Black Concrete"]);
   }
-  box(-29, Y + 5, -13, -29, Y + 6, -13, ["Black Wool"]); // dark windows in back wall
-  box(-26, Y + 5, -13, -26, Y + 6, -13, ["Black Wool"]);
+  box(-29, Y + 5, -13, -29, Y + 6, -13, ["Jungle Trapdoor"]); // trapdoor shutters in back wall
+  box(-26, Y + 5, -13, -26, Y + 6, -13, ["Jungle Trapdoor"]);
   col(-32, -10, Y + 2, Y + 4, ["Jungle Leaves"]); col(-24, -10, Y + 2, Y + 4, ["Jungle Leaves"]); // ivy corners
   col(-31, -12, Y + 6, Y + 6, ["Blue Wool"]); col(-25, -12, Y + 6, Y + 6, ["Purple Wool"]);
   col(-31, -12, Y + 8, Y + 8, ["Purple Wool"]); col(-25, -12, Y + 8, Y + 8, ["Blue Wool"]);
@@ -2379,11 +2390,11 @@ SFB._buildFeatures = function () {
   // Steep stepped roof over the stall back: plank slopes up to a ridge,
   // gable infill at the ends, stone chimney; the striped awning stays as
   // the front eave below it (interlocking-roof lesson from the tavern build).
-  slab(-33, -13, -23, -13, Y + 11, stallWood);
-  slab(-33, -11, -23, -11, Y + 11, stallWood);
-  slab(-32, -12, -24, -12, Y + 12, stallWood);
+  slab(-33, -13, -23, -13, Y + 11, ["Jungle Slab"]); // back roof pitch: half-height slabs
+  slab(-33, -11, -23, -11, Y + 11, ["Maple Slab"]); // front pitch
+  slab(-32, -12, -24, -12, Y + 12, ["Pine Slab"]); // ridge slabs
   col(-32, -12, Y + 11, Y + 11, stallBack); col(-24, -12, Y + 11, Y + 11, stallBack);
-  col(-25, -12, Y + 12, Y + 13, ["Stone Bricks"]); col(-25, -12, Y + 14, Y + 14, ["Stone"]);
+  col(-25, -12, Y + 12, Y + 13, ["Stone Bricks"]); col(-25, -12, Y + 14, Y + 14, ["Stone Bricks Slab"]);
   // front sign board + gold trim under the awning lip, striped valance row
   // with the yellow ▼ arrow marker drawn over its centre, corner lanterns,
   // and supply crates/barrel flanking the stall.
@@ -2402,6 +2413,20 @@ SFB._buildFeatures = function () {
   box(-32, Y + 2, -7, -32, Y + 2, -7, ["Black Wool"]); // mouth inset facing plaza
   box(-33, Y + 3, -8, -31, Y + 3, -7, ["Yellow Concrete"]); // lid
   col(-32, -7, Y + 3, Y + 3, ["Glow Lamp"]); // golden glow trim
+  // Supply annex east of the stall (tavern language): stone base, timber
+  // walls, two slab roof pitches, plank door, ladder up the east face.
+  slab(-23, -11, -21, -7, Y + 1, ["Stone Bricks"]); // base
+  box(-23, Y + 2, -11, -21, Y + 4, -11, stallBack); // back wall
+  box(-23, Y + 2, -11, -23, Y + 4, -7, stallBack); // west wall
+  box(-21, Y + 2, -11, -21, Y + 4, -7, stallBack); // east wall
+  box(-23, Y + 2, -7, -23, Y + 4, -7, stallBack); // front wall west segment
+  box(-21, Y + 2, -7, -21, Y + 4, -7, stallBack); // front wall east segment
+  col(-22, -7, Y + 1, Y + 2, ["Maple Door"]); // plank door in the front gap
+  slab(-23, -11, -21, -10, Y + 5, ["Pine Slab"]); // back roof pitch (slabs)
+  slab(-23, -9, -21, -9, Y + 6, ["Pine Slab"]); // ridge row
+  slab(-23, -8, -21, -7, Y + 5, ["Pine Slab"]); // front pitch
+  col(-20, -9, Y + 1, Y + 4, ["Maple Ladder"]); // ladder on the east face (cell east of wall)
+  col(-22, -9, Y + 2, Y + 2, ["Glow Lamp"]); // interior glow through the door gap
   // Leaderboards (SFA hub: 3 gold-framed boards — LUCKIEST CATCH purple,
   // TOP MONEY green, MOST ANIMALS blue — along the plaza south edge.
   // Viewer facing south sees purple/green/blue left-to-right, as in game.)
@@ -2432,11 +2457,12 @@ SFB._buildFeatures = function () {
   // Corner watchtowers with beacons (skyline anchors).
   for (const [tx, tz] of [[-33, -69], [266, -69], [-33, 69], [266, 69]]) {
     box(tx - 1, Y, tz - 1, tx + 1, Y + 10, tz + 1, ["Smooth Stone", "Stone"]);
-    slab(tx - 2, tz - 2, tx + 2, tz + 2, Y + 11, ["Stone Bricks"]);
+    slab(tx - 2, tz - 2, tx + 2, tz + 2, Y + 11, ["Stone Bricks Slab"]);
     for (const [mx, mz] of [[tx - 2, tz - 2], [tx + 2, tz - 2], [tx - 2, tz + 2], [tx + 2, tz + 2],
                             [tx, tz - 2], [tx, tz + 2], [tx - 2, tz], [tx + 2, tz]])
       col(mx, mz, Y + 12, Y + 12, ["Stone Bricks"]);
     col(tx, tz, Y + 12, Y + 12, ["Lantern", "Jack o'Lantern", "Pumpkin"]);
+    col(tx, tz + (tz < 0 ? 2 : -2), Y + 1, Y + 10, ["Iron Ladder"]); // ladder up the inward face
   }
 };
 

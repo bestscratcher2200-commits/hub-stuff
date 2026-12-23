@@ -72,11 +72,16 @@ for (const [key, name] of placedBlocks) {
 
 function colorOf(n) {
   n = n || "";
+  const base = n.replace(/ (Slab|Stairs|Fence Gate|Fence|Trapdoor|Door|Carpet|Ladder)$/, "");
   const rules = [
     ["Green Concrete", [45, 215, 80]], ["Orange Concrete", [250, 135, 35]],
     ["Grass Block", [100, 190, 80]], ["Glow Lamp", [255, 242, 175]],
   ];
   for (const [exact, c] of rules) if (n === exact) return c;
+  if (base === "Grass") return [100, 190, 80];
+  if (base === "Vines" || base === "Dangling Vine") return [60, 145, 65];
+  if (n.includes("Iron")) return [150, 150, 155];
+  if (/(Maple|Jungle|Pine|Cedar|Aspen|Pear|Plum|Palm|Cherry|Mango|Birch)/.test(base) && !/Leaves/.test(base)) return [175, 135, 85];
   if (n.startsWith("Yellow")) return [248, 205, 45];
   if (n.startsWith("Black")) return [28, 28, 34];
   if (n.startsWith("White")) return [242, 242, 242];
@@ -113,12 +118,30 @@ function colorOf(n) {
   return [165, 165, 170];
 }
 
+// Partial-block shape codes for the viewer: 0 full, 1 slab, 2 stairs,
+// 3 fence, 4 fence gate, 5 trapdoor, 6 carpet, 7 door, 8 ladder, 9 vine,
+// 10 flower/cross tuft. Derived from the registry's model classes.
+function shapeOf(n) {
+  if (!n) return 0;
+  if (n.includes("Fence Gate")) return 4;
+  if (n.includes("Trapdoor")) return 5;
+  if (n.includes("Slab")) return 1;
+  if (n.includes("Stairs")) return 2;
+  if (n.includes("Ladder")) return 8;
+  if (n.includes("Carpet")) return 6;
+  if (n.includes("Door")) return 7;
+  if (n === "Vines" || n === "Dangling Vine") return 9;
+  if (n.includes("Fence")) return 3;
+  if (["Poppy", "Dandelion", "Pink Tulip", "Daisy", "Bluebell", "Orange Tulip", "White Tulip", "Allium", "Grass"].includes(n)) return 10;
+  return 0;
+}
 const palette = [];
 const paletteIdx = new Map();
 const xs = new Uint16Array(cellBlocks.length);
 const ys = new Uint8Array(cellBlocks.length);
 const zs = new Uint8Array(cellBlocks.length);
 const cs = new Uint8Array(cellBlocks.length);
+const ss = new Uint8Array(cellBlocks.length);
 cellBlocks.forEach(([x, y, z, name], i) => {
   xs[i] = x - X0;
   ys[i] = y - 80;
@@ -130,6 +153,7 @@ cellBlocks.forEach(([x, y, z, name], i) => {
     palette.push(rgb);
   }
   cs[i] = paletteIdx.get(c);
+  ss[i] = shapeOf(name);
 });
 const xsBytes = Buffer.from(xs.buffer);
 // Uint16 needs an even byte length for clean decoding; pad if odd.
@@ -142,6 +166,7 @@ const out = {
   ys: Buffer.from(ys).toString("base64"),
   zs: Buffer.from(zs).toString("base64"),
   cs: Buffer.from(cs).toString("base64"),
+  ss: Buffer.from(ss).toString("base64"),
 };
 const filled = cellBlocks.length;
 const dest = join(root, "viewer", "mapdata.json");
