@@ -1,13 +1,21 @@
-# SFA Video Frame Analysis — "Starting Over Using NO ROBUX in Snipe for Animals..."
+# SFA Video Transcript Analysis — "Starting Over Using NO ROBUX in Snipe for Animals..."
+> Correction (2026-12-22): despite the earlier "frame by frame" wording, no
+> frames, animations, or map pixels from this video were inspected. This is a
+> transcript-only analysis; see Method below.
 
 - Video: SkellyBlox, uploaded 2026-12-10, runtime 33:00 (a 2-hour in-game
   run, sped up). Fresh account, zero Robux, stated goal: see how far a new
   player gets in 2 hours.
-- Method: full timestamped transcript pulled chunk-by-chunk (the sandbox
-  cannot download video bytes, so "frames" = the game's on-screen values as
-  narrated/shown at each timestamp, anchored by the player's own time
-  callouts: "first 20 minutes", "first hour", "last 5 minutes"). Every
-  number below was read off the frames/dialogue in the video.
+- Method: full timestamped auto-caption transcript pulled chunk-by-chunk.
+  **Not** a frame analysis: the sandbox cannot download YouTube video bytes
+  (no ffmpeg/yt-dlp, outbound limited to github/npm/pypi), and no stills
+  from this video were viewed. The "Frames show" column below is inferred
+  from what the player says at that timestamp — e.g. spawn-depth and the
+  Hexblade 7-dice count are his spoken observations, not measured pixels.
+  Numbers are as narrated in captions, not read off screenshots.
+- Map/animations: NOT analysed from this video. Map geometry in the clone
+  comes from the separate stills in `references/` and the 32-build package
+  (earlier commits), not from footage here.
 - Verdict up front: **our literal-numbers research holds up extremely well.**
   Zone gates, trail bonuses, moth-shard drops, dice ranges and most gun/dummy
   anchors in our config match this video exactly. The fixes in `753f8c4`'s
