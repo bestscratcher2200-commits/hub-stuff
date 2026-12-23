@@ -187,10 +187,13 @@ SFB.doCapture = function (pid, beast) {
   const divineTier = ["Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
   const bigMoment = divineTier || size.id === "TITANIC" || mutation.id === "FROST";
   // SFA catch card for notable catches (mutations, big sizes, shiny rarities).
-  if (mutation.id !== "NONE" || size.mult >= 5 || divineTier) {
+  { // Frame-verified (Gold Chick still): SFA shows the full-screen catch
+    // card for EVERY catch — big name, rarity line under it, dice line for
+    // the fancy ones. Was notable-only, so Commons got no card at all.
     let card = ((mutation.id !== "NONE" ? mutation.label + " " : "") +
       (size.id !== "NORMAL" ? size.label + " " : "") + species.name).toUpperCase();
-  card += "\n\u{1F3B2} " + dice.rolls.join(" \u00d7 ") + " \u2192 Luck \u00d7" + SFB.fmt(dice.product);
+  card += "\n" + species.rarity;
+    card += "\n\u{1F3B2} " + dice.rolls.join(" \u00d7 ") + " \u2192 Luck \u00d7" + SFB.fmt(dice.product);
     SFB.showCatchCard(pid, card, mutation.tint || SFB.rarityColor(species.rarity));
   }
   // --- catch celebration FX ---

@@ -48,7 +48,7 @@ globalThis.api = {
   deleteEntity: () => {},
   setCameraDirection: () => {},
 };
-for (const cb of ["onPlayerJoin", "onPlayerLeave", "onRespawnRequest",
+for (const cb of ["onPlayerClick", "onPlayerJoin", "onPlayerLeave", "onRespawnRequest",
   "onPlayerDamagingOtherPlayer", "onPlayerDamagingMob", "onPlayerKilledMob",
   "onPlayerBoughtShopItem", "onPlayerChat", "onPlayerAltAction", "tick",
   "SFB_ROSTER", "SFB_MYSTERY", "SFB_SCALED"]) {

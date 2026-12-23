@@ -472,6 +472,35 @@ SFB.ZONE_ACCENT_BLOCKS = {
   robotcity: ["Glass", "Stone Bricks"], kingdom: ["Sandstone Bricks", "Sandstone"],
   myth: ["Obsidian", "Ice Bricks"], alien: ["Obsidian", "Glass"],
 };
+/* Chute floors (user-supplied gameplay frames, 2026-12-22): 2-tone
+ * checkerboards in zone colours wall-to-wall — farm green/green,
+ * snow ice-blue, circus yellow, spooky purple — NOT one uniform green.
+ * Lane wall faces are zone-tinted too (circus grey stone, spooky purple
+ * in the 29:59 scope frame); the hanging grass fringe follows suit. */
+SFB.ZONE_CHUTE_BLOCKS = {
+  farm: ["Green Concrete", "Lime Concrete"], forest: ["Lime Concrete", "Green Concrete"],
+  savanna: ["Yellow Concrete", "Orange Concrete"], jungle: ["Green Concrete", "Lime Concrete"],
+  desert: ["Yellow Concrete", "Orange Concrete"], snow: ["Light Blue Concrete", "White Concrete"],
+  swamp: ["Lime Concrete", "Brown Concrete"], ocean: ["Light Blue Concrete", "Blue Concrete"],
+  deepsea: ["Blue Concrete", "Purple Concrete"], dino: ["Yellow Concrete", "Brown Concrete"],
+  circus: ["Yellow Concrete", "Orange Concrete"], spooky: ["Purple Concrete", "Magenta Concrete"],
+  volcano: ["Red Concrete", "Black Concrete"], sakura: ["Pink Concrete", "White Concrete"],
+  robotcity: ["Light Gray Concrete", "Cyan Concrete"], kingdom: ["Yellow Concrete", "White Concrete"],
+  myth: ["Purple Concrete", "Magenta Concrete"], alien: ["Purple Concrete", "Blue Concrete"],
+  subzero: ["Cyan Concrete", "White Concrete"],
+};
+SFB.ZONE_WALL_BLOCKS = {
+  farm: ["Dirt"], forest: ["Dirt"], savanna: ["Sandstone"], jungle: ["Mossy Stone Bricks"],
+  desert: ["Sandstone"], snow: ["Packed Snow", "Snow"], swamp: ["Dirt"],
+  ocean: ["Stone Bricks"], deepsea: ["Stone Bricks"], dino: ["Sandstone"],
+  circus: ["Stone"], spooky: ["Purple Concrete", "Obsidian"], volcano: ["Obsidian"],
+  sakura: ["Cherry Wood Planks"], robotcity: ["Stone Bricks"], kingdom: ["Sandstone Bricks"],
+  myth: ["Obsidian"], alien: ["Obsidian"], subzero: ["Ice Bricks"],
+};
+SFB.ZONE_FRINGE_BLOCKS = {
+  circus: ["Lime Concrete"], snow: ["Snow"], sakura: ["Pink Wool"],
+  spooky: ["Purple Wool"], volcano: ["Black Concrete"],
+};
 SFB._rect = function (x1, y, z1, x2, y2, z2, names) {
   const r = {
     x1, y, z1, x2, y2, z2,
@@ -989,7 +1018,10 @@ SFB.ensureWorldBuilt = function () {
     R(z.x0, Y, -24, z.x1 - 1, Y, 24, fl);
     R(z.x0, Y, -24, z.x1 - 1, Y, -14, ac); // accent aprons beside the rails
     R(z.x0, Y, 14, z.x1 - 1, Y, 24, ac);
-    R(z.x0, Y, -12, z.x1 - 1, Y, 12, laneGreen); // SFA chute floor: continuous vivid green between the walls (frames)
+    // SFA chute floor (frames): zone-coloured 2-tone checkerboard to the walls.
+    const chutePair = SFB.ZONE_CHUTE_BLOCKS[z.id] || ["Green Concrete", "Lime Concrete"];
+    for (let fx = z.x0; fx <= z.x1 - 1; fx++) for (let fz = -12; fz <= 12; fz++)
+      R(fx, Y, fz, fx, Y, fz, [((fx + fz) % 2 === 0) ? chutePair[0] : chutePair[1], "Green Concrete"]);
     R(z.x0, Y, -24, z.x0, Y, 24, ac); // divider accent strip
     // 2-high rails with accent caps; walking gap at each arch (x0..x0+1)
     const xEnd = i + 1 < SFB.cfg.zones.length ? SFB.cfg.zones[i + 1].x0 - 2 : z.x1 - 1;
@@ -1009,13 +1041,40 @@ SFB.ensureWorldBuilt = function () {
   // --- SFA lane enclosure (frames): tall brown stud walls with grass caps
   // run the whole chute; white lines edge the lane; a white stripe at each
   // zone boundary marks distance; raised sniping ledge at the lane head. ---
+  // Frame-verified walls: ~8 dirt blocks over the floor (was 5), zone-tinted
+  // faces, grass cap, and a continuous jagged fringe hanging 1-3 teeth below
+  // the cap on the inner face (the signature skyline in every lane still).
+  // No white edge lines/stripes: the checkerboard runs wall-to-wall and zone
+  // bands butt directly (29:59 scope frame: yellow circus -> purple spooky).
   for (const wz of [-13, 13]) {
-    R(2, Y + 1, wz, 271, Y + 5, wz, ["Dirt", "Rocky Dirt"]);
-    R(2, Y + 6, wz, 271, Y + 6, wz, ["Grass Block"]);
+    const inner = wz > 0 ? wz - 1 : wz + 1;
+    R(2, Y + 1, wz, 5, Y + 8, wz, ["Dirt", "Rocky Dirt"]); // ledge head segment
+    R(2, Y + 9, wz, 5, Y + 9, wz, ["Grass Block"]);
+    for (const z of SFB.cfg.zones) {
+      const wallBlk = SFB.ZONE_WALL_BLOCKS[z.id] || ["Dirt", "Rocky Dirt"];
+      const fringeBlk = SFB.ZONE_FRINGE_BLOCKS[z.id] || ["Grass Block"];
+      R(z.x0, Y + 1, wz, z.x1 - 1, Y + 8, wz, wallBlk);
+      R(z.x0, Y + 9, wz, z.x1 - 1, Y + 9, wz, fringeBlk);
+      for (let fx = z.x0; fx <= z.x1 - 1; fx++) {
+        const hsh = ((fx * 73856093) ^ (wz * 19349663)) >>> 0;
+        const depth = 1 + (hsh % 3); // 1-3 teeth every column: continuous fringe
+        R(fx, Y + 9 - depth, inner, fx, Y + 8, inner, fringeBlk);
+      }
+    }
   }
-  R(2, Y, -11, 271, Y, -11, ["White Concrete"]);
-  R(2, Y, 11, 271, Y, 11, ["White Concrete"]);
-  for (const z of SFB.cfg.zones) R(z.x0, Y, -12, z.x0, Y, 12, ["White Concrete"]); // distance stripe per zone
+  // Cave dens (frames): arched black openings with pale-blue stepped trim
+  // set into the lane walls — two per zone side in the compressed geometry
+  // (the stills show them repeated down both walls).
+  for (const z of SFB.cfg.zones) {
+    for (const cx of [z.x0 + 3, z.x0 + 10]) {
+      for (const wz of [-13, 13]) {
+        R(cx - 2, Y + 1, wz, cx + 2, Y + 5, wz, ["Ice Bricks"]); // trim panel + lintel
+        R(cx - 1, Y + 1, wz, cx + 1, Y + 4, wz, ["Black Concrete"]); // dark opening
+        R(cx - 1, Y + 4, wz, cx - 1, Y + 4, wz, ["Ice Bricks"]); // arch shoulders
+        R(cx + 1, Y + 4, wz, cx + 1, Y + 4, wz, ["Ice Bricks"]);
+      }
+    }
+  }
   R(-2, Y + 1, -12, 5, Y + 1, 12, ["Smooth Stone"]); // sniping ledge at the lane head
   R(258, Y, -24, 268, Y, 24, ["Obsidian"]);
   // --- background framed bays behind both rails (castle/bridge lesson:
@@ -1038,36 +1097,12 @@ SFB.ensureWorldBuilt = function () {
       if (bayStep % 2 === 0) R(x + 2, top, pz, x + 2, top, pz, ["Glow Lamp", "Pumpkin"]); // lantern hung in the bay
     }
   }
-  // --- entrance arches at dividers + zone-greeter plinths (NPCs at z=-16) ---
-  for (let i = 0; i < SFB.cfg.zones.length; i++) {
-    const z = SFB.cfg.zones[i];
-    const ac = SFB.ZONE_ACCENT_BLOCKS[z.id] || plank;
-    for (const pz of [-13, 13]) {
-      R(z.x0, Y + 1, pz, z.x0, Y + 7, pz, ac); // pier post
-      R(z.x0 - 1, Y + 3, pz, z.x0 + 1, Y + 3, pz, ac); // pier collar (above the rail gap)
-      R(z.x0 - 1, Y + 7, pz, z.x0 + 1, Y + 7, pz, ac); // pier head under the side stub
-    }
-    for (const seg of [[-14, -12], [-9, -7], [-1, 1], [7, 9], [12, 14]]) // lane lintels only; open spans between lanes
-      R(z.x0, Y + 8, seg[0], z.x0 + 1, Y + 8, seg[1], ac);
-    R(z.x0, Y + 9, -14, z.x0 + 1, Y + 9, -14, pumpk); // pier capstones
-    R(z.x0, Y + 9, 14, z.x0 + 1, Y + 9, 14, pumpk);
-    for (const lz of [-8, 0, 8]) { // stepped arch haunches + parapet caps over each lane
-      R(z.x0, Y + 9, lz - 1, z.x0 + 1, Y + 9, lz + 1, ["Stone Bricks Slab"]); // parapet slab caps
-      for (const e of [-1, 1]) {
-        R(z.x0, Y + 7, lz + e * 2, z.x0 + 1, Y + 7, lz + e * 2, ac);
-        R(z.x0, Y + 6, lz + e * 3, z.x0 + 1, Y + 6, lz + e * 3, ac);
-      }
-    }
-    for (const [dy, dz] of [[5, 4], [6, 3], [7, 2], [8, 1]]) { // pointed centre-arch profile
-      R(z.x0, Y + dy, -dz, z.x0 + 1, Y + dy, -dz, ac);
-      R(z.x0, Y + dy, dz, z.x0 + 1, Y + dy, dz, ac);
-    }
-    for (const hz of [-9, 0, 9]) { // hanging lanterns under the lintels
-      R(z.x0, Y + 7, hz - (hz === 0 ? 1 : 0), z.x0 + 1, Y + 7, hz + (hz === 0 ? 1 : 0), ac);
-      R(z.x0, Y + 6, hz, z.x0 + 1, Y + 6, hz, pumpk);
-    }
-    R(z.x0 + 1, Y + 1, -17, z.x0 + 3, Y + 1, -15, stone); // greeter plinth
-  }
+  // --- zone-greeter plinths (NPCs at z=-16) ---
+  // Frame-verified OPEN corridor: the old entrance arches/lintels/banners
+  // spanning the lanes (a generic castle lesson) appear in no gameplay
+  // still — zones butt together with a hard floor-colour change, so the
+  // cross-lane archwork is removed; only the greeter plinths stay.
+  for (const z of SFB.cfg.zones) R(z.x0 + 1, Y + 1, -17, z.x0 + 3, Y + 1, -15, stone);
   // --- player plots ---
   for (const pen of SFB.cfg.pens) {
     const zc = pen.z;
@@ -1218,19 +1253,10 @@ SFB._buildFeatures = function () {
     const z = SFB.cfg.zones[i];
     const xc = z.x0 + 7;
     const ac = SFB.ZONE_ACCENT_BLOCKS[z.id] || ["Stone Bricks"];
-    for (const lz of SFB.cfg.lanes) slab(xc - 1, lz - 1, xc + 1, lz + 1, Y, ac);
     for (const pz of [-15, 15]) {
       col(xc, pz, Y + 1, Y + 3, ["Maple Log", "Jungle Log"]);
       col(xc, pz, Y + 4, Y + 4, ["Lantern", "Jack o'Lantern", "Pumpkin"]);
     }
-    // Sniper cover berms: staggered low ridges flanking the lanes (the
-    // walking lane stays clear; ridges break the flat-stripe read at eye level).
-    for (const [bx, blz, side] of [[z.x0 + 3, -8, -1], [z.x0 + 10, 0, 1], [z.x0 + 3, 8, 1], [z.x0 + 10, -8, 1]]) {
-      const bz = blz + side * 3;
-      R(bx, Y + 1, bz, bx + 2, Y + 2, bz, ac);
-      if ((i + (blz === 0 ? 1 : 0)) % 2 === 0) col(bx + 1, bz, Y + 3, Y + 3, ["Grass Block", "Dirt"]);
-    }
-    if (i > 0) box(z.x0, Y + 4, -1, z.x0 + 1, Y + 7, 1, ZONE_WOOL[z.id] || ac);
   }
   // Deterministic scatter detail on the pads (flowers / rocks / tufts).
   for (let x = 6; x <= 257; x++) {
@@ -1299,6 +1325,49 @@ SFB._buildFeatures = function () {
         if (hx === z.x0 + 2 && (i + (side > 0 ? 1 : 0)) % 3 === 0) tweeTree(hx, hz);
       }
     }
+  }
+  // Lane-corridor trees (frames): blocky flat-tiered trees inside the lane
+  // against both walls, plus matching canopies on the wall-top grass
+  // (pink trees ride the cliff tops in the farm-lane still).
+  const LANE_LEAF = {
+    farm: ["Jungle Leaves"], forest: ["Pine Leaves"], jungle: ["Jungle Leaves"],
+    snow: ["Pine Leaves"], sakura: ["Cherry Leaves"], spooky: ["Purple Wool"],
+    circus: ["Jungle Leaves"], volcano: ["Jungle Leaves"],
+  };
+  for (const z of SFB.cfg.zones) {
+    const leaf = LANE_LEAF[z.id] || ["Jungle Leaves"];
+    const tlog = ["Jungle Log", "Maple Log"];
+    tree(z.x0 + 3, -11, 4, tlog, leaf); tree(z.x0 + 3, 11, 4, tlog, leaf);
+    tree(z.x0 + 10, -11, 4, tlog, leaf); tree(z.x0 + 10, 11, 4, tlog, leaf);
+    for (const [tx, tz] of [[z.x0 + 6, -13], [z.x0 + 11, 13]]) {
+      col(tx, tz, Y + 10, Y + 12, tlog); // trunk on the wall-top grass row (cap Y+9)
+      if (z.id === "spooky") { // bare purple branches + glow berries (29:59 frame)
+        col(tx - 1, tz, Y + 12, Y + 13, tlog); col(tx + 1, tz, Y + 12, Y + 13, tlog);
+        col(tx, tz, Y + 14, Y + 14, ["Glow Lamp"]);
+      } else {
+        blob(tx, Y + 13, tz, 2, leaf); blob(tx, Y + 14, tz, 1, leaf);
+        col(tx, tz, Y + 15, Y + 15, leaf);
+      }
+    }
+  }
+  // Christmas cone trees on the hub hill tops (frames 01/02: tiered
+  // dark-green cones with light dots ride the grass fringe skyline).
+  // Seasonal December dressing, same as the video's capture date.
+  for (const [cx2, cz2] of [[-30, -31], [-30, 31]]) {
+    col(cx2, cz2, Y + 13, Y + 14, ["Maple Log", "Jungle Log"]);
+    box(cx2 - 2, Y + 15, cz2 - 2, cx2 + 2, Y + 16, cz2 + 2, ["Jungle Leaves"]);
+    box(cx2 - 1, Y + 17, cz2 - 1, cx2 + 1, Y + 18, cz2 + 1, ["Jungle Leaves"]);
+    col(cx2, cz2, Y + 19, Y + 20, ["Jungle Leaves"]);
+    col(cx2, cz2, Y + 21, Y + 21, ["Glow Lamp"]);
+    col(cx2 - 2, cz2 - 2, Y + 16, Y + 16, ["Glow Lamp"]); col(cx2 + 2, cz2 + 2, Y + 16, Y + 16, ["Glow Lamp"]);
+    col(cx2 - 1, cz2 + 1, Y + 18, Y + 18, ["Glow Lamp"]); col(cx2 + 1, cz2 - 1, Y + 18, Y + 18, ["Glow Lamp"]);
+  }
+  // Gift props in the farm lane (frames 05/06: wrapped presents stacked
+  // against the walls beside the tiered trees).
+  for (const [gx, gz, base, top] of [[11, -10, "Red Wool", "Blue Wool"], [15, 10, "Blue Wool", "Red Wool"], [17, -11, "Yellow Wool", "Red Wool"]]) {
+    box(gx, Y + 1, gz, gx + 1, Y + 2, gz + 1, [base]);
+    col(gx, gz, Y + 3, Y + 3, [top]);
+    col(gx + 1, gz + 1, Y + 1, Y + 3, ["Yellow Concrete"]); // ribbon corner
   }
   // Per-zone landmark features (big at zone center, small opposite side).
   for (let i = 0; i < SFB.cfg.zones.length; i++) {

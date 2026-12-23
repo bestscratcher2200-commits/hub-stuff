@@ -15,6 +15,19 @@ SFB.updateHud = function (pid) {
   SFB.safe("middleTextLower", () => {
     if (SFB.hasApi("setClientOption")) api.setClientOption(pid, "middleTextLower", text);
   });
+  // SFA objective banner (frames): persistent top-centre instruction —
+  // "HUNT YOUR FIRST ANIMAL!" until the first capture, then
+  // "SHOOT AN ANIMAL!" (still up at 29:59 in the video). Yields while a
+  // catch card occupies the same slot; resumes after the card clears.
+  SFB.safe("objectiveBanner", () => {
+    if (!SFB.hasApi("setClientOption")) return;
+    const cardUntil = SFB._upperHideAt ? (SFB._upperHideAt.get(pid) || 0) : 0;
+    if (SFB.tickCount < cardUntil) return;
+    api.setClientOption(pid, "middleTextUpper", {
+      str: st.stats.captures === 0 ? "HUNT YOUR FIRST ANIMAL!" : "SHOOT AN ANIMAL!",
+      style: { color: "#FFFFFF", fontWeight: "bold" },
+    });
+  });
   // TODO(minimap): sm1's Minimap Maker pack CSS/code takes over the
   // right-side box — delete this rightInfoText call when merging it
   // (compassTarget stays). See TOOLING.md "Bloxd Minimap Maker".
