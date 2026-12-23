@@ -308,3 +308,28 @@ signage boards, fenced pens and guide triangles on the ground.
 - Stockings on the hub cliff (01): seasonal and hard to mount on the
   jittered terraces without floating blocks; skipped. The studded
   Lego texture itself is Roblox's block style, not replicable.
+
+## Simple-map rebuild (2026-12-22, user request: "seems simple n easy")
+
+The real map is one open hub + one trench corridor, so the builder was
+stripped back to exactly that. Removed (~16k chars of builder):
+per-zone landmark structures (windmill/pyramid/igloo/torii/towers...),
+themed backdrop pads + accent aprons + divider strips + rails,
+colonnade bays, island-edge teeth, pad pools, both scatter passes,
+backdrop mounds, lane lantern posts, the gun-shop supply annex,
+corridor path lanterns and the corner watchtowers. What the map is now:
+
+- Hub/plaza + 8 fenced pens with dummies (unchanged, gameplay coords).
+- One open chute: zone checkerboard floors butting wall-to-wall,
+  8-high zone-tinted walls with jagged fringe, cave dens, tiered trees
+  inside the lane and on the wall tops.
+- Behind the walls: two stepped grass terrace banks, then ONE plain
+  grass pad each side with a row of horizon trees per zone.
+- Kept stations: gun stall + boards, bounty board + hunter, frost
+  machine, free chest, leaderboards, warp pads, Subzero terminus.
+
+Placed blocks 249,423 (terraces are solid columns); viewer export
+73,890 blocks / 129 types. Top-down render of the rebuilt map:
+`references/simple-map-topdown.png`. Tests: 231 asserts (landmark
+asserts replaced with simple-map asserts: terraces, plain pads, pad
+trees, absence of clutter).

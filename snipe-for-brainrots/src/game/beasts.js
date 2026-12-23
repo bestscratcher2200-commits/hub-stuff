@@ -1010,25 +1010,18 @@ SFB.ensureWorldBuilt = function () {
   R(-111, 2, 6, -111, 16, 6, plank);
   R(-111, 17, -6, -111, 17, -6, pumpk);
   R(-111, 17, 6, -111, 17, 6, pumpk);
-  // --- zones: floors, aprons, lanes, rails ---
+  // --- zones: checkerboard chute floors only (simple map: no aprons/rails) ---
   for (let i = 0; i < SFB.cfg.zones.length; i++) {
     const z = SFB.cfg.zones[i];
     const fl = SFB.ZONE_FLOOR_BLOCKS[z.id] || ["Grass Block"];
     const ac = SFB.ZONE_ACCENT_BLOCKS[z.id] || stone;
-    R(z.x0, Y, -24, z.x1 - 1, Y, 24, fl);
-    R(z.x0, Y, -24, z.x1 - 1, Y, -14, ac); // accent aprons beside the rails
-    R(z.x0, Y, 14, z.x1 - 1, Y, 24, ac);
     // SFA chute floor (frames): zone-coloured 2-tone checkerboard to the walls.
     const chutePair = SFB.ZONE_CHUTE_BLOCKS[z.id] || ["Green Concrete", "Lime Concrete"];
     for (let fx = z.x0; fx <= z.x1 - 1; fx++) for (let fz = -12; fz <= 12; fz++)
       R(fx, Y, fz, fx, Y, fz, [((fx + fz) % 2 === 0) ? chutePair[0] : chutePair[1], "Green Concrete"]);
-    R(z.x0, Y, -24, z.x0, Y, 24, ac); // divider accent strip
-    // 2-high rails with accent caps; walking gap at each arch (x0..x0+1)
-    const xEnd = i + 1 < SFB.cfg.zones.length ? SFB.cfg.zones[i + 1].x0 - 2 : z.x1 - 1;
-    for (const rz of [-13, 13]) {
-      R(z.x0 + 2, Y + 1, rz, xEnd, Y + 1, rz, stone);
-      R(z.x0 + 2, Y + 2, rz, xEnd, Y + 2, rz, ac);
-    }
+    // Simple map: no aprons, divider strips or rails — the chute floor
+    // butts straight into the zone-tinted walls, and plain grass pads
+    // (second pass) fill everything beyond the walls.
   }
   // Corridor plots->lane + far-east cap floor.
   R(-8, Y, -24, 5, Y, 24, ["Grass Block"]); // grass walkway (was a bare stone slab)
@@ -1077,26 +1070,6 @@ SFB.ensureWorldBuilt = function () {
   }
   R(-2, Y + 1, -12, 5, Y + 1, 12, ["Smooth Stone"]); // sniping ledge at the lane head
   R(258, Y, -24, 268, Y, 24, ["Obsidian"]);
-  // --- background framed bays behind both rails (castle/bridge lesson:
-  // paired pillars + lintel with open voids between bays, varied heights;
-  // replaces the every-6-blocks picket colonnade) ---
-  let bayStep = 0;
-  for (let x = 12; x <= 248; x += 18, bayStep++) {
-    const zn = SFB.zoneAtPos([x + 2, 0, 0]);
-    const ac = zn ? (SFB.ZONE_ACCENT_BLOCKS[zn.id] || stone) : stone;
-    const cap = zn ? (SFB.ZONE_FLOOR_BLOCKS[zn.id] || stone) : stone;
-    const top = Y + [4, 6, 5, 7][bayStep % 4];
-    const pzAbs = bayStep % 3 === 2 ? 21 : 19;
-    for (const s of [-1, 1]) {
-      const pz = s * pzAbs;
-      for (const px of [x, x + 4]) {
-        R(px, Y + 1, pz, px, top, pz, ac);
-        R(px, top + 1, pz, px, top + 1, pz, cap);
-      }
-      R(x, top + 1, pz, x + 4, top + 1, pz, ["Stone Bricks Slab"]); // bay lintel slab joining the pair
-      if (bayStep % 2 === 0) R(x + 2, top, pz, x + 2, top, pz, ["Glow Lamp", "Pumpkin"]); // lantern hung in the bay
-    }
-  }
   // --- zone-greeter plinths (NPCs at z=-16) ---
   // Frame-verified OPEN corridor: the old entrance arches/lintels/banners
   // spanning the lanes (a generic castle lesson) appear in no gameplay
@@ -1138,16 +1111,18 @@ SFB.ensureWorldBuilt = function () {
   SFB._buildFeatures(); // pads, zone landmarks, dressing (second pass)
 };
 
-/* --- build quality pass ---------------------------------------------------
- * Second construction pass over the same queue: themed backdrop pads,
- * per-zone landmark structures (windmill, pyramid, igloo, torii, monoliths,
- * fossil arch, magma pool, glass towers...), lane lantern posts + medallions
- * + arch banners, deterministic scatter detail, plot dressing (fences,
- * training shrine, pen pedestals, paths, planters, benches), plaza fountain,
- * and corner watchtowers. Every block name is from the official
- * BLOCK_NAMES.txt list (Bloxd has no Oak/Glowstone/Packed Snow/Magma Block).
- * Features sit on the pads at z=+-25..58 so lane, colonnades and greeters
- * stay clear. */
+/* --- build features (SIMPLE MAP pass) --------------------------------------
+ * Second construction pass over the same queue. The real SFA map is
+ * simple (user frames, 2026-12-22): one open hub, one trench corridor,
+ * plain grass pads with stepped terrace banks behind the lane walls,
+ * trees on the horizon. All invented clutter (themed pads, per-zone
+ * landmark structures, colonnades, scatter, watchtowers, annex,
+ * lantern posts) was removed in the simple-map rebuild. What remains:
+ * lane/wall-top/pad trees, seasonal hub trees + farm gifts, plot
+ * dressing (fences, training shrine, pen pedestals, planters, benches),
+ * hub stations (stall, boards, bounty board, frost machine), warp pads,
+ * and the Subzero terminus. Every block name is from the official
+ * BLOCK_NAMES.txt list. */
 SFB._buildFeatures = function () {
   const R = SFB._rect;
   const Y = 80;
@@ -1217,113 +1192,20 @@ SFB._buildFeatures = function () {
     volcano: ["Obsidian"], sakura: ["Grass Block"], robotcity: ["Smooth Stone"],
     kingdom: ["Sandstone"], myth: ["Obsidian"], alien: ["Darkstone"],
   };
-  // Themed backdrop pads behind the colonnades + accent edge trim.
-  for (const z of SFB.cfg.zones) {
-    const pad = ZONE_PAD[z.id] || ["Grass Block"];
-    const ac = SFB.ZONE_ACCENT_BLOCKS[z.id] || ["Stone Bricks"];
-    slab(z.x0, -58, z.x1 - 1, -25, Y, pad);
-    slab(z.x0, 25, z.x1 - 1, 58, Y, pad);
-    slab(z.x0, -58, z.x1 - 1, -58, Y, ac);
-    slab(z.x0, 58, z.x1 - 1, 58, Y, ac);
-  }
-  // Irregular island edges on the backdrop pads: staggered cliff-top teeth
-  // along the inner rims so the pad skyline breaks up (floating-island lesson).
-  for (let i = 0; i < SFB.cfg.zones.length; i++) {
-    const z = SFB.cfg.zones[i];
-    for (const s of [-1, 1]) {
-      for (let x = z.x0; x < z.x1 - 1; x++) {
-        const h = ((x * 73856093) ^ (s * 19349663) ^ (i * 83492791)) >>> 0;
-        if (h % 3 !== 0) continue;
-        const tz = s * (56 + ((h >> 3) % 2));
-        col(x, tz, Y + 1, Y + 1, h % 5 === 0 ? ["Stone"] : ["Dirt", "Grass Block"]);
-      }
+  // Simple-map ground: ONE plain grass pad each side of the trench,
+  // with two stepped terrace banks directly behind the lane walls
+  // (the grass-bank skyline in the 0:12/0:14 stills). No themed pads,
+  // pools, edge teeth, scatter or mounds.
+  slab(6, -58, 271, -18, Y, ["Grass Block"]);
+  slab(6, 18, 271, 58, Y, ["Grass Block"]);
+  for (const sd of [-1, 1]) {
+    for (const tz of [14, 15]) {
+      box(2, Y + 1, sd * tz, 271, Y + 9, sd * tz, ["Dirt", "Rocky Dirt"]);
+      box(2, Y + 10, sd * tz, 271, Y + 10, sd * tz, ["Grass Block"]);
     }
-    // Shallow pools on the wet zones' east pad ends, sand-rimmed.
-    if (["ocean", "swamp", "jungle", "deepsea"].includes(z.id)) {
-      const zs2 = i % 2 === 0 ? 40 : -40;
-      const px0 = z.x1 - 6, px1 = z.x1 - 3, pz0 = zs2 - 2, pz1 = zs2 + 2;
-      for (let x = px0 - 1; x <= px1 + 1; x++) for (let zz = pz0 - 1; zz <= pz1 + 1; zz++) {
-        const border = x === px0 - 1 || x === px1 + 1 || zz === pz0 - 1 || zz === pz1 + 1;
-        col(x, zz, Y, Y, border ? ["Sand"] : ["Placed Water"]);
-      }
-    }
-  }
-  // Lane dressing: lantern posts + medallions at zone centers, arch banners.
-  for (let i = 0; i < SFB.cfg.zones.length; i++) {
-    const z = SFB.cfg.zones[i];
-    const xc = z.x0 + 7;
-    const ac = SFB.ZONE_ACCENT_BLOCKS[z.id] || ["Stone Bricks"];
-    for (const pz of [-15, 15]) {
-      col(xc, pz, Y + 1, Y + 3, ["Maple Log", "Jungle Log"]);
-      col(xc, pz, Y + 4, Y + 4, ["Lantern", "Jack o'Lantern", "Pumpkin"]);
-    }
-  }
-  // Deterministic scatter detail on the pads (flowers / rocks / tufts).
-  for (let x = 6; x <= 257; x++) {
-    for (let zz = -58; zz <= 58; zz++) {
-      if (zz >= -24 && zz <= 24) continue;
-      const h = ((x * 73856093) ^ (zz * 19349663)) >>> 0;
-      if (h % 31 !== 0) continue;
-      const zn = SFB.zoneAtPos([x, 0, 0]);
-      const ac = zn ? (SFB.ZONE_ACCENT_BLOCKS[zn.id] || ["Stone Bricks"]) : ["Stone Bricks"];
-      const pick = h % 93;
-      const names = pick < 31 ? ["Poppy", "Dandelion", "Grass"]
-        : pick < 62 ? ac : ["Gravel", "Granite", "Stone"];
-      col(x, zz, Y + 1, Y + 1, names);
-    }
-  }
-  // Zone floor detail scatter (fixes the flat single-colour zone floors):
-  // themed tufts/flowers/rocks on floors + aprons, kept clear of the three
-  // walking lanes (|z-lane|<=2), rails/arch lines (|z| 13..17) and dividers.
-  for (let x = 6; x <= 268; x++) {
-    if ((x - 6) % 14 === 0) continue; // divider strips
-    for (let zz = -24; zz <= 24; zz++) {
-      const laneD = Math.min(Math.abs(zz + 8), Math.abs(zz), Math.abs(zz - 8));
-      if (laneD <= 2) continue;
-      const az = Math.abs(zz);
-      if (az >= 13 && az <= 17) continue;
-      const h = ((x * 73856093) ^ (zz * 19349663) ^ 0x5f3759df) >>> 0;
-      const density = az >= 18 ? 11 : 14; // sparse enough to read as detail, not static
-      if (h % density !== 0) continue;
-      const zn = SFB.zoneAtPos([x, 0, 0]);
-      const ac = zn ? (SFB.ZONE_ACCENT_BLOCKS[zn.id] || ["Stone Bricks"]) : ["Stone Bricks"];
-      const pick = h % 100;
-      const names = pick < 40 ? ["Poppy", "Dandelion", "Grass", "Pink Tulip"]
-        : pick < 86 ? ac
-        : pick < 94 ? ["Dirt", "Gravel"]
-        : ["Stone", "Dirt"];
-      col(x, zz, Y + 1, Y + 1, names);
-    }
-  }
-  // Backdrop hills: irregular layered mounds (cross / ridge / stepped block)
-  // on the pads so the skyline behind the lanes isn't a flat horizon or a
-  // cloned 3x3 stamp (kept clear of landmark centres).
-  for (let i = 0; i < SFB.cfg.zones.length; i++) {
-    const z = SFB.cfg.zones[i];
-    for (const side of [-1, 1]) {
-      for (const hx of [z.x0 + 2, z.x0 + 11]) {
-        const hz = side * 52;
-        const v = (i * 3 + (side > 0 ? 1 : 0) + (hx === z.x0 + 11 ? 2 : 0)) % 3;
-        const dirt = ["Dirt", "Rocky Dirt"];
-        if (v === 0) { // cross mound
-          for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [-1, 1], [1, -1]])
-            col(hx + dx, hz + dz, Y + 1, Y + 2, dirt);
-          for (const [dx, dz] of [[-1, 1], [1, 0], [0, -1], [1, -1]])
-            col(hx + dx, hz + dz, Y + 3, Y + 3, ["Grass Block"]);
-          col(hx, hz, Y + 3, Y + 3, ["Stone"]);
-        } else if (v === 1) { // elongated ridge
-          for (let dx = -2; dx <= 2; dx++) col(hx + dx, hz, Y + 1, dx === 0 || dx === 1 ? Y + 2 : Y + 1, dirt);
-          col(hx, hz + 1, Y + 1, Y + 1, dirt); col(hx - 1, hz - 1, Y + 1, Y + 1, dirt); col(hx + 1, hz - 1, Y + 1, Y + 1, dirt);
-          col(hx, hz, Y + 3, Y + 3, ["Grass Block"]); col(hx + 1, hz, Y + 3, Y + 3, ["Grass Block"]);
-          col(hx - 1, hz, Y + 2, Y + 2, ["Stone"]);
-        } else { // stepped block mound
-          box(hx - 1, Y + 1, hz - 1, hx + 1, Y + 2, hz + 1, dirt);
-          for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [-1, -1]]) col(hx + dx, hz + dz, Y + 3, Y + 3, dirt);
-          col(hx, hz, Y + 4, Y + 4, ["Grass Block"]); col(hx + 1, hz, Y + 4, Y + 4, ["Grass Block"]);
-          col(hx, hz + 1, Y + 4, Y + 4, ["Stone"]);
-        }
-        if (hx === z.x0 + 2 && (i + (side > 0 ? 1 : 0)) % 3 === 0) tweeTree(hx, hz);
-      }
+    for (const tz of [16, 17]) {
+      box(2, Y + 1, sd * tz, 271, Y + 10, sd * tz, ["Dirt", "Rocky Dirt"]);
+      box(2, Y + 11, sd * tz, 271, Y + 11, sd * tz, ["Grass Block"]);
     }
   }
   // Lane-corridor trees (frames): blocky flat-tiered trees inside the lane
@@ -1349,6 +1231,7 @@ SFB._buildFeatures = function () {
         col(tx, tz, Y + 15, Y + 15, leaf);
       }
     }
+    tree(z.x0 + 3, -35, 5, tlog, leaf); tree(z.x0 + 10, 35, 5, tlog, leaf); // horizon trees on the plain pads
   }
   // Christmas cone trees on the hub hill tops (frames 01/02: tiered
   // dark-green cones with light dots ride the grass fringe skyline).
@@ -1368,226 +1251,6 @@ SFB._buildFeatures = function () {
     box(gx, Y + 1, gz, gx + 1, Y + 2, gz + 1, [base]);
     col(gx, gz, Y + 3, Y + 3, [top]);
     col(gx + 1, gz + 1, Y + 1, Y + 3, ["Yellow Concrete"]); // ribbon corner
-  }
-  // Per-zone landmark features (big at zone center, small opposite side).
-  for (let i = 0; i < SFB.cfg.zones.length; i++) {
-    const z = SFB.cfg.zones[i];
-    const xc = z.x0 + 7;
-    const xs = z.x0 + 3;
-    const zb = i % 2 === 0 ? -40 : 40;
-    const zs = -zb;
-    const mp = ["Maple Wood Planks", "Jungle Wood Planks"];
-    switch (z.id) {
-      case "farm": { // windmill + silo + hay + pumpkin patch
-        box(xc - 1, Y + 1, zb - 1, xc, Y + 10, zb, ["Stone Bricks"]);
-        slab(xc - 1, zb - 1, xc, zb, Y + 11, ["Maple Slab"]); // windmill cap slabs
-        col(xc - 1, zb, Y + 12, Y + 12, mp);
-        box(xc + 1, Y + 3, zb - 1, xc + 1, Y + 13, zb - 1, mp); // blade upright
-        box(xc + 1, Y + 8, zb - 4, xc + 1, Y + 8, zb + 2, mp); // blade cross
-        col(xc + 1, zb - 1, Y + 8, Y + 8, ["Pumpkin"]); // hub
-        box(xs - 1, Y + 1, zs - 1, xs + 1, Y + 8, zs + 1, ["Sandstone"]);
-        slab(xs - 1, zs - 1, xs + 1, zs + 1, Y + 9, ["Sandstone Slab"]); // silo cap slab
-        col(xs + 3, zs, Y + 1, Y + 3, ["Hay Bale"]);
-        slab(z.x1 - 4, zs - 1, z.x1 - 1, zs + 1, Y + 1, ["Pumpkin"]);
-        break;
-      }
-      case "forest": { // pine grove + mushroom log pile
-        pine(xc - 4, zb, 8, ["Pine Log"], ["Pine Leaves"]);
-        tree(xc + 3, zb + (zb < 0 ? -3 : 3), 6, ["Maple Log"], ["Maple Leaves"]);
-        tree(xc + 1, zb + (zb < 0 ? 5 : -5), 5, ["Aspen Log"], ["Aspen Leaves"]);
-        box(xs - 1, Y + 1, zs, xs + 2, Y + 1, zs, ["Maple Log"]);
-        box(xs - 1, Y + 2, zs, xs + 1, Y + 2, zs, ["Maple Log"]);
-        col(xs + 4, zs + 2, Y + 1, Y + 2, ["Mushroom Stem"]);
-        slab(xs + 3, zs + 1, xs + 5, zs + 3, Y + 3, ["Red Mushroom Block"]);
-        break;
-      }
-      case "savanna": { // acacia + pillar pair
-        col(xc, zb, Y + 1, Y + 6, ["Aspen Log", "Jungle Log"]);
-        slab(xc - 3, zb - 3, xc + 3, zb + 3, Y + 7, ["Jungle Leaves"]);
-        slab(xc - 2, zb - 2, xc + 2, zb + 2, Y + 8, ["Jungle Leaves"]);
-        col(xs, zs, Y + 1, Y + 5, ["Sandstone Bricks"]);
-        col(xs + 3, zs, Y + 1, Y + 5, ["Sandstone Bricks"]);
-        box(xs, Y + 6, zs, xs + 3, Y + 6, zs, ["Sandstone Bricks"]);
-        break;
-      }
-      case "jungle": { // mossy ruins + giant tree
-        slab(xc - 4, zb - 3, xc + 4, zb + 3, Y + 1, ["Mossy Stone Bricks", "Stone Bricks"]);
-        col(xc - 3, zb - 2, Y + 2, Y + 6, ["Mossy Stone Bricks"]);
-        col(xc, zb + 2, Y + 2, Y + 4, ["Mossy Stone Bricks"]);
-        col(xc + 3, zb - 1, Y + 2, Y + 7, ["Mossy Stone Bricks"]);
-        box(xc - 2, Y + 2, zb + 3, xc + 2, Y + 2, zb + 3, ["Mossy Stone Bricks"]);
-        tree(xs, zs, 8, ["Jungle Log"], ["Jungle Leaves"]);
-        break;
-      }
-      case "desert": { // stepped pyramid + obelisks + cactus
-        for (let l = 0; l < 6; l++) {
-          const r = 5 - l;
-          slab(xc - r, zb - r, xc + r, zb + r, Y + 1 + l, l === 3 ? ["Sandstone Bricks"] : ["Sandstone"]);
-        }
-        col(xs, zs, Y + 1, Y + 7, ["Sandstone Bricks"]);
-        col(xs, zs, Y + 8, Y + 8, ["Sandstone"]);
-        col(xs + 2, zs, Y + 1, Y + 5, ["Sandstone Bricks"]);
-        col(xs + 2, zs, Y + 6, Y + 6, ["Sandstone"]);
-        col(xs + 5, zs + 2, Y + 1, Y + 4, ["Fat Cactus", "Cactus"]);
-        col(xs + 6, zs + 2, Y + 3, Y + 3, ["Fat Cactus", "Cactus"]);
-        break;
-      }
-      case "snow": { // igloo + ice spikes
-        blob(xc, Y + 1, zb, 3, ["Ice"]);
-        blob(xc, Y + 2, zb, 2, ["Snow"]);
-        blob(xc, Y + 3, zb, 2, ["Ice"]);
-        blob(xc, Y + 4, zb, 1, ["Snow"]);
-        col(xc, zb, Y + 5, Y + 5, ["Ice"]);
-        spikes(xs, zs, 6, ["Ice"]);
-        spikes(xs + 3, zs + (zs < 0 ? 3 : -3), 4, ["Ice Bricks"]);
-        break;
-      }
-      case "swamp": { // dead trees + mushroom mound
-        col(xc, zb, Y + 1, Y + 6, ["Jungle Log"]);
-        box(xc, Y + 5, zb, xc + 2, Y + 5, zb, ["Jungle Log"]);
-        box(xc - 2, Y + 4, zb, xc, Y + 4, zb, ["Jungle Log"]);
-        const tx2 = xc - 3, tz2 = zb + (zb < 0 ? 3 : -3);
-        col(tx2, tz2, Y + 1, Y + 5, ["Jungle Log"]);
-        box(tx2, Y + 5, tz2, tx2 + 2, Y + 5, tz2, ["Jungle Log"]);
-        slab(xs - 1, zs - 1, xs + 2, zs + 1, Y + 1, ["Messy Dirt"]);
-        col(xs, zs, Y + 2, Y + 3, ["Mushroom Stem"]);
-        slab(xs - 1, zs - 1, xs + 1, zs + 1, Y + 4, ["Red Mushroom Block"]);
-        break;
-      }
-      case "ocean": { // tidepool glass panels + coral stacks
-        box(xc - 3, Y + 1, zb, xc - 1, Y + 4, zb, ["Glass"]);
-        box(xc + 1, Y + 1, zb, xc + 3, Y + 4, zb, ["Glass"]);
-        blob(xc, Y + 1, zb + (zb < 0 ? -4 : 4), 2, ["Sand"]);
-        slab(xs - 1, zs - 1, xs + 1, zs + 1, Y + 1, ["Sand"]);
-        col(xs - 1, zs - 1, Y + 2, Y + 4, ["Pink Wool"]);
-        col(xs + 1, zs + 1, Y + 2, Y + 3, ["Blue Wool"]);
-        col(xs, zs, Y + 2, Y + 2, ["Orange Wool"]);
-        break;
-      }
-      case "deepsea": { // abyss spires
-        col(xc, zb, Y + 1, Y + 12, ["Stone Bricks"]);
-        col(xc, zb, Y + 13, Y + 13, ["Ice Bricks"]);
-        const ax = xc - 3, az = zb + (zb < 0 ? 3 : -3);
-        col(ax, az, Y + 1, Y + 9, ["Stone Bricks"]);
-        col(ax, az, Y + 10, Y + 10, ["Ice Bricks"]);
-        const bx2 = xc + 3, bz2 = zb + (zb < 0 ? -3 : 3);
-        col(bx2, bz2, Y + 1, Y + 10, ["Stone Bricks"]);
-        col(bx2, bz2, Y + 11, Y + 11, ["Ice Bricks"]);
-        spikes(xs, zs, 5, ["Ice Bricks"]);
-        break;
-      }
-      case "dino": { // fossil arch + bone pile
-        col(xc - 3, zb, Y + 1, Y + 7, ["Sandstone"]);
-        col(xc + 3, zb, Y + 1, Y + 7, ["Sandstone"]);
-        box(xc - 3, Y + 8, zb, xc + 3, Y + 8, zb, ["Sandstone"]);
-        col(xc - 1, zb, Y + 7, Y + 7, ["Sandstone"]);
-        col(xc + 1, zb, Y + 7, Y + 7, ["Sandstone"]);
-        slab(xs - 1, zs - 1, xs + 2, zs + 1, Y + 1, ["Sandstone"]);
-        col(xs, zs, Y + 2, Y + 2, ["Sandstone"]);
-        col(xs + 1, zs, Y + 2, Y + 3, ["Sandstone"]);
-        break;
-      }
-      case "circus": { // striped wool tent + confetti pillars
-        slab(xc - 4, zb - 4, xc + 4, zb + 4, Y + 1, ["White Wool"]);
-        slab(xc - 3, zb - 3, xc + 3, zb + 3, Y + 2, ["Red Wool"]);
-        slab(xc - 2, zb - 2, xc + 2, zb + 2, Y + 3, ["White Wool"]);
-        slab(xc - 1, zb - 1, xc + 1, zb + 1, Y + 4, ["Red Wool"]);
-        col(xc, zb, Y + 5, Y + 5, ["Pumpkin"]);
-        for (const px of [xs - 1, xs + 1, xs + 3]) {
-          col(px, zs, Y + 1, Y + 4, ["Pumpkin"]);
-          col(px, zs, Y + 5, Y + 7, ["Bricks"]);
-        }
-        break;
-      }
-      case "spooky": { // obsidian spikes + broken arch + cobwebs
-        spikes(xc, zb, 7, ["Obsidian"]);
-        spikes(xc - 3, zb + (zb < 0 ? -3 : 3), 5, ["Obsidian"]);
-        spikes(xc + 3, zb + (zb < 0 ? 3 : -3), 6, ["Darkstone", "Obsidian"]);
-        const az2 = zb + (zb < 0 ? 4 : -4);
-        col(xc - 4, az2, Y + 1, Y + 7, ["Stone Bricks"]);
-        col(xc + 4, az2, Y + 1, Y + 4, ["Stone Bricks"]);
-        box(xc - 4, Y + 8, az2, xc, Y + 8, az2, ["Stone Bricks"]);
-        col(xs, zs, Y + 2, Y + 3, ["Cobweb", "Stone"]);
-        col(xs + 2, zs, Y + 1, Y + 3, ["Stone Bricks"]);
-        break;
-      }
-      case "volcano": { // magma pool + obsidian teeth + spire
-        box(xc - 4, Y + 1, zb - 3, xc + 4, Y + 1, zb - 3, ["Obsidian"]);
-        box(xc - 4, Y + 1, zb + 3, xc + 4, Y + 1, zb + 3, ["Obsidian"]);
-        box(xc - 4, Y + 1, zb - 3, xc - 4, Y + 1, zb + 3, ["Obsidian"]);
-        box(xc + 4, Y + 1, zb - 3, xc + 4, Y + 1, zb + 3, ["Obsidian"]);
-        slab(xc - 3, zb - 2, xc + 3, zb + 2, Y, ["Magma"]);
-        spikes(xc - 6, zb + (zb < 0 ? -3 : 3), 6, ["Obsidian"]);
-        spikes(xc + 6, zb + (zb < 0 ? 3 : -3), 5, ["Obsidian"]);
-        box(xs - 1, Y + 1, zs - 1, xs + 1, Y + 1, zs + 1, ["Obsidian"]);
-        col(xs, zs, Y + 2, Y + 7, ["Magma"]);
-        col(xs, zs, Y + 8, Y + 8, ["Obsidian"]);
-        break;
-      }
-      case "sakura": { // torii gate + cherry trees
-        col(xc - 3, zb, Y + 1, Y + 6, ["Cherry Log"]);
-        col(xc + 3, zb, Y + 1, Y + 6, ["Cherry Log"]);
-        box(xc - 4, Y + 7, zb, xc + 4, Y + 7, zb, ["Cherry Wood Planks"]);
-        box(xc - 5, Y + 9, zb, xc + 5, Y + 9, zb, ["Cherry Wood Planks"]);
-        col(xc, zb, Y + 7, Y + 8, ["Cherry Wood Planks"]);
-        tree(xs, zs, 6, ["Cherry Log"], ["Cherry Leaves"]);
-        tree(xs + 4, zs + (zs < 0 ? 4 : -4), 5, ["Cherry Log"], ["Cherry Leaves"]);
-        break;
-      }
-      case "robotcity": { // glass towers + antenna
-        box(xc - 1, Y + 1, zb - 1, xc + 1, Y + 13, zb + 1, ["Glass"]);
-        slab(xc - 1, zb - 1, xc + 1, zb + 1, Y + 14, ["Smooth Stone"]);
-        col(xc, zb, Y + 15, Y + 15, ["Glow Lamp", "Lantern"]);
-        box(xc - 5, Y + 1, zb - 1, xc - 3, Y + 9, zb + 1, ["Glass"]);
-        slab(xc - 5, zb - 1, xc - 3, zb + 1, Y + 10, ["Smooth Stone"]);
-        col(xs, zs, Y + 1, Y + 10, ["Smooth Stone"]);
-        box(xs - 1, Y + 9, zs, xs + 1, Y + 9, zs, ["Smooth Stone"]);
-        col(xs, zs, Y + 11, Y + 11, ["Glow Lamp", "Lantern"]);
-        box(xc + 4, Y + 1, zb - 2, xc + 6, Y + 16, zb + 2, ["Black Concrete"]); // dark volume
-        for (const wy of [4, 8, 12]) col(xc + 4, zb, Y + wy, Y + wy, ["Glow Lamp"]); // lit windows on its face
-        col(xc + 5, zb - 3, Y + 1, Y + 17, ["Glass"]); // accent spire
-        break;
-      }
-      case "kingdom": { // twin sandstone towers + banner span
-        box(xc - 4, Y + 1, zb - 1, xc - 2, Y + 11, zb + 1, ["Sandstone"]);
-        slab(xc - 5, zb - 2, xc - 1, zb + 2, Y + 12, ["Sandstone Slab"]); // tower cap slabs
-        box(xc + 2, Y + 1, zb - 1, xc + 4, Y + 11, zb + 1, ["Sandstone"]);
-        slab(xc + 1, zb - 2, xc + 5, zb + 2, Y + 12, ["Sandstone Slab"]);
-        box(xc - 1, Y + 9, zb, xc + 1, Y + 9, zb, ["Yellow Wool"]);
-        box(xc - 1, Y + 6, zb, xc + 1, Y + 8, zb, ["Yellow Wool"]);
-        col(xs, zs, Y + 1, Y + 7, ["Sandstone Bricks"]);
-        box(xs, Y + 5, zs, xs + 2, Y + 7, zs, ["Red Wool"]);
-        col(xs + 4, zs, Y + 1, Y + 7, ["Sandstone Bricks"]);
-        box(xs + 2, Y + 5, zs, xs + 4, Y + 7, zs, ["Red Wool"]);
-        break;
-      }
-      case "myth": { // crystal cluster + monolith
-        col(xc, zb, Y + 1, Y + 9, ["Ice Bricks"]);
-        spikes(xc - 3, zb + (zb < 0 ? 3 : -3), 6, ["Ice Bricks"]);
-        spikes(xc + 3, zb + (zb < 0 ? -3 : 3), 7, ["Glass"]);
-        col(xc + 1, zb + (zb < 0 ? 4 : -4), Y + 1, Y + 4, ["Crystal Block", "Ice Bricks"]);
-        box(xs, Y + 1, zs, xs, Y + 8, zs + 2, ["Obsidian"]);
-        break;
-      }
-      case "alien": { // obsidian monolith field + glass shards
-        box(xc - 3, Y + 1, zb, xc - 3, Y + 9, zb + 2, ["Obsidian"]);
-        box(xc + 1, Y + 1, zb, xc + 1, Y + 7, zb + 2, ["Obsidian"]);
-        box(xc + 4, Y + 1, zb, xc + 4, Y + 8, zb + 2, ["Obsidian"]);
-        spikes(xc - 1, zb + (zb < 0 ? 4 : -4), 5, ["Glass"]);
-        spikes(xs, zs, 6, ["Darkstone"]);
-        col(xs, zs, Y + 7, Y + 7, ["Crystal Block", "Glass"]);
-        break;
-      }
-      case "subzero": { // aurora spires + frost hydra spikes
-        col(xc, zb, Y + 1, Y + 11, ["Ice Bricks"]);
-        col(xc, zb, Y + 12, Y + 12, ["Glass"]);
-        spikes(xc - 3, zb + (zb < 0 ? 3 : -3), 8, ["Ice"]);
-        spikes(xc + 3, zb + (zb < 0 ? -3 : 3), 7, ["Ice Bricks"]);
-        col(xc + 1, zb + (zb < 0 ? 5 : -5), Y + 1, Y + 5, ["Crystal Block", "Glass"]);
-        spikes(xs, zs, 6, ["Ice"]);
-        break;
-      }
-    }
   }
   // Subzero terminus: split-backdrop portal frame at the lane end (portal-spawn
   // lesson), stepped ice dome cluster on the south pad (mansion lesson), and
@@ -1746,20 +1409,6 @@ SFB._buildFeatures = function () {
   box(-32, Y + 2, -7, -32, Y + 2, -7, ["Black Wool"]); // mouth inset facing plaza
   box(-33, Y + 3, -8, -31, Y + 3, -7, ["Yellow Concrete"]); // lid
   col(-32, -7, Y + 3, Y + 3, ["Glow Lamp"]); // golden glow trim
-  // Supply annex east of the stall (tavern language): stone base, timber
-  // walls, two slab roof pitches, plank door, ladder up the east face.
-  slab(-23, -11, -21, -7, Y + 1, ["Stone Bricks"]); // base
-  box(-23, Y + 2, -11, -21, Y + 4, -11, stallBack); // back wall
-  box(-23, Y + 2, -11, -23, Y + 4, -7, stallBack); // west wall
-  box(-21, Y + 2, -11, -21, Y + 4, -7, stallBack); // east wall
-  box(-23, Y + 2, -7, -23, Y + 4, -7, stallBack); // front wall west segment
-  box(-21, Y + 2, -7, -21, Y + 4, -7, stallBack); // front wall east segment
-  col(-22, -7, Y + 1, Y + 2, ["Maple Door"]); // plank door in the front gap
-  slab(-23, -11, -21, -10, Y + 5, ["Pine Slab"]); // back roof pitch (slabs)
-  slab(-23, -9, -21, -9, Y + 6, ["Pine Slab"]); // ridge row
-  slab(-23, -8, -21, -7, Y + 5, ["Pine Slab"]); // front pitch
-  col(-20, -9, Y + 1, Y + 4, ["Maple Ladder"]); // ladder on the east face (cell east of wall)
-  col(-22, -9, Y + 2, Y + 2, ["Glow Lamp"]); // interior glow through the door gap
   // Leaderboards on the north back line east of the stall (SFA hub frame:
   // MOST ANIMALS blue / TOP MONEY green / LUCKIEST CATCH purple west-to-east,
   // tall gold-framed panels; mesh boards mount here, see ensureLeaderboards.)
@@ -1772,13 +1421,6 @@ SFB._buildFeatures = function () {
     slab(bcx - 1, -16, bcx + 1, -16, Y + 5, ["Light Gray Wool"]); // list rows
     slab(bcx - 1, -16, bcx + 1, -16, Y + 3, ["Light Gray Wool"]);
   }
-  // Corridor dressing: lantern posts flanking the orange path + a path sign.
-  for (const lx of [-6, 2]) for (const lz of [-3, 3]) {
-    col(lx, lz, Y + 1, Y + 3, stallWood);
-    col(lx, lz, Y + 4, Y + 4, ["Glow Lamp"]);
-  }
-  col(-2, 2, Y + 1, Y + 3, stallWood);
-  box(-2, Y + 3, 2, -2, Y + 4, 2, stallBack);
   // Bounty board (east plaza south): posts + plank board with green header.
   col(-27, 4, Y + 1, Y + 3, stallWood); col(-27, 7, Y + 1, Y + 3, stallWood);
   box(-27, Y + 3, 4, -27, Y + 4, 7, stallBack);
@@ -1794,16 +1436,6 @@ SFB._buildFeatures = function () {
   // ledge and distance stripes, no viaduct slice across the entrance.)
   SFB._placeExact('09', 260, Y + 1, -27);
   SFB._placeExact('09', 260, Y + 1, 4);
-  // Corner watchtowers with beacons (skyline anchors).
-  for (const [tx, tz] of [[-33, -69], [266, -69], [-33, 69], [266, 69]]) {
-    box(tx - 1, Y, tz - 1, tx + 1, Y + 10, tz + 1, ["Smooth Stone", "Stone"]);
-    slab(tx - 2, tz - 2, tx + 2, tz + 2, Y + 11, ["Stone Bricks Slab"]);
-    for (const [mx, mz] of [[tx - 2, tz - 2], [tx + 2, tz - 2], [tx - 2, tz + 2], [tx + 2, tz + 2],
-                            [tx, tz - 2], [tx, tz + 2], [tx - 2, tz], [tx + 2, tz]])
-      col(mx, mz, Y + 12, Y + 12, ["Stone Bricks"]);
-    col(tx, tz, Y + 12, Y + 12, ["Lantern", "Jack o'Lantern", "Pumpkin"]);
-    col(tx, tz + (tz < 0 ? 2 : -2), Y + 1, Y + 10, ["Iron Ladder"]); // ladder up the inward face
-  }
 };
 
 SFB.endBlizzard = function () {
