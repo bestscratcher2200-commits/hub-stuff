@@ -2282,17 +2282,18 @@ SFB._buildFeatures = function () {
   // flower planters, back bench.
   const pedestalCycle = ["Pine", "Jungle", "Cedar", "Aspen", "Plum", "Palm", "Pear", "Cherry"];
   const flowerCycle = ["Poppy", "Dandelion", "Pink Tulip", "Daisy", "Bluebell", "Orange Tulip", "White Tulip", "Allium"];
-  const fenceCycle = ["Maple Fence", "Jungle Fence", "Pine Fence", "Cedar Fence"];
+  // All 11 verified fence roots from BLOCK_NAMES.txt (one per wood type).
+  const fenceCycle = ["Maple Fence", "Pine Fence", "Plum Fence", "Cedar Fence", "Aspen Fence", "Jungle Fence", "Palm Fence", "Pear Fence", "Cherry Fence", "Spectral Fence", "Mango Fence"];
   SFB.cfg.pens.forEach((pen, pi) => {
     const zc = pen.z;
-    const fence = [fenceCycle[pi % 4]]; // uniform fence species per pen
+    const fence = [fenceCycle[pi % fenceCycle.length]]; // uniform fence species per pen
     slab(-23, zc, -9, zc, Y + 1, ["Bricks", "Stone Bricks"]); // path: spawn -> dummy -> gate
     slab(-24, zc - 7, -8, zc - 7, Y + 2, fence);
     slab(-24, zc + 7, -8, zc + 7, Y + 2, fence);
     slab(-24, zc - 7, -24, zc + 7, Y + 2, fence);
     slab(-8, zc - 7, -8, zc - 2, Y + 2, fence);
     slab(-8, zc + 2, -8, zc + 7, Y + 2, fence);
-    col(-8, zc, Y + 2, Y + 2, ["Pine Fence Gate"]); // gate in the east gap
+    col(-8, zc, Y + 2, Y + 2, [fence[0].replace("Fence", "Fence Gate")]); // species-matched gate in the east gap (all 11 wood gates exist)
     for (const [px, pz] of [[-20, zc - 3], [-14, zc - 3], [-20, zc + 3], [-14, zc + 3]]) {
       col(px, pz, Y + 2, Y + 3, ["Maple Log", "Jungle Log"]); // training shrine posts
       col(px, pz, Y + 4, Y + 4, ["Lantern", "Jack o'Lantern", "Pumpkin"]);
