@@ -156,7 +156,7 @@ SFB.cfg.dummies = [
   ["pirate", "Pirate Dummy", 250000, 25, "Diamond Sword"],
   ["gold", "Gold Dummy", 1000000, 50, "Gold Bar"],
   ["candy", "Candy Dummy", 4000000, 100, "Diamond"],
-  ["ice", "Ice Dummy", 15000000, 150, "Astral Crossbow"],
+  ["ice", "Glacier Dummy", 15000000, 150, "Astral Crossbow"],
   ["coral", "Coral Dummy", 60000000, 250, "M1911"],
   ["electric", "Electric Dummy", 250000000, 500, "MP40"],
   ["tiki", "Tiki Dummy", 1000000000, 1000, "M16"],

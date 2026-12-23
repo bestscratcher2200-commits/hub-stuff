@@ -443,6 +443,43 @@ SFB.doEquipBest = function (pid) {
 
 /* Plaza NPC interactions (SFA safe-zone stations). Shops open via
  * api.openShop with toggle=false (AltAction repeats while held). */
+SFB.claimGroup = function (pid) {
+  const st = SFB.loadState(pid);
+  if (st.groupClaimed) {
+    SFB.send(pid, "Group reward already claimed — it was 2x Money + 2x Range for 10 minutes. Good hunting!", "#F87171");
+    return false;
+  }
+  st.groupClaimed = true;
+  const until = SFB.now() + 600000;
+  st.moneyBoostUntil = Math.max(st.moneyBoostUntil || 0, until);
+  st.rangeBoostUntil = Math.max(st.rangeBoostUntil || 0, until);
+  SFB.saveState(pid);
+  SFB.send(pid, "Group reward claimed: 2x Money + 2x Range for 10 minutes!", "#4ADE80");
+  SFB.sound(pid, "cashRegister", 1);
+  if (SFB.updateHud) SFB.updateHud(pid);
+  return true;
+};
+SFB.hatchMysteryEgg = function (pid, st) {
+  st = st || SFB.loadState(pid);
+  const maxIdx = SFB.zoneById("circus").idx;
+  const pool = SFB.species.filter((sp) => sp.kind === "mystery" && SFB.zoneById(sp.zone) && SFB.zoneById(sp.zone).idx <= maxIdx);
+  if (!pool.length) return null;
+  const sp = pool[Math.floor(SFB.rng() * pool.length)];
+  const inst = {
+    uid: "i" + (++SFB.uid) + "_" + SFB.now(),
+    speciesId: sp.id,
+    sizeId: SFB.rngCore.sizeRoll(1).id,
+    mutationId: SFB.rngCore.mutationRoll(1, SFB.rng, false).id,
+    placed: false,
+  };
+  st.instances.push(inst);
+  SFB.markSeen(st, sp);
+  const inc = SFB.rngCore.instanceIncome(inst);
+  SFB.send(pid, "Mystery Egg hatched: " + sp.name + " ($" + SFB.fmt$(inc) + "/s)!", "#C09BF1");
+  SFB.sound(pid, "exp_levelup", 1.1);
+  if (SFB.updateHud) SFB.updateHud(pid);
+  return inst;
+};
 SFB.claimGift = function (pid) {
   const st = SFB.loadState(pid);
   const today = new Date(SFB.now()).toISOString().slice(0, 10);
@@ -472,7 +509,7 @@ SFB.plazaNpcAction = function (pid, kind) {
   const st = SFB.loadState(pid);
   if (kind === "giftbot") { SFB.claimGift(pid); return; }
   if (kind === "gnome") {
-    SFB.sayDialogue(pid, "FREE chest, shiny one! It refills over time — come back when it says ready. Hands off the gnome hat though.", "Gnome", "#FACC15");
+    SFB.sayDialogue(pid, "FREE chest, shiny one! It refills over time — come back when it says ready. Hands off the gnome hat though. Oh — !group claims 10 min of 2x Money + 2x Range, free.", "Gnome", "#FACC15");
     SFB.sound(pid, "pickUp", 1.2);
     return;
   }
@@ -497,11 +534,12 @@ SFB.plazaNpcAction = function (pid, kind) {
   } else if (kind === "bounty") {
     const q = SFB.rollQuestDay(st);
     let line = "Daily Bounties:";
-    for (const d of SFB.QUESTS) {
+    for (const d of SFB.questDefs(st)) {
       const done = (q.claimed || []).indexOf(d.id) >= 0;
       line += " " + d.label.split(" ").slice(0, 2).join(" ") + " " +
-        Math.min(q[d.stat] || 0, d.target) + "/" + d.target + (done ? " ✓" : "") + " ·";
+        Math.min(SFB.questProgress(st, d), d.target) + "/" + d.target + (done ? " ✓" : "") + " ·";
     }
+    line += " All 3 complete: 2x Training + Mystery Egg! (!reroll once/day)";
     SFB.sayDialogue(pid, line, "Bounty Hunter", "#4ADE80");
     SFB.send(pid, "Bounties auto-pay on completion (!stats shows detail).", "#4ADE80");
     SFB.sound(pid, "cashRegister", 1);

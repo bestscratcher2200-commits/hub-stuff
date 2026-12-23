@@ -25,6 +25,7 @@ SFB.defaultState = function () {
     frostBoostTokens: 0, // banked 2x-chance tokens (next freeze auto-uses one)
     skin: null, // Bloxdhub character-skin preset key (null = default look)
     giftDay: null, // GiftBot daily-gift claim day (YYYY-MM-DD)
+    groupClaimed: false, // one-time !group boost (2x cash + 2x range, 10 min)
     luckySnipes: 0, // banked Lucky Snipes: next catch uses the fixed SFA tables
     extraDice: { v: 0, x: 0 }, // shop Void/Glitch dice added to every roll
     redeemedCodes: [], // one-time SFA codes claimed (GUNDRIP/KING...)
@@ -361,29 +362,82 @@ SFB.questsUnlocked = function (st) {
 };
 /* SFA Bounty Hunter rewards: cash ≈ minutes of pen income; a 2x Training
  * boost for the training quest (10 min). */
+/* SFA Bounty Hunter (video spec): 3 daily quests drawn from a pool —
+ * captures, BIG captures, zone captures, training minutes. Per-quest
+ * cash rewards (boost for the training quest), a once/day reroll, and an
+ * all-three bonus: 2x Training 10 min + a Mystery Egg. */
 SFB.QUESTS = [
   { id: "cap15", label: "Capture 15 brainrots", stat: "captures", target: 15, rewardKind: "cash10m" },
-  { id: "shots150", label: "Hit the training dummy 150 times", stat: "shots", target: 150, rewardKind: "boost10m" },
+  { id: "train10", label: "Train for 10 minutes", stat: "shots", target: 1200, rewardKind: "boost10m" },
+  { id: "big4", label: "Catch 4 BIG animals", stat: "big", target: 4, rewardKind: "cash10m" },
+  { id: "meer6", label: "Catch 6 Savanna animals", stat: "zone:savanna", target: 6, rewardKind: "cash10m" },
   { id: "cap60", label: "Capture 60 brainrots", stat: "captures", target: 60, rewardKind: "cash20m" },
+  { id: "cap25", label: "Capture 25 brainrots", stat: "captures", target: 25, rewardKind: "cash10m" },
+  { id: "walrus6", label: "Catch 6 Snow animals", stat: "zone:snow", target: 6, rewardKind: "cash10m" },
+  { id: "shots300", label: "Hit the dummy 300 times", stat: "shots", target: 300, rewardKind: "cash10m" },
 ];
 SFB.questReward = function (st, def) {
   const stage = SFB.furthestZone(st).stageCash;
   const secs = def && def.rewardKind === "cash20m" ? 1200 : 600;
   return Math.max(Math.round(stage * 10), Math.round(SFB.penIncome(st) * secs));
 };
+SFB.questDefById = function (id) { return SFB.QUESTS.find((d) => d.id === id) || null; };
+SFB.questDefs = function (st) {
+  const q = SFB.rollQuestDay(st);
+  return (q.defs || []).map((id) => SFB.questDefById(id)).filter(Boolean);
+};
+SFB.questProgress = function (st, def) {
+  const q = SFB.rollQuestDay(st);
+  if (!def) return 0;
+  if (def.stat.indexOf("zone:") === 0) return ((q.zoneCaps || {})[def.stat.slice(5)] || 0);
+  return q[def.stat] || 0;
+};
+SFB._dailyQuestPick = function (dayStr, salt) {
+  let h = 2166136261 >>> 0;
+  const str = dayStr + (salt || "");
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  let seed = h >>> 0;
+  const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  const pool = SFB.QUESTS.slice();
+  const pick = [];
+  while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0].id);
+  return pick;
+};
 SFB.rollQuestDay = function (st) {
   const today = new Date(SFB.now()).toDateString();
   if (st.quests.day !== today) {
-    st.quests = { day: today, captures: 0, shots: 0, claimed: [] };
+    st.quests = { day: today, captures: 0, shots: 0, big: 0, zoneCaps: {}, claimed: [], defs: SFB._dailyQuestPick(today), bonusClaimed: false, rerolledDay: "" };
+  } else if (!st.quests.defs) {
+    st.quests.defs = SFB._dailyQuestPick(today);
+    st.quests.big = st.quests.big || 0;
+    st.quests.zoneCaps = st.quests.zoneCaps || {};
+    st.quests.bonusClaimed = false;
+    st.quests.rerolledDay = "";
   }
   return st.quests;
 };
+SFB.rerollQuests = function (pid) {
+  const st = SFB.loadState(pid);
+  if (!SFB.questsUnlocked(st)) { SFB.send(pid, "Bounty Hunter unlocks at Desert (15K Range).", "#F87171"); return false; }
+  const q = SFB.rollQuestDay(st);
+  const today = new Date(SFB.now()).toDateString();
+  if (q.rerolledDay === today) { SFB.send(pid, "Daily reroll already used — bounties refresh tomorrow.", "#F87171"); return false; }
+  let pick = SFB._dailyQuestPick(today, ":reroll:");
+  if (pick.join(",") === (q.defs || []).join(",")) pick = SFB._dailyQuestPick(today, ":reroll2:");
+  q.defs = pick;
+  q.rerolledDay = today;
+  SFB.saveState(pid);
+  SFB.send(pid, "Bounties rerolled: " + SFB.questDefs(st).map((d) => d.label).join(" · "), "#4ADE80");
+  return true;
+};
+
 SFB.checkQuests = function (pid, st) {
   if (!SFB.questsUnlocked(st)) return;
   const q = SFB.rollQuestDay(st);
-  for (const def of SFB.QUESTS) {
+  const defs = SFB.questDefs(st);
+  for (const def of defs) {
     if (q.claimed.indexOf(def.id) >= 0) continue;
-    if ((q[def.stat] || 0) >= def.target) {
+    if (SFB.questProgress(st, def) >= def.target) {
       q.claimed.push(def.id);
       if (def.rewardKind === "boost10m") {
         st.rangeBoostUntil = Math.max(st.rangeBoostUntil || 0, SFB.now() + 600000);
@@ -396,7 +450,16 @@ SFB.checkQuests = function (pid, st) {
       SFB.sound(pid, "exp_levelup", 1);
     }
   }
+  // All-three bonus (SFA): 2x Training 10 min + a Mystery Egg.
+  if (!q.bonusClaimed && defs.length === 3 && defs.every((d) => q.claimed.indexOf(d.id) >= 0)) {
+    q.bonusClaimed = true;
+    st.rangeBoostUntil = Math.max(st.rangeBoostUntil || 0, SFB.now() + 600000);
+    SFB.send(pid, "ALL BOUNTIES COMPLETE: 2x Training (10 min) + Mystery Egg!", "#FACC15");
+    if (SFB.hatchMysteryEgg) SFB.hatchMysteryEgg(pid, st);
+    SFB.sound(pid, "exp_levelup", 1.2);
+  }
 };
+
 
 /* --- Frost Machine (SFA model) ---
  * Target: your best owned non-Frost, non-Scaled animal (SFA lets you pick

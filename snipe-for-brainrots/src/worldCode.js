@@ -158,6 +158,8 @@ onPlayerChat = (pid, message) => {
     else if (cmd === "zoom") SFB.toggleScope(pid);
     else if (cmd === "skin") SFB.setSkin(pid, arg || "off");
     else if (cmd === "gift") SFB.claimGift(pid);
+    else if (cmd === "group") SFB.claimGroup(pid);
+    else if (cmd === "reroll") SFB.rerollQuests(pid);
     else if (cmd === "wand") SFB.giveWand(pid);
     else if (cmd === "fill") SFB.wandFill(pid, message.slice(5).trim());
     else if (cmd === "clear") SFB.wandClear(pid);

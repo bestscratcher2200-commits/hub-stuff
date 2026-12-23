@@ -69,6 +69,16 @@ SFB.bandTarget = function (zone, laneZ) {
   ];
 };
 
+/* Spawn depth by rarity (video: Mythics spawn "further into the zone",
+ * secrets taunt from past max range). Commons front, top rarities deep. */
+SFB.spawnFrac = function (rarity) {
+  const m = { Common: 0.3, Uncommon: 0.38, Rare: 0.46, Epic: 0.55, Legendary: 0.64, Mythic: 0.73, Secret: 0.8, Divine: 0.86, Cosmic: 0.92 };
+  return m[rarity] !== undefined ? m[rarity] : 0.4;
+};
+SFB.biasedTarget = function (zone, laneZ, frac) {
+  const f = Math.min(0.97, Math.max(0.03, (frac || 0.4) + (SFB.rng() * 2 - 1) * 0.08));
+  return [zone.x0 + 1 + (zone.x1 - zone.x0 - 2) * f, SFB.cfg.entY, laneZ + (SFB.rng() * 3 - 1.5)];
+};
 SFB.spawnBeast = function (zoneId, opts) {
   opts = opts || {};
   if (!SFB.hasApi("attemptSpawnMob")) return null;
@@ -76,7 +86,8 @@ SFB.spawnBeast = function (zoneId, opts) {
   const species = opts.species || SFB.pickWildSpecies(zone.id);
   if (!species) return null;
   const laneZ = SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)];
-  const start = SFB.bandTarget(zone, laneZ);
+  const spawnFrac = SFB.spawnFrac(species.rarity);
+  const start = SFB.biasedTarget(zone, laneZ, spawnFrac);
   const spawnOpts = {
     playSoundOnSpawn: false,
     physicsOpts: { width: 1, height: 1, collidesEntities: false },
@@ -86,8 +97,8 @@ SFB.spawnBeast = function (zoneId, opts) {
   const mobId = SFB.safe("spawnBeast", () => api.attemptSpawnMob(species.mob, start[0], start[1], start[2], spawnOpts), null);
   if (mobId === null || mobId === undefined) return null;
   const beast = {
-    mobId, zoneId: zone.id, speciesId: species.id, laneZ,
-    target: SFB.bandTarget(zone, laneZ),
+    mobId, zoneId: zone.id, speciesId: species.id, laneZ, spawnFrac: spawnFrac,
+    target: SFB.biasedTarget(zone, laneZ, spawnFrac),
     captured: false, bornTick: SFB.tickCount,
   };
   SFB.beasts.set(mobId, beast);
@@ -136,7 +147,7 @@ SFB._beastWake = function (beast) {
   SFB.safe("beastWakeRot", () => { if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(beast.mobId, 0, beast.sleepYaw || 0, 0); });
   SFB.safe("beastWakeAi", () => api.setMobAiState(beast.mobId, "idleBeforeWalking", null));
   const zone = SFB.zoneById(beast.zoneId);
-  beast.target = SFB.bandTarget(zone, beast.laneZ);
+  beast.target = SFB.biasedTarget(zone, beast.laneZ, beast.spawnFrac);
   SFB.safe("beastWakeWalk", () => api.setMobAiState(beast.mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
 };
 
@@ -162,7 +173,7 @@ SFB.sampleBeasts = function () {
       if (SFB.rng() < 0.12) {
         beast.laneZ = SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)];
       }
-      beast.target = SFB.bandTarget(zone, beast.laneZ);
+      beast.target = SFB.biasedTarget(zone, beast.laneZ, beast.spawnFrac);
       SFB.safe("beastWalkNext", () => api.setMobAiState(beast.mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
       if (SFB.rng() < 0.06) SFB._beastSleep(beast); // occasional nap instead of the next walk
     }

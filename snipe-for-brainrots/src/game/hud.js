@@ -57,6 +57,7 @@ SFB.sendHelp = function (pid) {
     "!buy <sidekick|bandit|thumper|prairie|talon|bushwhacker|ridgeback|longhorn|riptide|glacier|stormcaller|venomfang|hexblade|overdrive|magmacore|sunspear|phoenix|dragonborne|voidreaper|celestial|abductor>",
     "!dummy (buy next dummy) · !code <code> · !skin <name|off> · !gift · !zoom",
     "!wand + !fill <block> / !clear — Creative builder tool",
+    "!group (10 min 2x Money+Range, once) · !reroll (daily bounties, once/day)",
   ];
   for (const line of lines) SFB.send(pid, line, "#FFFFFF");
 };

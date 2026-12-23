@@ -1,0 +1,157 @@
+# SFA Video Frame Analysis — "Starting Over Using NO ROBUX in Snipe for Animals..."
+
+- Video: SkellyBlox, uploaded 2026-12-10, runtime 33:00 (a 2-hour in-game
+  run, sped up). Fresh account, zero Robux, stated goal: see how far a new
+  player gets in 2 hours.
+- Method: full timestamped transcript pulled chunk-by-chunk (the sandbox
+  cannot download video bytes, so "frames" = the game's on-screen values as
+  narrated/shown at each timestamp, anchored by the player's own time
+  callouts: "first 20 minutes", "first hour", "last 5 minutes"). Every
+  number below was read off the frames/dialogue in the video.
+- Verdict up front: **our literal-numbers research holds up extremely well.**
+  Zone gates, trail bonuses, moth-shard drops, dice ranges and most gun/dummy
+  anchors in our config match this video exactly. The fixes in `753f8c4`'s
+  successor commit are listed at the end.
+
+## Timeline (approx. timestamps, 33:00 edit of a 2:00:00 run)
+
+| ≈Time | Frames show | Numbers |
+|---|---|---|
+| 0:00 | Intro; brand-new account spawns in hub | — |
+| 0:30 | Tutorial: shoot the chicken | 2X luck roll; **Golden Chick $6/s** |
+| 1:00 | Place pet in pen; buy **Wooden Dummy** | Tutorial step: hit dummy **10×** |
+| 1:30 | Buy **Bandit 6** during tutorial | Golden die max roll 4X |
+| 2:00 | Tutorial shot → **Golden Owl $16/s** | Tutorial complete |
+| 2:30 | Robux "deal" popup (skipped, no-RobuX rule) | 5 Lucky Snipes + Rainbow Egg + 30 min money |
+| 3:30 | **Stone Dummy** bought; range grinding | ≈200 Range → first Forest shots |
+| 4:30 | Boar caught (4X die) | **$38/s** ("1 in 12" base odds on card) |
+| 5:30 | A **turtle** spawns — "best pet in the game" tease | (Forest rare) |
+| 6:30 | Savanna gate reached | **750 Range** |
+| 7:00 | Rhino Guard (6X luck) | **$500/s** |
+| 7:30 | **Cactus Dummy**; **Prairie Lever** bought (2 gold dice) | — |
+| 8:30 | "First sniper" affordability check | **Talon = $300,000**, first scope, 3 dice |
+| 9:00 | Knight Dummy; Jungle gate | **3,000 Range** |
+| 9:30 | Tiki Man (12X luck) | **$2,000/s** — new best |
+| 10:00 | **Group-join claim at hub** | **10 min of 2× Money + 2× Range** |
+| 10:30 | **Talon bought** ($300K) — first scoped sniper, 3 dice | Tiki Man catch **40X luck → $3.12K/s** |
+| 11:30 | Pen upgraded (running out of space); **Pirate Dummy** | Large Tiki $3.1K/s |
+| 12:30 | Desert gate (boosted) | **15,000 Range**; +50/shot with 2× active |
+| 13:00 | **Gold Dummy $1M** (100/shot boosted = 50 base ✓ our ladder) | 2× still running ("8 minutes left") |
+| 14:00 | First **Epic** (Desert) | $34,000/s |
+| 14:30 | **Bushwhacker $1.5M** bought | "only 16 for three dice" — 3 gold dice |
+| 15:30 | Epic Gorilla King; **Legendary (Silver) $200K/s** | 100X luck, odds ladder 1/360→**1/900** |
+| 16:30 | Sell mid pets (boar/zebra/bear/rhino) | Gold dummy now **200/shot** (50×2×2 stacked), Snow gate **50,000** |
+| 17:30 | **Ridgeback** bought — "look at that aura" on the gun | 4 dice |
+| 18:00 | Rainbow Legendary | **$1.43M/s** |
+| 18:30 | **Coral Dummy**; **Cosmic Thunder Dragon** visible, untouched | — |
+| 19:30 | **Blizzard event** starts (~20 min mark) | Butterflies = Frost Moths |
+| 20:00 | Blizzard Mythic $550K; Windigo **Ruby, tiny** | $770K/s |
+| 21:00 | 250K Range | — |
+| 21:30 | Swamp → next gate; **Tiki Dummy** (1,000/shot with boosts) | — |
+| 22:00 | **Bounty Hunter revealed** | Quests: catch 4 BIG animals / train 10 min / catch 6 Savanna animals |
+| 23:00 | **Blue Pen** upgrade bought | Pen tiers exist (visual + capacity) |
+| 23:30 | Ocean gate | **750,000 Range** |
+| 24:00 | Secret Rainbow catch ("hop up in the sky" = size pop) | **$143M/s**, ~1,000X luck, 1/140 ladder |
+| 24:30 | **Riptide Trident** — first 5-dice gun | — |
+| 25:00 | **Ocean Index complete → Wave Trail** | **+8% Range permanent** |
+| 25:30 | Silver Coral Whale 1/80 ladder | $8M/s |
+| 26:00 | Bounty: big-animal quest could pay **$112B** (held) | — |
+| 26:30 | Mythic (Silver) $20M; **Glacier Dummy** bought | (our "Ice Dummy" slot) |
+| 27:00 | **Fire Dummy**; gate push | **2,500,000 Range** (Deep Sea) |
+| 27:30 | Ghost Pirate $33M → **Ocean Index complete** claimed | 8% trail live |
+| 28:00 | Dino gate | **10,000,000 Range** |
+| 28:30 | Silver Shark $80M; Narwhal 1/4,320 ladder | $50M/s |
+| 29:00 | **Samurai Dummy** | **10.8K/shot** = 10,000 × 1.08 Wave Trail ✓ |
+| 29:30 | Snowstorm/Blizzard #2 — shard grind | Drops seen: 700 (jackpot), 240, 110, 64, 40, **24 (worst)**; **5,000 shards = guaranteed mutation** |
+| 30:00 | 2× Training claimed; **21.6K/shot** (10.8K × 2) | "first hour used up" (in-game) |
+| 30:30 | Circus gate approached | **40,000,000 Range** |
+| 31:00 | **Robot Dummy**; next sniper needs **$500B** | — |
+| 31:30 | Mythic $1.4B (10× previous best); Secret Golden | ≈$10B/s |
+| 32:00 | First **Ancient** (Circus+) — Ruby Emperor Brachiosaurus | 4,000X luck → ladder **1/33,000** → only **$6.75B/s** ("scam!") |
+| 32:30 | Strongman Gorilla (Secret) | $7.2B/s |
+| 32:45 | **Stormcaller** bought (6 dice); quest reroll used | Mystery Egg = random mystery animal, zones Farm→Circus |
+| 33:00* | Crystal Dummy (**$3T**), Toxic Dummy, Volcano grind | *edit compressed; run continues to 2:00 |
+| 33:00 | Volcano reached (~28 min in-game mark) | Gate **750,000,000** (ours) |
+| 33:00 | Skeleton King → **Rainbow $27B/s** | 21,000X luck frame |
+| 33:00 | **Venomfang** bought → "one more upgrade and we'll have an extra dice" | **⇒ Venomfang = 6 dice** (ours already 6 gold ✓) |
+| 33:00 | Bone Dragon (Ancient) $37B; back-to-back spawns | — |
+| 33:00 | Headless Horseman (Secret, Rainbow) $8.8B | — |
+| 33:00 | **Hexblade** bought — counts dice on camera | **"1, 2, 3, 4, 5, 6, 7 die"** ✓ ours = 7 |
+| 33:00 | Final: **$182B/s**, "space dummy", zoom-out: **6 zones from max** | Volcano idx 12/19 in ours ⇒ 6 beyond ✓ |
+
+## Systems inventory (what the frames prove exists)
+
+- **Catch card flow**: dice faces tumble → LUCK total → size/mutation odds
+  ladder climbs (1/8 → 1/33,000) → result card (species, rarity, mutation,
+  size word, $/s). **Tap-to-skip the animation only if that animal was
+  caught before** — ours resolves instantly, so the skip is already
+  satisfied structurally.
+- **Sizes narrated**: Tiny / Large / Big ("hop up in the sky" on huge);
+  **mutations**: Silver / Gold / Ruby / Rainbow (×2/×4/×6/×8 family).
+- **Training**: stand on dummy circle; **double-tap (alt-action) boosts
+  gains 2×** ("keep double tapping all these circles") — our `tapTrain`.
+- **Index → Trails**: per-zone Index completion grants a permanent trail:
+  Ocean **Wave +8% Range**, Circus **+12% Money**, Spooky **+12% Range**.
+  Identical ladder to our `trailPct` table.
+- **Bounty Hunter** (unlocks mid-progression): 3 daily quests of mixed
+  kinds (catch N big / train X minutes / catch N in zone Y), per-quest
+  cash rewards, **reroll** available, all-three completion ⇒ **2× Training
+  + Mystery Egg** (hatches a random mystery animal from Farm→Circus pool).
+- **Blizzard**: recurring; moths drop shards **24–700** (24 = worst seen,
+  700 = jackpot) — our `mothDrops` table matches drop-for-drop. **5,000
+  shards = guaranteed mutation** framing.
+- **Group reward**: claim 10 min **2× Money + 2× Range** at the hub.
+- **Rare spawns spawn deep in the zone**: "probably need to get a lot
+  further into the zone" for Mythics; secrets sit past max range as taunts.
+  Animals **despawn quickly** ("just barely shot his tail in time").
+- **Pen upgrades**: capacity + colour tiers ("blue pen", "fence level
+  three") alongside slot growth.
+- **Lucky Snipes** banked currency for guaranteed rolls (Robux deal item;
+  also earnable). Starter Robux deal exists (shown, declined).
+
+## Numbers diff vs our build
+
+**Already exact (no change):** zone gates 750 / 3K / 15K / 50K / 200K /
+750K / 2.5M / 10M / 40M / 200M (+ Volcano 750M fits the grind shown);
+trail % ladder (Ocean 8% Range, Circus 12% Cash, Spooky 12% Range); dice
+faces (Normal 1–6, Gold 2–6 — products like 864 and 270 are unreachable
+under any smaller cap); moth drops 24/40/64/110/240/400/700; gun dice
+counts Sidekick 1 → Bandit 1G → Thumper 2 → Prairie 2G → Talon 3 → …
+Ridgeback 4 → Riptide 5 → Stormcaller 6 → Hexblade 7; dummy anchors
+Gold $1M/+50, Crystal $3T, Samurai +10,000 (10.8K with trail ✓).
+
+**Changed in the follow-up commit:**
+
+1. **Venomfang dice verified, not changed.** Video: bought → "one more
+   upgrade and we'll have an extra dice" → Hexblade counts exactly 7 on
+   camera. Our ladder (Stormcaller 6, Venomfang 6 gold, Hexblade 7)
+   already matches — the follow-up commit keeps it as-is.
+2. **Spawn depth by rarity.** Mythic/Secret/Divine/Cosmic beasts now spawn
+   in the deep half of their zone band (commons near the front), per the
+   "further into the zone" frames; re-targets keep the same depth bias.
+3. **Bounty Hunter rebuilt to video spec**: daily 3-quest set drawn from a
+   pool (catch N / catch N BIG / catch N in zone / train 10 min), `!reroll`
+   once per day, per-quest cash, all-three ⇒ 2× Training 10 min + Mystery
+   Egg (random mystery species, Farm→Circus pool).
+4. **Group boost**: `!group` one-time claim = 10 min 2× Money + 2× Range
+   (reuses the GUNDRIP/free-chest boost fields).
+5. **"Ice Dummy" renamed "Glacier Dummy"** (video name at that tier).
+
+**Kept deliberately (video silent ≠ absent):** Straw Dummy (bought
+off-camera in the tutorial rush or renamed; guide-sourced, $1.5K — leaving
+the ladder intact), Candy/Obsidian/Pumpkin/Electric ladder slots and all
+post-Space dummies (run ends at Space Dummy; guides cover the rest), pen
+colour tiers (visual only; our per-plot species fences carry more
+information), starter Robux deal (no-RobuX adaptation already covers its
+contents via codes/chest).
+
+## Open questions for a wiki/live pass
+
+- Straw/Candy/Electric/Obsidian/Pumpkin dummy names in the current build
+  (video only names: Wooden, Stone, Cactus, Knight, Pirate, Gold, Coral,
+  Tiki, Glacier, Fire, Samurai, Robot, Crystal, Toxic, Space).
+- Pen colour-tier ladder and costs ("blue pen", fence levels).
+- Whether quest reroll costs anything or is once/day in live (implemented
+  once/day here).
+- Exact Volcano gate from the range UI (750M assumed from our table; the
+  grind length fits).

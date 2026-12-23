@@ -159,7 +159,7 @@ SFB.cfg.dummies = [
   ["pirate", "Pirate Dummy", 250000, 25, "Diamond Sword"],
   ["gold", "Gold Dummy", 1000000, 50, "Gold Bar"],
   ["candy", "Candy Dummy", 4000000, 100, "Diamond"],
-  ["ice", "Ice Dummy", 15000000, 150, "Astral Crossbow"],
+  ["ice", "Glacier Dummy", 15000000, 150, "Astral Crossbow"],
   ["coral", "Coral Dummy", 60000000, 250, "M1911"],
   ["electric", "Electric Dummy", 250000000, 500, "MP40"],
   ["tiki", "Tiki Dummy", 1000000000, 1000, "M16"],
@@ -787,6 +787,7 @@ SFB.defaultState = function () {
     frostBoostTokens: 0, // banked 2x-chance tokens (next freeze auto-uses one)
     skin: null, // Bloxdhub character-skin preset key (null = default look)
     giftDay: null, // GiftBot daily-gift claim day (YYYY-MM-DD)
+    groupClaimed: false, // one-time !group boost (2x cash + 2x range, 10 min)
     luckySnipes: 0, // banked Lucky Snipes: next catch uses the fixed SFA tables
     extraDice: { v: 0, x: 0 }, // shop Void/Glitch dice added to every roll
     redeemedCodes: [], // one-time SFA codes claimed (GUNDRIP/KING...)
@@ -1123,29 +1124,82 @@ SFB.questsUnlocked = function (st) {
 };
 /* SFA Bounty Hunter rewards: cash ≈ minutes of pen income; a 2x Training
  * boost for the training quest (10 min). */
+/* SFA Bounty Hunter (video spec): 3 daily quests drawn from a pool —
+ * captures, BIG captures, zone captures, training minutes. Per-quest
+ * cash rewards (boost for the training quest), a once/day reroll, and an
+ * all-three bonus: 2x Training 10 min + a Mystery Egg. */
 SFB.QUESTS = [
   { id: "cap15", label: "Capture 15 brainrots", stat: "captures", target: 15, rewardKind: "cash10m" },
-  { id: "shots150", label: "Hit the training dummy 150 times", stat: "shots", target: 150, rewardKind: "boost10m" },
+  { id: "train10", label: "Train for 10 minutes", stat: "shots", target: 1200, rewardKind: "boost10m" },
+  { id: "big4", label: "Catch 4 BIG animals", stat: "big", target: 4, rewardKind: "cash10m" },
+  { id: "meer6", label: "Catch 6 Savanna animals", stat: "zone:savanna", target: 6, rewardKind: "cash10m" },
   { id: "cap60", label: "Capture 60 brainrots", stat: "captures", target: 60, rewardKind: "cash20m" },
+  { id: "cap25", label: "Capture 25 brainrots", stat: "captures", target: 25, rewardKind: "cash10m" },
+  { id: "walrus6", label: "Catch 6 Snow animals", stat: "zone:snow", target: 6, rewardKind: "cash10m" },
+  { id: "shots300", label: "Hit the dummy 300 times", stat: "shots", target: 300, rewardKind: "cash10m" },
 ];
 SFB.questReward = function (st, def) {
   const stage = SFB.furthestZone(st).stageCash;
   const secs = def && def.rewardKind === "cash20m" ? 1200 : 600;
   return Math.max(Math.round(stage * 10), Math.round(SFB.penIncome(st) * secs));
 };
+SFB.questDefById = function (id) { return SFB.QUESTS.find((d) => d.id === id) || null; };
+SFB.questDefs = function (st) {
+  const q = SFB.rollQuestDay(st);
+  return (q.defs || []).map((id) => SFB.questDefById(id)).filter(Boolean);
+};
+SFB.questProgress = function (st, def) {
+  const q = SFB.rollQuestDay(st);
+  if (!def) return 0;
+  if (def.stat.indexOf("zone:") === 0) return ((q.zoneCaps || {})[def.stat.slice(5)] || 0);
+  return q[def.stat] || 0;
+};
+SFB._dailyQuestPick = function (dayStr, salt) {
+  let h = 2166136261 >>> 0;
+  const str = dayStr + (salt || "");
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  let seed = h >>> 0;
+  const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  const pool = SFB.QUESTS.slice();
+  const pick = [];
+  while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0].id);
+  return pick;
+};
 SFB.rollQuestDay = function (st) {
   const today = new Date(SFB.now()).toDateString();
   if (st.quests.day !== today) {
-    st.quests = { day: today, captures: 0, shots: 0, claimed: [] };
+    st.quests = { day: today, captures: 0, shots: 0, big: 0, zoneCaps: {}, claimed: [], defs: SFB._dailyQuestPick(today), bonusClaimed: false, rerolledDay: "" };
+  } else if (!st.quests.defs) {
+    st.quests.defs = SFB._dailyQuestPick(today);
+    st.quests.big = st.quests.big || 0;
+    st.quests.zoneCaps = st.quests.zoneCaps || {};
+    st.quests.bonusClaimed = false;
+    st.quests.rerolledDay = "";
   }
   return st.quests;
 };
+SFB.rerollQuests = function (pid) {
+  const st = SFB.loadState(pid);
+  if (!SFB.questsUnlocked(st)) { SFB.send(pid, "Bounty Hunter unlocks at Desert (15K Range).", "#F87171"); return false; }
+  const q = SFB.rollQuestDay(st);
+  const today = new Date(SFB.now()).toDateString();
+  if (q.rerolledDay === today) { SFB.send(pid, "Daily reroll already used — bounties refresh tomorrow.", "#F87171"); return false; }
+  let pick = SFB._dailyQuestPick(today, ":reroll:");
+  if (pick.join(",") === (q.defs || []).join(",")) pick = SFB._dailyQuestPick(today, ":reroll2:");
+  q.defs = pick;
+  q.rerolledDay = today;
+  SFB.saveState(pid);
+  SFB.send(pid, "Bounties rerolled: " + SFB.questDefs(st).map((d) => d.label).join(" · "), "#4ADE80");
+  return true;
+};
+
 SFB.checkQuests = function (pid, st) {
   if (!SFB.questsUnlocked(st)) return;
   const q = SFB.rollQuestDay(st);
-  for (const def of SFB.QUESTS) {
+  const defs = SFB.questDefs(st);
+  for (const def of defs) {
     if (q.claimed.indexOf(def.id) >= 0) continue;
-    if ((q[def.stat] || 0) >= def.target) {
+    if (SFB.questProgress(st, def) >= def.target) {
       q.claimed.push(def.id);
       if (def.rewardKind === "boost10m") {
         st.rangeBoostUntil = Math.max(st.rangeBoostUntil || 0, SFB.now() + 600000);
@@ -1158,7 +1212,16 @@ SFB.checkQuests = function (pid, st) {
       SFB.sound(pid, "exp_levelup", 1);
     }
   }
+  // All-three bonus (SFA): 2x Training 10 min + a Mystery Egg.
+  if (!q.bonusClaimed && defs.length === 3 && defs.every((d) => q.claimed.indexOf(d.id) >= 0)) {
+    q.bonusClaimed = true;
+    st.rangeBoostUntil = Math.max(st.rangeBoostUntil || 0, SFB.now() + 600000);
+    SFB.send(pid, "ALL BOUNTIES COMPLETE: 2x Training (10 min) + Mystery Egg!", "#FACC15");
+    if (SFB.hatchMysteryEgg) SFB.hatchMysteryEgg(pid, st);
+    SFB.sound(pid, "exp_levelup", 1.2);
+  }
 };
+
 
 /* --- Frost Machine (SFA model) ---
  * Target: your best owned non-Frost, non-Scaled animal (SFA lets you pick
@@ -1311,6 +1374,16 @@ SFB.bandTarget = function (zone, laneZ) {
   ];
 };
 
+/* Spawn depth by rarity (video: Mythics spawn "further into the zone",
+ * secrets taunt from past max range). Commons front, top rarities deep. */
+SFB.spawnFrac = function (rarity) {
+  const m = { Common: 0.3, Uncommon: 0.38, Rare: 0.46, Epic: 0.55, Legendary: 0.64, Mythic: 0.73, Secret: 0.8, Divine: 0.86, Cosmic: 0.92 };
+  return m[rarity] !== undefined ? m[rarity] : 0.4;
+};
+SFB.biasedTarget = function (zone, laneZ, frac) {
+  const f = Math.min(0.97, Math.max(0.03, (frac || 0.4) + (SFB.rng() * 2 - 1) * 0.08));
+  return [zone.x0 + 1 + (zone.x1 - zone.x0 - 2) * f, SFB.cfg.entY, laneZ + (SFB.rng() * 3 - 1.5)];
+};
 SFB.spawnBeast = function (zoneId, opts) {
   opts = opts || {};
   if (!SFB.hasApi("attemptSpawnMob")) return null;
@@ -1318,7 +1391,8 @@ SFB.spawnBeast = function (zoneId, opts) {
   const species = opts.species || SFB.pickWildSpecies(zone.id);
   if (!species) return null;
   const laneZ = SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)];
-  const start = SFB.bandTarget(zone, laneZ);
+  const spawnFrac = SFB.spawnFrac(species.rarity);
+  const start = SFB.biasedTarget(zone, laneZ, spawnFrac);
   const spawnOpts = {
     playSoundOnSpawn: false,
     physicsOpts: { width: 1, height: 1, collidesEntities: false },
@@ -1328,8 +1402,8 @@ SFB.spawnBeast = function (zoneId, opts) {
   const mobId = SFB.safe("spawnBeast", () => api.attemptSpawnMob(species.mob, start[0], start[1], start[2], spawnOpts), null);
   if (mobId === null || mobId === undefined) return null;
   const beast = {
-    mobId, zoneId: zone.id, speciesId: species.id, laneZ,
-    target: SFB.bandTarget(zone, laneZ),
+    mobId, zoneId: zone.id, speciesId: species.id, laneZ, spawnFrac: spawnFrac,
+    target: SFB.biasedTarget(zone, laneZ, spawnFrac),
     captured: false, bornTick: SFB.tickCount,
   };
   SFB.beasts.set(mobId, beast);
@@ -1378,7 +1452,7 @@ SFB._beastWake = function (beast) {
   SFB.safe("beastWakeRot", () => { if (SFB.hasApi("setEntityRotation")) api.setEntityRotation(beast.mobId, 0, beast.sleepYaw || 0, 0); });
   SFB.safe("beastWakeAi", () => api.setMobAiState(beast.mobId, "idleBeforeWalking", null));
   const zone = SFB.zoneById(beast.zoneId);
-  beast.target = SFB.bandTarget(zone, beast.laneZ);
+  beast.target = SFB.biasedTarget(zone, beast.laneZ, beast.spawnFrac);
   SFB.safe("beastWakeWalk", () => api.setMobAiState(beast.mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
 };
 
@@ -1404,7 +1478,7 @@ SFB.sampleBeasts = function () {
       if (SFB.rng() < 0.12) {
         beast.laneZ = SFB.cfg.lanes[Math.floor(SFB.rng() * SFB.cfg.lanes.length)];
       }
-      beast.target = SFB.bandTarget(zone, beast.laneZ);
+      beast.target = SFB.biasedTarget(zone, beast.laneZ, beast.spawnFrac);
       SFB.safe("beastWalkNext", () => api.setMobAiState(beast.mobId, "walkingToPosition", { pos: beast.target.slice() }, { hold: true }));
       if (SFB.rng() < 0.06) SFB._beastSleep(beast); // occasional nap instead of the next walk
     }
@@ -3522,6 +3596,10 @@ SFB.doCapture = function (pid, beast) {
   if (inc > (st.stats.bestCatch || 0)) st.stats.bestCatch = inc; // LUCKIEST CATCH board
   const q = SFB.rollQuestDay(st);
   q.captures++;
+  q.zoneCaps = q.zoneCaps || {};
+  q.zoneCaps[beast.zoneId] = (q.zoneCaps[beast.zoneId] || 0) + 1;
+  if (SFB._bigSizeIdx === undefined) SFB._bigSizeIdx = SFB.cfg.sizes.findIndex((sz) => sz.id === "HUGE");
+  if (SFB._bigSizeIdx >= 0 && SFB.cfg.sizes.findIndex((sz) => sz.id === size.id) >= SFB._bigSizeIdx) q.big = (q.big || 0) + 1;
 
   // Index first (counts even if the backpack is full and it auto-sells).
   const seenRes = SFB.markSeen(st, species);
@@ -4110,6 +4188,43 @@ SFB.doEquipBest = function (pid) {
 
 /* Plaza NPC interactions (SFA safe-zone stations). Shops open via
  * api.openShop with toggle=false (AltAction repeats while held). */
+SFB.claimGroup = function (pid) {
+  const st = SFB.loadState(pid);
+  if (st.groupClaimed) {
+    SFB.send(pid, "Group reward already claimed — it was 2x Money + 2x Range for 10 minutes. Good hunting!", "#F87171");
+    return false;
+  }
+  st.groupClaimed = true;
+  const until = SFB.now() + 600000;
+  st.moneyBoostUntil = Math.max(st.moneyBoostUntil || 0, until);
+  st.rangeBoostUntil = Math.max(st.rangeBoostUntil || 0, until);
+  SFB.saveState(pid);
+  SFB.send(pid, "Group reward claimed: 2x Money + 2x Range for 10 minutes!", "#4ADE80");
+  SFB.sound(pid, "cashRegister", 1);
+  if (SFB.updateHud) SFB.updateHud(pid);
+  return true;
+};
+SFB.hatchMysteryEgg = function (pid, st) {
+  st = st || SFB.loadState(pid);
+  const maxIdx = SFB.zoneById("circus").idx;
+  const pool = SFB.species.filter((sp) => sp.kind === "mystery" && SFB.zoneById(sp.zone) && SFB.zoneById(sp.zone).idx <= maxIdx);
+  if (!pool.length) return null;
+  const sp = pool[Math.floor(SFB.rng() * pool.length)];
+  const inst = {
+    uid: "i" + (++SFB.uid) + "_" + SFB.now(),
+    speciesId: sp.id,
+    sizeId: SFB.rngCore.sizeRoll(1).id,
+    mutationId: SFB.rngCore.mutationRoll(1, SFB.rng, false).id,
+    placed: false,
+  };
+  st.instances.push(inst);
+  SFB.markSeen(st, sp);
+  const inc = SFB.rngCore.instanceIncome(inst);
+  SFB.send(pid, "Mystery Egg hatched: " + sp.name + " ($" + SFB.fmt$(inc) + "/s)!", "#C09BF1");
+  SFB.sound(pid, "exp_levelup", 1.1);
+  if (SFB.updateHud) SFB.updateHud(pid);
+  return inst;
+};
 SFB.claimGift = function (pid) {
   const st = SFB.loadState(pid);
   const today = new Date(SFB.now()).toISOString().slice(0, 10);
@@ -4139,7 +4254,7 @@ SFB.plazaNpcAction = function (pid, kind) {
   const st = SFB.loadState(pid);
   if (kind === "giftbot") { SFB.claimGift(pid); return; }
   if (kind === "gnome") {
-    SFB.sayDialogue(pid, "FREE chest, shiny one! It refills over time — come back when it says ready. Hands off the gnome hat though.", "Gnome", "#FACC15");
+    SFB.sayDialogue(pid, "FREE chest, shiny one! It refills over time — come back when it says ready. Hands off the gnome hat though. Oh — !group claims 10 min of 2x Money + 2x Range, free.", "Gnome", "#FACC15");
     SFB.sound(pid, "pickUp", 1.2);
     return;
   }
@@ -4164,11 +4279,12 @@ SFB.plazaNpcAction = function (pid, kind) {
   } else if (kind === "bounty") {
     const q = SFB.rollQuestDay(st);
     let line = "Daily Bounties:";
-    for (const d of SFB.QUESTS) {
+    for (const d of SFB.questDefs(st)) {
       const done = (q.claimed || []).indexOf(d.id) >= 0;
       line += " " + d.label.split(" ").slice(0, 2).join(" ") + " " +
-        Math.min(q[d.stat] || 0, d.target) + "/" + d.target + (done ? " ✓" : "") + " ·";
+        Math.min(SFB.questProgress(st, d), d.target) + "/" + d.target + (done ? " ✓" : "") + " ·";
     }
+    line += " All 3 complete: 2x Training + Mystery Egg! (!reroll once/day)";
     SFB.sayDialogue(pid, line, "Bounty Hunter", "#4ADE80");
     SFB.send(pid, "Bounties auto-pay on completion (!stats shows detail).", "#4ADE80");
     SFB.sound(pid, "cashRegister", 1);
@@ -4286,6 +4402,7 @@ SFB.sendHelp = function (pid) {
     "!buy <sidekick|bandit|thumper|prairie|talon|bushwhacker|ridgeback|longhorn|riptide|glacier|stormcaller|venomfang|hexblade|overdrive|magmacore|sunspear|phoenix|dragonborne|voidreaper|celestial|abductor>",
     "!dummy (buy next dummy) · !code <code> · !skin <name|off> · !gift · !zoom",
     "!wand + !fill <block> / !clear — Creative builder tool",
+    "!group (10 min 2x Money+Range, once) · !reroll (daily bounties, once/day)",
   ];
   for (const line of lines) SFB.send(pid, line, "#FFFFFF");
 };
@@ -4482,6 +4599,8 @@ onPlayerChat = (pid, message) => {
     else if (cmd === "zoom") SFB.toggleScope(pid);
     else if (cmd === "skin") SFB.setSkin(pid, arg || "off");
     else if (cmd === "gift") SFB.claimGift(pid);
+    else if (cmd === "group") SFB.claimGroup(pid);
+    else if (cmd === "reroll") SFB.rerollQuests(pid);
     else if (cmd === "wand") SFB.giveWand(pid);
     else if (cmd === "fill") SFB.wandFill(pid, message.slice(5).trim());
     else if (cmd === "clear") SFB.wandClear(pid);

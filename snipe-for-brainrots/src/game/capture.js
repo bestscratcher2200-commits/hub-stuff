@@ -145,6 +145,10 @@ SFB.doCapture = function (pid, beast) {
   if (inc > (st.stats.bestCatch || 0)) st.stats.bestCatch = inc; // LUCKIEST CATCH board
   const q = SFB.rollQuestDay(st);
   q.captures++;
+  q.zoneCaps = q.zoneCaps || {};
+  q.zoneCaps[beast.zoneId] = (q.zoneCaps[beast.zoneId] || 0) + 1;
+  if (SFB._bigSizeIdx === undefined) SFB._bigSizeIdx = SFB.cfg.sizes.findIndex((sz) => sz.id === "HUGE");
+  if (SFB._bigSizeIdx >= 0 && SFB.cfg.sizes.findIndex((sz) => sz.id === size.id) >= SFB._bigSizeIdx) q.big = (q.big || 0) + 1;
 
   // Index first (counts even if the backpack is full and it auto-sells).
   const seenRes = SFB.markSeen(st, species);

@@ -720,6 +720,38 @@ console.log("[texture pack force + HUD compass/rightinfo]");
     const day = new Date(SFB.now()).toISOString().slice(0, 10);
     return first === true && second === false && SFB.loadState("p1").giftDay === day;
   })());
+  check("venomfang six dice + glacier dummy name", SFB.gunById("venomfang").dice.length === 6 && SFB.cfg.dummies.some((d) => d.name === "Glacier Dummy"));
+  check("rare beasts spawn deep in zone", (() => {
+    const mythic = SFB.species.find((sp) => sp.rarity === "Mythic");
+    const common = SFB.species.find((sp) => sp.rarity === "Common");
+    const b1 = SFB.spawnBeast("farm", { species: mythic });
+    const b2 = SFB.spawnBeast("farm", { species: common });
+    const z = SFB.zoneById("farm");
+    return b1 && b2 && b1.spawnFrac === 0.73 && b1.target[0] > z.x0 + 8 && b2.target[0] < z.x0 + 8;
+  })());
+  check("bounty pool: daily set, reroll, bonus egg", (() => {
+    const st3 = SFB.loadState("p1");
+    st3.range = 999999999;
+    const q = SFB.rollQuestDay(st3);
+    if (!q.defs || q.defs.length !== 3) return false;
+    if (typeof SFB.questProgress(st3, SFB.questDefById("meer6")) !== "number") return false;
+    const before = q.defs.join(",");
+    const r1 = SFB.rerollQuests("p1");
+    const after = SFB.rollQuestDay(st3).defs.join(",");
+    const r2 = SFB.rerollQuests("p1");
+    const q4 = SFB.rollQuestDay(st3);
+    q4.captures = 9999; q4.shots = 9999; q4.big = 9999; q4.zoneCaps = { savanna: 9999, snow: 9999 };
+    const instBefore = st3.instances.length;
+    SFB.checkQuests("p1", st3);
+    const bonus = q4.bonusClaimed === true && st3.instances.length === instBefore + 1 && st3.rangeBoostUntil > SFB.now();
+    return r1 === true && after !== before && r2 === false && bonus;
+  })());
+  check("group boost claim once (2x money+range 10m)", (() => {
+    const st5 = SFB.loadState("p1");
+    const first = SFB.claimGroup("p1");
+    const second = SFB.claimGroup("p1");
+    return first === true && second === false && SFB.moneyBoostActive(st5) && SFB.rangeBoostActive(st5);
+  })());
 }
 
 console.log("[SFA audit: subzero/mystery/codes/caps/dice]");
