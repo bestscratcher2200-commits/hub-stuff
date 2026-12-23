@@ -1752,7 +1752,8 @@ SFB.ensureWorldBuilt = function () {
     const ac = SFB.ZONE_ACCENT_BLOCKS[z.id] || plank;
     R(z.x0, Y + 1, -13, z.x0, Y + 7, -13, ac); // slim single posts (beam stays chunky)
     R(z.x0, Y + 1, 13, z.x0, Y + 7, 13, ac);
-    R(z.x0, Y + 8, -14, z.x0 + 1, Y + 8, 14, ac); // beam
+    for (const seg of [[-14, -12], [-9, -7], [-1, 1], [7, 9], [12, 14]]) // lane lintels only; open spans between lanes
+      R(z.x0, Y + 8, seg[0], z.x0 + 1, Y + 8, seg[1], ac);
     R(z.x0, Y + 9, -14, z.x0 + 1, Y + 9, -14, pumpk); // beam end caps
     R(z.x0, Y + 9, 14, z.x0 + 1, Y + 9, 14, pumpk);
     for (const hz of [-9, 0, 9]) { // hanging lanterns under the beam
@@ -1915,14 +1916,15 @@ SFB._buildFeatures = function () {
       const az = Math.abs(zz);
       if (az >= 13 && az <= 17) continue;
       const h = ((x * 73856093) ^ (zz * 19349663) ^ 0x5f3759df) >>> 0;
-      const density = az >= 18 ? 7 : 9;
+      const density = az >= 18 ? 11 : 14; // sparse enough to read as detail, not static
       if (h % density !== 0) continue;
       const zn = SFB.zoneAtPos([x, 0, 0]);
       const ac = zn ? (SFB.ZONE_ACCENT_BLOCKS[zn.id] || ["Stone Bricks"]) : ["Stone Bricks"];
       const pick = h % 100;
-      const names = pick < 34 ? ["Poppy", "Dandelion", "Grass", "Pink Tulip"]
-        : pick < 67 ? ac
-        : ["Gravel", "Granite", "Stone", "Dirt"];
+      const names = pick < 40 ? ["Poppy", "Dandelion", "Grass", "Pink Tulip"]
+        : pick < 86 ? ac
+        : pick < 94 ? ["Dirt", "Gravel"]
+        : ["Stone", "Dirt"];
       col(x, zz, Y + 1, Y + 1, names);
     }
   }
@@ -1936,7 +1938,7 @@ SFB._buildFeatures = function () {
         box(hx - 1, Y + 1, hz - 1, hx + 1, Y + 2, hz + 1, ["Dirt", "Rocky Dirt"]);
         slab(hx - 1, hz - 1, hx + 1, hz + 1, Y + 3, ["Grass Block"]);
         col(hx, hz, Y + 3, Y + 3, ["Stone"]);
-        if ((i + (side > 0 ? 1 : 0)) % 2 === 0) tree(hx, hz, 5, ["Jungle Wood Log", "Pine Wood Log"], ["Jungle Leaves", "Pine Leaves"]);
+        if (hx === z.x0 + 2 && (i + (side > 0 ? 1 : 0)) % 3 === 0) tree(hx, hz, 5, ["Jungle Wood Log", "Pine Wood Log"], ["Jungle Leaves", "Pine Leaves"]);
       }
     }
   }

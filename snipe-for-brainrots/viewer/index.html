@@ -35,7 +35,7 @@
 <div id="app"></div>
 <div id="hud">
   <h1>Snipe for Brainrots — 3D map</h1>
-  <p>Live render of the autobuilder's actual placements (every placed block at true height). Drag to orbit · wheel to zoom · right-drag to pan.</p>
+  <p>Live render of the autobuilder's actual placements (every placed block at true height). Opens on the hub close-up; Full map is a high plan view. Drag to orbit · wheel to zoom · right-drag to pan.</p>
   <div id="views">
     <button data-view="overview">Full map</button>
     <button data-view="hub">Hub + Gun Shop</button>
@@ -58,18 +58,18 @@ document.getElementById('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87b7e8);
-scene.fog = new THREE.Fog(0x87b7e8, 500, 1400);
+scene.fog = new THREE.Fog(0x87b7e8, 900, 2600);
 
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 4000);
-camera.position.set(125, 300, 330);
+camera.position.set(-46, 98, 24);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(120, 80, 0);
+controls.target.set(-27, 86, -5);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.maxPolarAngle = 1.53;
 controls.minDistance = 2;
-controls.maxDistance = 1200;
+controls.maxDistance = 1600;
 controls.autoRotateSpeed = 0.9;
 
 scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x4a6b3a, 1.15));
@@ -81,20 +81,19 @@ fill.position.set(-160, 140, -180);
 scene.add(fill);
 
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(3000, 3000),
-  new THREE.MeshLambertMaterial({ color: 0x2c4630 })
+  new THREE.BoxGeometry(390, 1, 205),
+  new THREE.MeshLambertMaterial({ color: 0x707a68 })
 );
-ground.rotation.x = -Math.PI / 2;
-ground.position.set(120, 78.4, 0);
+ground.position.set(120, 79.48, 0); // finite stone base slab just under the placed blocks
 scene.add(ground);
 
 function setView(name) {
   const V = {
-    overview: [[125, 300, 330], [120, 80, 0]],
-    hub:      [[-54, 104, 44], [-27, 85, -2]],
-    plots:    [[-42, 110, -80], [-16, 82, -38]],
-    lane:     [[-26, 88, 12], [90, 84, 0]],
-    subzero:  [[232, 122, 58], [262, 84, 0]],
+    overview: [[120, 560, 335], [120, 80, 0]],
+    hub:      [[-46, 98, 24], [-27, 86, -5]],
+    plots:    [[-36, 104, -64], [-15, 82, -35]],
+    lane:     [[-25, 90, 10], [70, 84, 0]],
+    subzero:  [[238, 112, 44], [262, 84, 0]],
   }[name];
   if (!V) return;
   camera.position.set(...V[0]);
@@ -148,7 +147,7 @@ fetch('./mapdata.json')
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     scene.add(mesh);
     statusEl.textContent = count.toLocaleString() + ' blocks rendered · drag to orbit, wheel to zoom';
-    setView('overview');
+    setView('hub');
   })
   .catch((e) => { statusEl.textContent = 'failed to load mapdata.json: ' + e; });
 
