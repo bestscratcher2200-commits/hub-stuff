@@ -11,13 +11,46 @@ SFB.lastTooFarAt = new Map(); // pid -> tickCount (chat throttle)
 SFB._upperHideAt = new Map(); // pid -> tickCount to clear middleTextUpper
 
 /* SFA catch card: big centre-screen name flash for notable catches. */
-SFB.showCatchCard = function (pid, text, color) {
+SFB._setUpperText = function (pid, text, color) {
   SFB.safe("catchCard", () => {
     if (SFB.hasApi("setClientOption")) {
       api.setClientOption(pid, "middleTextUpper", { str: text, style: { color: color || "#FFFFFF", fontWeight: "bold" } });
     }
   });
+};
+SFB.showCatchCard = function (pid, text, color) {
+  SFB._setUpperText(pid, text, color);
   SFB._upperHideAt.set(pid, SFB.tickCount + 55); // ~2.75s at 20tps
+};
+/* Dice-roll animation (frames: golden dice row cycling under a Luck
+ * xN total, then the reveal card). Bloxd has no overlay animation
+ * API, so the card slot cycles faces for ~1s, then settles on the
+ * final card. The capture itself already resolved at shot time. */
+SFB._catchAnims = new Map();
+SFB.playCatchAnim = function (pid, dice, finalText, color, oddsText) {
+  const rolls = (dice && dice.rolls) || [1];
+  const dur = Math.min(34, 14 + rolls.length * 4);
+  SFB._catchAnims.set(pid, { start: SFB.tickCount, dur: dur, rolls: rolls.slice(), finalText: finalText, color: color, oddsText: oddsText || "", faceAt: -1, done: false });
+  SFB._upperHideAt.set(pid, SFB.tickCount + dur + 70);
+  SFB.catchAnimTick();
+};
+SFB.catchAnimTick = function () {
+  if (!SFB._catchAnims.size) return;
+  for (const [pid, a] of Array.from(SFB._catchAnims.entries())) {
+    const el = SFB.tickCount - a.start;
+    if (el >= a.dur) {
+      if (!a.done) { a.done = true; SFB._setUpperText(pid, a.finalText, a.color); }
+      if (el >= a.dur + 70) SFB._catchAnims.delete(pid);
+      continue;
+    }
+    const phase = Math.floor(el / 4);
+    if (phase !== a.faceAt) {
+      a.faceAt = phase;
+      const faces = a.rolls.map(() => 1 + Math.floor(SFB.rng() * 6));
+      const prod = faces.reduce((m, f) => m * f, 1);
+      SFB._setUpperText(pid, "\u{1F3B2} " + faces.join(" \u00B7 ") + "\nLuck \u00D7" + SFB.fmt(prod) + (a.oddsText ? "\n[" + a.oddsText + "]" : ""), "#FFD34D");
+    }
+  }
 };
 SFB._autoTrainCount = new Map(); // pid -> hits since last summary
 
@@ -187,15 +220,17 @@ SFB.doCapture = function (pid, beast) {
   const divineTier = ["Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
   const bigMoment = divineTier || size.id === "TITANIC" || mutation.id === "FROST";
   // SFA catch card for notable catches (mutations, big sizes, shiny rarities).
-  { // Frame-verified (Gold Chick still): SFA shows the full-screen catch
-    // card for EVERY catch — big name, rarity line under it, dice line for
-    // the fancy ones. Was notable-only, so Commons got no card at all.
-    let card = ((mutation.id !== "NONE" ? mutation.label + " " : "") +
-      (size.id !== "NORMAL" ? size.label + " " : "") + species.name).toUpperCase();
-  card += "\n" + species.rarity;
-    card += "\n\u{1F3B2} " + dice.rolls.join(" \u00d7 ") + " \u2192 Luck \u00d7" + SFB.fmt(dice.product);
-    SFB.showCatchCard(pid, card, mutation.tint || SFB.rarityColor(species.rarity));
+  { // Frame layout (GOLD WEREWOLF still): NAME / Rarity / +$X/s / SIZE,
+    // preceded by the dice-roll animation. Size is NOT in the title.
+    let card = ((mutation.id !== "NONE" ? mutation.label + " " : "") + species.name).toUpperCase();
+    card += "\n" + species.rarity;
+    card += "\n+$" + SFB.fmt$(inc) + "/s";
+    if (size.id !== "NORMAL") card += "\n" + size.label;
+    if (mutation.id !== "NONE" || size.mult >= 5 || divineTier)
+      card += "\n\u{1F3B2} " + dice.rolls.join(" \u00D7 ") + " \u2192 Luck \u00D7" + SFB.fmt(dice.product);
+    SFB.playCatchAnim(pid, dice, card, mutation.tint || SFB.rarityColor(species.rarity), SFB.fmtChance(species.odds));
   }
+
   // --- catch celebration FX ---
   const catchPos = SFB.safe("getPosition", () => api.getPosition(beast.mobId), null) ||
     SFB.bandTarget(SFB.zoneById(beast.zoneId), beast.laneZ);

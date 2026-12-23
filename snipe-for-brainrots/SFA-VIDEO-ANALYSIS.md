@@ -333,3 +333,35 @@ Placed blocks 249,423 (terraces are solid columns); viewer export
 `references/simple-map-topdown.png`. Tests: 231 asserts (landmark
 asserts replaced with simple-map asserts: terraces, plain pads, pad
 trees, absence of clutter).
+
+## Second frame batch (09-12) — "1:1" pass
+
+User-supplied stills `09-scope-ws-slider-forest`, `10-odds-reveal-spooky`,
+`11-gold-werewolf-card`, `12-dice-roll-luck`. Implemented to match:
+
+- **Checker everything:** lane wall faces and the grass fringe are now
+  two-tone checkerboards per zone (`ZONE_WALL_BLOCKS` /
+  `ZONE_FRINGE_BLOCKS` light/dark pairs), like the floors. Pink
+  flat-tiered trees mixed into the lanes (east pair per zone) and
+  red-cap mushrooms in the Forest lane, per frame 09.
+- **Scope zoom:** SFA uses a W/S slider ("270M (x1.08)"). Bloxd's API
+  has NO keyboard-polling call (verified in the full API docs), so:
+  alt-click now STEPS zoom in (gun base -> x6 -> x8 -> x10 -> unscope)
+  and `!zoom <n>` sets an exact multiplier 1-10. HUD shows the scoped
+  multiplier as `(xN)` after the Range value, mirroring "270M (x1.08)".
+- **Dice-roll animation:** golden dice cycle under a "Luck xN" total
+  with the animal's `[1 in 4]`-style odds line (frames 10/12), played
+  in the top text slot for ~1s at shot resolution, then settling on
+  the reveal card. Tick-driven (`SFB.catchAnimTick`), cosmetic only —
+  the capture itself resolves instantly as before.
+- **Reveal card layout (frame 11, exact order):** `GOLD WEREWOLF`
+  (mutation + species, size NOT in title) / rarity word / `+$8.88B/s`
+  income / `HUGE` size line. Dice line appended only for notable
+  catches. Fires for every catch.
+
+Still not literally 1:1 (Bloxd engine has no equivalent): the circular
+scope mask with full crosshair lines and the W/S slider graphic (zoom
+only), fullscreen letterboxed voxel-dice/card overlays (text slot
+only), voxel animal models (Bloxd mobs + tint/scale), Roblox
+Shop/Index/paw buttons and stud texture. Everything the engine *can*
+express from these frames is now in.

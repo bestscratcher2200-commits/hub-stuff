@@ -1794,17 +1794,20 @@ SFB.ZONE_CHUTE_BLOCKS = {
   myth: ["Purple Concrete", "Magenta Concrete"], alien: ["Purple Concrete", "Blue Concrete"],
   subzero: ["Cyan Concrete", "White Concrete"],
 };
-SFB.ZONE_WALL_BLOCKS = {
-  farm: ["Dirt"], forest: ["Dirt"], savanna: ["Sandstone"], jungle: ["Mossy Stone Bricks"],
-  desert: ["Sandstone"], snow: ["Packed Snow", "Snow"], swamp: ["Dirt"],
-  ocean: ["Stone Bricks"], deepsea: ["Stone Bricks"], dino: ["Sandstone"],
-  circus: ["Stone"], spooky: ["Purple Concrete", "Obsidian"], volcano: ["Obsidian"],
-  sakura: ["Cherry Wood Planks"], robotcity: ["Stone Bricks"], kingdom: ["Sandstone Bricks"],
-  myth: ["Obsidian"], alien: ["Obsidian"], subzero: ["Ice Bricks"],
+SFB.ZONE_WALL_BLOCKS = { /* [light, dark] checker pairs (frames: stud walls are 2-tone checker too) */
+  farm: ["Dirt", "Rocky Dirt"], forest: ["Dirt", "Rocky Dirt"], savanna: ["Sandstone", "Sand"],
+  jungle: ["Mossy Stone Bricks", "Stone Bricks"], desert: ["Sandstone", "Sandstone Bricks"],
+  snow: ["Packed Snow", "Snow"], swamp: ["Dirt", "Messy Dirt"], ocean: ["Stone Bricks", "Sand"],
+  deepsea: ["Stone Bricks", "Ice Bricks"], dino: ["Sandstone", "Sandstone Bricks"],
+  circus: ["Stone", "Smooth Stone"], spooky: ["Purple Concrete", "Magenta Concrete"],
+  volcano: ["Obsidian", "Black Concrete"], sakura: ["Cherry Wood Planks", "Pink Wool"],
+  robotcity: ["Stone Bricks", "Smooth Stone"], kingdom: ["Sandstone Bricks", "Sandstone"],
+  myth: ["Obsidian", "Purple Concrete"], alien: ["Obsidian", "Darkstone"], subzero: ["Ice Bricks", "Ice"],
 };
-SFB.ZONE_FRINGE_BLOCKS = {
-  circus: ["Lime Concrete"], snow: ["Snow"], sakura: ["Pink Wool"],
-  spooky: ["Purple Wool"], volcano: ["Black Concrete"],
+SFB.ZONE_FRINGE_BLOCKS = { /* [light, dark] fringe checker pairs */
+  circus: ["Lime Concrete", "Yellow Concrete"], snow: ["Snow", "White Wool"],
+  sakura: ["Pink Wool", "White Wool"], spooky: ["Purple Wool", "Magenta Wool"],
+  volcano: ["Black Concrete", "Red Concrete"],
 };
 SFB._rect = function (x1, y, z1, x2, y2, z2, names) {
   const r = {
@@ -2349,14 +2352,16 @@ SFB.ensureWorldBuilt = function () {
     R(2, Y + 1, wz, 5, Y + 8, wz, ["Dirt", "Rocky Dirt"]); // ledge head segment
     R(2, Y + 9, wz, 5, Y + 9, wz, ["Grass Block"]);
     for (const z of SFB.cfg.zones) {
-      const wallBlk = SFB.ZONE_WALL_BLOCKS[z.id] || ["Dirt", "Rocky Dirt"];
-      const fringeBlk = SFB.ZONE_FRINGE_BLOCKS[z.id] || ["Grass Block"];
-      R(z.x0, Y + 1, wz, z.x1 - 1, Y + 8, wz, wallBlk);
-      R(z.x0, Y + 9, wz, z.x1 - 1, Y + 9, wz, fringeBlk);
+      const wallPair = SFB.ZONE_WALL_BLOCKS[z.id] || ["Dirt", "Rocky Dirt"];
+      const fringePair = SFB.ZONE_FRINGE_BLOCKS[z.id] || ["Grass Block", "Lime Wool"];
+      // 2-tone checker wall faces (frames: floors AND walls are checkerboards).
       for (let fx = z.x0; fx <= z.x1 - 1; fx++) {
+        for (let fy = Y + 1; fy <= Y + 8; fy++)
+          R(fx, fy, wz, fx, fy, wz, [((fx + fy) % 2 === 0) ? wallPair[0] : wallPair[1], wallPair[0]]);
+        R(fx, Y + 9, wz, fx, Y + 9, wz, [fringePair[fx % 2], fringePair[0]]); // checker cap row
         const hsh = ((fx * 73856093) ^ (wz * 19349663)) >>> 0;
         const depth = 1 + (hsh % 3); // 1-3 teeth every column: continuous fringe
-        R(fx, Y + 9 - depth, inner, fx, Y + 8, inner, fringeBlk);
+        R(fx, Y + 9 - depth, inner, fx, Y + 8, inner, [fringePair[fx % 2], fringePair[0]]);
       }
     }
   }
@@ -2525,7 +2530,14 @@ SFB._buildFeatures = function () {
     const leaf = LANE_LEAF[z.id] || ["Jungle Leaves"];
     const tlog = ["Jungle Log", "Maple Log"];
     tree(z.x0 + 3, -11, 4, tlog, leaf); tree(z.x0 + 3, 11, 4, tlog, leaf);
-    tree(z.x0 + 10, -11, 4, tlog, leaf); tree(z.x0 + 10, 11, 4, tlog, leaf);
+    // East pair goes flat-tiered PINK (scope frame: magenta stepped trees
+    // on pale trunks mixed in with the green ones).
+    tree(z.x0 + 10, -11, 4, tlog, ["Pink Wool"]); tree(z.x0 + 10, 11, 4, tlog, ["Pink Wool"]);
+    if (z.id === "forest") for (const mz of [-10, 10]) { // red-cap mushrooms in the lane (scope frame)
+      col(z.x0 + 5, mz, Y + 1, Y + 2, ["White Wool"]);
+      slab(z.x0 + 4, mz - 1, z.x0 + 6, mz + 1, Y + 3, ["Red Wool"]);
+      col(z.x0 + 5, mz, Y + 4, Y + 4, ["Red Wool"]);
+    }
     for (const [tx, tz] of [[z.x0 + 6, -13], [z.x0 + 11, 13]]) {
       col(tx, tz, Y + 10, Y + 12, tlog); // trunk on the wall-top grass row (cap Y+9)
       if (z.id === "spooky") { // bare purple branches + glow berries (29:59 frame)
@@ -2914,14 +2926,32 @@ SFB.gunZoom = function (gun) {
   if (idx < 16) return 3;
   return 4;
 };
+/* SFA's scope zoom is a W/S slider (frame: W/S track + "270M (x1.08)").
+ * Bloxd exposes no key-polling API, so alt-click STEPS the zoom in
+ * (base -> ... -> x10 -> unscope) and !zoom <n> sets an exact value. */
+SFB.SCOPE_STEPS = [1.6, 2.2, 3, 4, 6, 8, 10];
 SFB.toggleScope = function (pid) {
   const gun = SFB.gunById(SFB.loadState(pid).gunId);
   const z = SFB.gunZoom(gun);
   if (z <= 1) { SFB.send(pid, (gun ? gun.name : "That gun") + " has no scope — Bushwhacker and up glass in.", "#F87171"); return false; }
-  const next = (SFB._scoped.get(pid) || 1) > 1 ? 1 : z;
+  const cur = SFB._scoped.get(pid) || 1;
+  let next = 1;
+  if (cur <= 1) next = z;
+  else for (const step of SFB.SCOPE_STEPS) if (step > z - 0.01 && step > cur + 0.01) { next = step; break; }
   SFB._scoped.set(pid, next);
   SFB.safe("scopeZoom", () => { if (SFB.hasApi("setCameraZoom")) api.setCameraZoom(pid, next); });
-  SFB.send(pid, next > 1 ? "Scoped x" + next + " — alt-click / !zoom to unscope." : "Unscoped.", "#BFEFFF");
+  SFB.send(pid, next > 1 ? "Scoped x" + next + " — alt-click zooms in more (past x10 unbooks), !zoom <n> sets exact." : "Unscoped.", "#BFEFFF");
+  if (SFB.updateHud) SFB.updateHud(pid);
+  return true;
+};
+SFB.setScopeZoom = function (pid, val) {
+  const gun = SFB.gunById(SFB.loadState(pid).gunId);
+  if (SFB.gunZoom(gun) <= 1) { SFB.send(pid, (gun ? gun.name : "That gun") + " has no scope — Bushwhacker and up glass in.", "#F87171"); return false; }
+  const z = Math.max(1, Math.min(10, Number(val) || 1));
+  SFB._scoped.set(pid, z);
+  SFB.safe("scopeZoomSet", () => { if (SFB.hasApi("setCameraZoom")) api.setCameraZoom(pid, z); });
+  SFB.send(pid, z > 1 ? "Scope x" + z + "." : "Unscoped.", "#BFEFFF");
+  if (SFB.updateHud) SFB.updateHud(pid);
   return true;
 };
 SFB.toggleScopeHeld = function (pid) {
@@ -3163,13 +3193,46 @@ SFB.lastTooFarAt = new Map(); // pid -> tickCount (chat throttle)
 SFB._upperHideAt = new Map(); // pid -> tickCount to clear middleTextUpper
 
 /* SFA catch card: big centre-screen name flash for notable catches. */
-SFB.showCatchCard = function (pid, text, color) {
+SFB._setUpperText = function (pid, text, color) {
   SFB.safe("catchCard", () => {
     if (SFB.hasApi("setClientOption")) {
       api.setClientOption(pid, "middleTextUpper", { str: text, style: { color: color || "#FFFFFF", fontWeight: "bold" } });
     }
   });
+};
+SFB.showCatchCard = function (pid, text, color) {
+  SFB._setUpperText(pid, text, color);
   SFB._upperHideAt.set(pid, SFB.tickCount + 55); // ~2.75s at 20tps
+};
+/* Dice-roll animation (frames: golden dice row cycling under a Luck
+ * xN total, then the reveal card). Bloxd has no overlay animation
+ * API, so the card slot cycles faces for ~1s, then settles on the
+ * final card. The capture itself already resolved at shot time. */
+SFB._catchAnims = new Map();
+SFB.playCatchAnim = function (pid, dice, finalText, color, oddsText) {
+  const rolls = (dice && dice.rolls) || [1];
+  const dur = Math.min(34, 14 + rolls.length * 4);
+  SFB._catchAnims.set(pid, { start: SFB.tickCount, dur: dur, rolls: rolls.slice(), finalText: finalText, color: color, oddsText: oddsText || "", faceAt: -1, done: false });
+  SFB._upperHideAt.set(pid, SFB.tickCount + dur + 70);
+  SFB.catchAnimTick();
+};
+SFB.catchAnimTick = function () {
+  if (!SFB._catchAnims.size) return;
+  for (const [pid, a] of Array.from(SFB._catchAnims.entries())) {
+    const el = SFB.tickCount - a.start;
+    if (el >= a.dur) {
+      if (!a.done) { a.done = true; SFB._setUpperText(pid, a.finalText, a.color); }
+      if (el >= a.dur + 70) SFB._catchAnims.delete(pid);
+      continue;
+    }
+    const phase = Math.floor(el / 4);
+    if (phase !== a.faceAt) {
+      a.faceAt = phase;
+      const faces = a.rolls.map(() => 1 + Math.floor(SFB.rng() * 6));
+      const prod = faces.reduce((m, f) => m * f, 1);
+      SFB._setUpperText(pid, "\u{1F3B2} " + faces.join(" \u00B7 ") + "\nLuck \u00D7" + SFB.fmt(prod) + (a.oddsText ? "\n[" + a.oddsText + "]" : ""), "#FFD34D");
+    }
+  }
 };
 SFB._autoTrainCount = new Map(); // pid -> hits since last summary
 
@@ -3339,15 +3402,17 @@ SFB.doCapture = function (pid, beast) {
   const divineTier = ["Divine", "Ethereal", "Cosmic", "Eternal", "Mystery"].indexOf(species.rarity) >= 0;
   const bigMoment = divineTier || size.id === "TITANIC" || mutation.id === "FROST";
   // SFA catch card for notable catches (mutations, big sizes, shiny rarities).
-  { // Frame-verified (Gold Chick still): SFA shows the full-screen catch
-    // card for EVERY catch — big name, rarity line under it, dice line for
-    // the fancy ones. Was notable-only, so Commons got no card at all.
-    let card = ((mutation.id !== "NONE" ? mutation.label + " " : "") +
-      (size.id !== "NORMAL" ? size.label + " " : "") + species.name).toUpperCase();
-  card += "\n" + species.rarity;
-    card += "\n\u{1F3B2} " + dice.rolls.join(" \u00d7 ") + " \u2192 Luck \u00d7" + SFB.fmt(dice.product);
-    SFB.showCatchCard(pid, card, mutation.tint || SFB.rarityColor(species.rarity));
+  { // Frame layout (GOLD WEREWOLF still): NAME / Rarity / +$X/s / SIZE,
+    // preceded by the dice-roll animation. Size is NOT in the title.
+    let card = ((mutation.id !== "NONE" ? mutation.label + " " : "") + species.name).toUpperCase();
+    card += "\n" + species.rarity;
+    card += "\n+$" + SFB.fmt$(inc) + "/s";
+    if (size.id !== "NORMAL") card += "\n" + size.label;
+    if (mutation.id !== "NONE" || size.mult >= 5 || divineTier)
+      card += "\n\u{1F3B2} " + dice.rolls.join(" \u00D7 ") + " \u2192 Luck \u00D7" + SFB.fmt(dice.product);
+    SFB.playCatchAnim(pid, dice, card, mutation.tint || SFB.rarityColor(species.rarity), SFB.fmtChance(species.odds));
   }
+
   // --- catch celebration FX ---
   const catchPos = SFB.safe("getPosition", () => api.getPosition(beast.mobId), null) ||
     SFB.bandTarget(SFB.zoneById(beast.zoneId), beast.laneZ);
@@ -4054,7 +4119,7 @@ SFB.updateHud = function (pid) {
   const eff = SFB.effectiveRange(st);
   const text = "$" + SFB.fmt$(st.coins) + " | Range " + SFB.fmt(eff) +
     " | $" + SFB.fmt$(SFB.penIncome(st)) + "/s" +
-    " | " + SFB.gunById(st.gunId).name + ((SFB._scoped && (SFB._scoped.get(pid) || 1) > 1) ? " [x" + SFB._scoped.get(pid) + "]" : "") +
+    " | " + SFB.gunById(st.gunId).name + ((SFB._scoped && (SFB._scoped.get(pid) || 1) > 1) ? " (x" + Math.round((SFB._scoped.get(pid) || 1) * 100) / 100 + ")" : "") +
     (nz ? " | Next: " + nz.name + " " + SFB.fmt(nz.gate) : " | All biomes open") +
     ((st.frostShards || 0) > 0 ? " | " + st.frostShards.toLocaleString() + " shards" : "") +
     ((st.luckySnipes || 0) > 0 ? " | LUCKY x" + st.luckySnipes : "") +
@@ -4313,7 +4378,7 @@ onPlayerChat = (pid, message) => {
     else if (cmd === "frost") SFB.frostAttempt(pid, arg || "1k");
     else if (cmd === "chest") SFB.claimFreeChest(pid);
     else if (cmd === "music") SFB.musicToggle(pid);
-    else if (cmd === "zoom") SFB.toggleScope(pid);
+    else if (cmd === "zoom") { const zv = parseFloat(arg); if (arg && !isNaN(zv)) SFB.setScopeZoom(pid, zv); else SFB.toggleScope(pid); }
     else if (cmd === "skin") SFB.setSkin(pid, arg || "off");
     else if (cmd === "gift") SFB.claimGift(pid);
     else if (cmd === "group") SFB.claimGroup(pid);
@@ -4424,6 +4489,7 @@ tick = () => {
     SFB.sampleBeasts();
     if (SFB.warpTick) SFB.warpTick(); // plaza <-> ledge step pads
     if (SFB.sitTick) SFB.sitTick(); // chair-sit drift check
+    if (SFB.catchAnimTick) SFB.catchAnimTick(); // dice-roll card animation
     if (SFB.musicStep) SFB.musicStep(SFB.nowMs ? SFB.nowMs() : Date.now()); // hub music loop
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).

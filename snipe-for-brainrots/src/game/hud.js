@@ -5,7 +5,7 @@ SFB.updateHud = function (pid) {
   const eff = SFB.effectiveRange(st);
   const text = "$" + SFB.fmt$(st.coins) + " | Range " + SFB.fmt(eff) +
     " | $" + SFB.fmt$(SFB.penIncome(st)) + "/s" +
-    " | " + SFB.gunById(st.gunId).name + ((SFB._scoped && (SFB._scoped.get(pid) || 1) > 1) ? " [x" + SFB._scoped.get(pid) + "]" : "") +
+    " | " + SFB.gunById(st.gunId).name + ((SFB._scoped && (SFB._scoped.get(pid) || 1) > 1) ? " (x" + Math.round((SFB._scoped.get(pid) || 1) * 100) / 100 + ")" : "") +
     (nz ? " | Next: " + nz.name + " " + SFB.fmt(nz.gate) : " | All biomes open") +
     ((st.frostShards || 0) > 0 ? " | " + st.frostShards.toLocaleString() + " shards" : "") +
     ((st.luckySnipes || 0) > 0 ? " | LUCKY x" + st.luckySnipes : "") +

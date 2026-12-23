@@ -489,17 +489,20 @@ SFB.ZONE_CHUTE_BLOCKS = {
   myth: ["Purple Concrete", "Magenta Concrete"], alien: ["Purple Concrete", "Blue Concrete"],
   subzero: ["Cyan Concrete", "White Concrete"],
 };
-SFB.ZONE_WALL_BLOCKS = {
-  farm: ["Dirt"], forest: ["Dirt"], savanna: ["Sandstone"], jungle: ["Mossy Stone Bricks"],
-  desert: ["Sandstone"], snow: ["Packed Snow", "Snow"], swamp: ["Dirt"],
-  ocean: ["Stone Bricks"], deepsea: ["Stone Bricks"], dino: ["Sandstone"],
-  circus: ["Stone"], spooky: ["Purple Concrete", "Obsidian"], volcano: ["Obsidian"],
-  sakura: ["Cherry Wood Planks"], robotcity: ["Stone Bricks"], kingdom: ["Sandstone Bricks"],
-  myth: ["Obsidian"], alien: ["Obsidian"], subzero: ["Ice Bricks"],
+SFB.ZONE_WALL_BLOCKS = { /* [light, dark] checker pairs (frames: stud walls are 2-tone checker too) */
+  farm: ["Dirt", "Rocky Dirt"], forest: ["Dirt", "Rocky Dirt"], savanna: ["Sandstone", "Sand"],
+  jungle: ["Mossy Stone Bricks", "Stone Bricks"], desert: ["Sandstone", "Sandstone Bricks"],
+  snow: ["Packed Snow", "Snow"], swamp: ["Dirt", "Messy Dirt"], ocean: ["Stone Bricks", "Sand"],
+  deepsea: ["Stone Bricks", "Ice Bricks"], dino: ["Sandstone", "Sandstone Bricks"],
+  circus: ["Stone", "Smooth Stone"], spooky: ["Purple Concrete", "Magenta Concrete"],
+  volcano: ["Obsidian", "Black Concrete"], sakura: ["Cherry Wood Planks", "Pink Wool"],
+  robotcity: ["Stone Bricks", "Smooth Stone"], kingdom: ["Sandstone Bricks", "Sandstone"],
+  myth: ["Obsidian", "Purple Concrete"], alien: ["Obsidian", "Darkstone"], subzero: ["Ice Bricks", "Ice"],
 };
-SFB.ZONE_FRINGE_BLOCKS = {
-  circus: ["Lime Concrete"], snow: ["Snow"], sakura: ["Pink Wool"],
-  spooky: ["Purple Wool"], volcano: ["Black Concrete"],
+SFB.ZONE_FRINGE_BLOCKS = { /* [light, dark] fringe checker pairs */
+  circus: ["Lime Concrete", "Yellow Concrete"], snow: ["Snow", "White Wool"],
+  sakura: ["Pink Wool", "White Wool"], spooky: ["Purple Wool", "Magenta Wool"],
+  volcano: ["Black Concrete", "Red Concrete"],
 };
 SFB._rect = function (x1, y, z1, x2, y2, z2, names) {
   const r = {
@@ -1044,14 +1047,16 @@ SFB.ensureWorldBuilt = function () {
     R(2, Y + 1, wz, 5, Y + 8, wz, ["Dirt", "Rocky Dirt"]); // ledge head segment
     R(2, Y + 9, wz, 5, Y + 9, wz, ["Grass Block"]);
     for (const z of SFB.cfg.zones) {
-      const wallBlk = SFB.ZONE_WALL_BLOCKS[z.id] || ["Dirt", "Rocky Dirt"];
-      const fringeBlk = SFB.ZONE_FRINGE_BLOCKS[z.id] || ["Grass Block"];
-      R(z.x0, Y + 1, wz, z.x1 - 1, Y + 8, wz, wallBlk);
-      R(z.x0, Y + 9, wz, z.x1 - 1, Y + 9, wz, fringeBlk);
+      const wallPair = SFB.ZONE_WALL_BLOCKS[z.id] || ["Dirt", "Rocky Dirt"];
+      const fringePair = SFB.ZONE_FRINGE_BLOCKS[z.id] || ["Grass Block", "Lime Wool"];
+      // 2-tone checker wall faces (frames: floors AND walls are checkerboards).
       for (let fx = z.x0; fx <= z.x1 - 1; fx++) {
+        for (let fy = Y + 1; fy <= Y + 8; fy++)
+          R(fx, fy, wz, fx, fy, wz, [((fx + fy) % 2 === 0) ? wallPair[0] : wallPair[1], wallPair[0]]);
+        R(fx, Y + 9, wz, fx, Y + 9, wz, [fringePair[fx % 2], fringePair[0]]); // checker cap row
         const hsh = ((fx * 73856093) ^ (wz * 19349663)) >>> 0;
         const depth = 1 + (hsh % 3); // 1-3 teeth every column: continuous fringe
-        R(fx, Y + 9 - depth, inner, fx, Y + 8, inner, fringeBlk);
+        R(fx, Y + 9 - depth, inner, fx, Y + 8, inner, [fringePair[fx % 2], fringePair[0]]);
       }
     }
   }
@@ -1220,7 +1225,14 @@ SFB._buildFeatures = function () {
     const leaf = LANE_LEAF[z.id] || ["Jungle Leaves"];
     const tlog = ["Jungle Log", "Maple Log"];
     tree(z.x0 + 3, -11, 4, tlog, leaf); tree(z.x0 + 3, 11, 4, tlog, leaf);
-    tree(z.x0 + 10, -11, 4, tlog, leaf); tree(z.x0 + 10, 11, 4, tlog, leaf);
+    // East pair goes flat-tiered PINK (scope frame: magenta stepped trees
+    // on pale trunks mixed in with the green ones).
+    tree(z.x0 + 10, -11, 4, tlog, ["Pink Wool"]); tree(z.x0 + 10, 11, 4, tlog, ["Pink Wool"]);
+    if (z.id === "forest") for (const mz of [-10, 10]) { // red-cap mushrooms in the lane (scope frame)
+      col(z.x0 + 5, mz, Y + 1, Y + 2, ["White Wool"]);
+      slab(z.x0 + 4, mz - 1, z.x0 + 6, mz + 1, Y + 3, ["Red Wool"]);
+      col(z.x0 + 5, mz, Y + 4, Y + 4, ["Red Wool"]);
+    }
     for (const [tx, tz] of [[z.x0 + 6, -13], [z.x0 + 11, 13]]) {
       col(tx, tz, Y + 10, Y + 12, tlog); // trunk on the wall-top grass row (cap Y+9)
       if (z.id === "spooky") { // bare purple branches + glow berries (29:59 frame)
@@ -1609,14 +1621,32 @@ SFB.gunZoom = function (gun) {
   if (idx < 16) return 3;
   return 4;
 };
+/* SFA's scope zoom is a W/S slider (frame: W/S track + "270M (x1.08)").
+ * Bloxd exposes no key-polling API, so alt-click STEPS the zoom in
+ * (base -> ... -> x10 -> unscope) and !zoom <n> sets an exact value. */
+SFB.SCOPE_STEPS = [1.6, 2.2, 3, 4, 6, 8, 10];
 SFB.toggleScope = function (pid) {
   const gun = SFB.gunById(SFB.loadState(pid).gunId);
   const z = SFB.gunZoom(gun);
   if (z <= 1) { SFB.send(pid, (gun ? gun.name : "That gun") + " has no scope — Bushwhacker and up glass in.", "#F87171"); return false; }
-  const next = (SFB._scoped.get(pid) || 1) > 1 ? 1 : z;
+  const cur = SFB._scoped.get(pid) || 1;
+  let next = 1;
+  if (cur <= 1) next = z;
+  else for (const step of SFB.SCOPE_STEPS) if (step > z - 0.01 && step > cur + 0.01) { next = step; break; }
   SFB._scoped.set(pid, next);
   SFB.safe("scopeZoom", () => { if (SFB.hasApi("setCameraZoom")) api.setCameraZoom(pid, next); });
-  SFB.send(pid, next > 1 ? "Scoped x" + next + " — alt-click / !zoom to unscope." : "Unscoped.", "#BFEFFF");
+  SFB.send(pid, next > 1 ? "Scoped x" + next + " — alt-click zooms in more (past x10 unbooks), !zoom <n> sets exact." : "Unscoped.", "#BFEFFF");
+  if (SFB.updateHud) SFB.updateHud(pid);
+  return true;
+};
+SFB.setScopeZoom = function (pid, val) {
+  const gun = SFB.gunById(SFB.loadState(pid).gunId);
+  if (SFB.gunZoom(gun) <= 1) { SFB.send(pid, (gun ? gun.name : "That gun") + " has no scope — Bushwhacker and up glass in.", "#F87171"); return false; }
+  const z = Math.max(1, Math.min(10, Number(val) || 1));
+  SFB._scoped.set(pid, z);
+  SFB.safe("scopeZoomSet", () => { if (SFB.hasApi("setCameraZoom")) api.setCameraZoom(pid, z); });
+  SFB.send(pid, z > 1 ? "Scope x" + z + "." : "Unscoped.", "#BFEFFF");
+  if (SFB.updateHud) SFB.updateHud(pid);
   return true;
 };
 SFB.toggleScopeHeld = function (pid) {

@@ -155,7 +155,7 @@ onPlayerChat = (pid, message) => {
     else if (cmd === "frost") SFB.frostAttempt(pid, arg || "1k");
     else if (cmd === "chest") SFB.claimFreeChest(pid);
     else if (cmd === "music") SFB.musicToggle(pid);
-    else if (cmd === "zoom") SFB.toggleScope(pid);
+    else if (cmd === "zoom") { const zv = parseFloat(arg); if (arg && !isNaN(zv)) SFB.setScopeZoom(pid, zv); else SFB.toggleScope(pid); }
     else if (cmd === "skin") SFB.setSkin(pid, arg || "off");
     else if (cmd === "gift") SFB.claimGift(pid);
     else if (cmd === "group") SFB.claimGroup(pid);
@@ -266,6 +266,7 @@ tick = () => {
     SFB.sampleBeasts();
     if (SFB.warpTick) SFB.warpTick(); // plaza <-> ledge step pads
     if (SFB.sitTick) SFB.sitTick(); // chair-sit drift check
+    if (SFB.catchAnimTick) SFB.catchAnimTick(); // dice-roll card animation
     if (SFB.musicStep) SFB.musicStep(SFB.nowMs ? SFB.nowMs() : Date.now()); // hub music loop
     const ids = SFB.safe("getPlayerIds", () => api.getPlayerIds(), []) || [];
     // AFK training on the dummy circle every 0.5s (SFA).
