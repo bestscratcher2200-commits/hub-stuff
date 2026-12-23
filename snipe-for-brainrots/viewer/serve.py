@@ -10,6 +10,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 if __name__ == "__main__":
-    server = http.server.ThreadingHTTPServer(("0.0.0.0", 8811), Handler)
-    print("viewer on 0.0.0.0:8811", flush=True)
+    server = http.server.ThreadingHTTPServer(("0.0.0.0", 8827), Handler)
+    print("viewer on 0.0.0.0:8827", flush=True)
     server.serve_forever()
